@@ -1,5 +1,5 @@
 /* shell.css — pknull.ai notebook shell
-   palette + base + layout + lists + cards + post + journal integration */
+   palette + base + layout + lists + cards + page body */
 
 @font-face{
   font-family: "JetBrainsMono Nerd Font";
@@ -327,7 +327,6 @@ tbody tr:hover{ background: var(--stripe); }
   margin-left: 0;
   margin-right: 0;
 }
-.main--post .img-ph.wide,
 .main--post .figure{
   margin-left: calc(50% - 50vw + var(--s-5));
   margin-right: calc(50% - 50vw + var(--s-5));
@@ -335,7 +334,6 @@ tbody tr:hover{ background: var(--stripe); }
   width: auto;
 }
 @media (min-width: 1100px){
-  .main--post .img-ph.wide,
   .main--post .figure{
     margin-left: calc((var(--measure) - 1060px)/2);
     margin-right: calc((var(--measure) - 1060px)/2);
@@ -635,46 +633,6 @@ tbody tr:hover{ background: var(--stripe); }
   .post-list.tight .pl-date{ grid-column: 1 / -1; order: -1; }
 }
 
-.month-group{ margin-bottom: var(--s-6); }
-.month-hd{
-  font-size: .72rem; letter-spacing: .1em;
-  padding: var(--s-4) 0 6px;
-  color: var(--ink-3);
-  font-family: var(--f-mono);
-  text-transform: uppercase;
-}
-
-.post-list.big li{
-  padding: var(--s-5) 0;
-  border-top: 1px solid var(--rule);
-}
-.post-list.big li:last-child{ border-bottom: 1px solid var(--rule); }
-.post-list.big a{ display: block; border: 0; color: var(--ink); }
-.post-list.big a:hover .pl-title-big{ color: var(--accent); }
-.pl-meta{
-  display: flex; flex-wrap: wrap; gap: 8px;
-  margin-bottom: 6px;
-  color: var(--ink-3);
-  font-family: var(--f-mono);
-  font-size: .82rem;
-}
-.pl-meta .sep{ opacity: .5; }
-.pl-meta .pl-tag{ color: var(--accent); }
-.pl-title-big{
-  font-family: var(--f-sans);
-  font-weight: 600;
-  font-size: 1.3rem;
-  letter-spacing: -.01em;
-  line-height: 1.25;
-  margin-bottom: 6px;
-  text-wrap: balance;
-  transition: color .12s ease;
-}
-.pl-blurb{
-  font-size: 1rem;
-  max-width: 70ch;
-  color: var(--ink-2);
-}
 .empty{
   padding: var(--s-6) 0;
   text-align: center;
@@ -776,17 +734,7 @@ tbody tr:hover{ background: var(--stripe); }
 .proj-card-meta a{ position: relative; z-index: 2; }
 .main[data-page-kind="projects"] > .proj-card{ border-top: 0; }
 
-/* ── Post (single entry) ─────────────────────────────────────── */
-.post-hd{
-  margin-bottom: var(--s-6);
-  padding-bottom: var(--s-4);
-  border-bottom: 1px solid var(--rule);
-}
-.post-hd h1{
-  font-size: clamp(1.8rem, 3.3vw, 2.4rem);
-  margin-bottom: var(--s-3);
-}
-.post-meta{ display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-family: var(--f-mono); font-size: .82rem; color: var(--ink-3); }
+/* ── Page body ─────────────────────────────────────────────── */
 /* .md companion link — sits in .nb-meta next to .mode-toggle */
 .nb-meta .raw-md{
   display: inline-flex;
@@ -821,16 +769,6 @@ tbody tr:hover{ background: var(--stripe); }
   margin: 1em 0;
 }
 .post-body li{ margin-bottom: .4em; }
-.post-nav{
-  display: flex; justify-content: space-between; gap: var(--s-4);
-  margin-top: var(--s-7);
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--rule);
-  font-family: var(--f-mono);
-  font-size: .88rem;
-}
-.post-nav a{ max-width: 45%; border: 0; color: var(--ink-2); }
-.post-nav a:hover{ color: var(--accent); }
 
 .back-link{
   margin-bottom: var(--s-5);
@@ -842,37 +780,11 @@ tbody tr:hover{ background: var(--stripe); }
 .back-link a{ border: 0; color: var(--ink-3); }
 .back-link a:hover{ color: var(--accent); }
 
-.entry-footer{
-  margin-top: var(--s-4);
-  font-family: var(--f-mono);
-  font-size: .82rem;
-  color: var(--ink-3);
-}
-.entry-footer a{ border: 0; color: var(--ink-2); }
-.entry-footer a:hover{ color: var(--accent); }
-
-.read-time{
-  font-family: var(--f-mono);
-  font-size: .78rem;
-  color: var(--ink-3);
-  margin: -.4em 0 var(--s-3);
-}
-
-/* figures / placeholders */
+/* figures */
 .figure{ margin: var(--s-5) 0; }
-.img-ph{
-  background: repeating-linear-gradient(45deg, var(--paper-2) 0 8px, var(--paper-3) 8px 16px);
-  border: 1px solid var(--rule);
-  aspect-ratio: 16 / 9;
-  display: grid;
-  place-items: center;
-  color: var(--ink-3);
-}
-.img-ph.square{ aspect-ratio: 1; }
-.img-ph.wide{ aspect-ratio: 21 / 9; }
 .figure figcaption{ margin-top: 8px; text-align: center; color: var(--ink-3); font-size: .9rem; }
 
-/* ── Home: About block (under recent entries) ───────────────── */
+/* ── Home: About block (under the board list) ──────────────── */
 .home-about{
   margin-top: var(--s-7);
 }

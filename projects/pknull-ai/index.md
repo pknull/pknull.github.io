@@ -44,7 +44,7 @@ The older hash-routed SPA version is gone. It now emits real pages for `/`, `/pr
 
 ## Why It Looks Like This
 
-I wanted the site to stay inspectable and easy to rewrite by hand. That meant keeping the stack narrow: plain HTML, CSS, JavaScript, Markdown, and a Python builder instead of introducing a larger framework just to publish writing and project notes.
+I wanted the site to stay inspectable and easy to rewrite by hand. That meant keeping the stack narrow: plain HTML, CSS, JavaScript, Markdown, and a Python builder instead of introducing a larger framework just to publish project notes and an index of the writing.
 
 That also keeps the site close to the shape of the writing. Posts are files on the board. Projects are files here. The build step assembles the projects into a public artifact, but the source of truth is still readable without a browser.
 
