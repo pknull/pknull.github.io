@@ -40,7 +40,6 @@ SITEMAP_XML = ROOT / "sitemap.xml"
 IMAGE_VARIANTS_JSON = ROOT / "images" / "_variants.json"
 INDEX_HTML = ROOT / "index.html"
 NOT_FOUND_HTML = ROOT / "404.html"
-RESUME_HTML = ROOT / "resume" / "index.html"
 LLMS_FULL_TXT = ROOT / "llms-full.txt"
 HUMANS_TXT = ROOT / "humans.txt"
 SECURITY_TXT = ROOT / ".well-known" / "security.txt"
@@ -831,23 +830,6 @@ def resume_url() -> str:
     return f"{BOARD_URL}/resume/"
 
 
-def render_resume_moved_page() -> str:
-    """/resume/ is an address already given out: it sends the visitor to the pin."""
-    url = html.escape(resume_url(), quote=True)
-    return (
-        '<!DOCTYPE html>\n<html lang="en">\n<head>\n'
-        '  <meta charset="utf-8">\n'
-        f'  <title>Résumé · {SITE_NAME}</title>\n'
-        '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f'  <meta http-equiv="refresh" content="0; url={url}">\n'
-        f'  <link rel="canonical" href="{url}">\n'
-        '  <meta name="robots" content="noindex">\n'
-        '</head>\n<body>\n'
-        f'  <p>The résumé has moved to <a href="{url}">the board</a>.</p>\n'
-        '</body>\n</html>\n'
-    )
-
-
 def _expand_link(match):
     href = match.group(1)
     text = match.group(2)
@@ -982,7 +964,6 @@ def build_sitemap(projects):
     entries: list[tuple[str, str | None]] = [
         (absolute_url(home_path()), None),
         (absolute_url(projects_path()), None),
-        (resume_url(), None),
     ]
     entries.extend((project["canonical"], None) for project in projects)
     rendered = "".join(
@@ -1175,7 +1156,6 @@ def main():
             canonical=absolute_url("/404.html"),
         ),
     )
-    write_if_changed(RESUME_HTML, render_resume_moved_page())
     print("sitemap:")
     build_sitemap(projects)
     return 0
