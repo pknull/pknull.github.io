@@ -5,9 +5,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'posts/**'
+      - 'board-posts.json'
       - 'projects/**'
       - 'bin/build-index.py'
+      - 'bin/import-board-posts.py'
       - 'tests/**'
       - 'templates/**'
       - 'js/**'
@@ -50,6 +51,8 @@ jobs:
       - name: Commit and push if changed
         id: commit
         run: |
+          # board-posts.json is imported locally and committed as build input.
+          # post/ holds the redirect pages; git add also stages the removed .md and .txt copies.
           TRACKED=".well-known/security.txt posts.json projects.json index.html blog/index.html post/ projects/ 404.html resume/index.html resume.txt sitemap.xml feed.xml llms.txt llms-full.txt"
           if git diff --quiet -- $TRACKED; then
             echo "site outputs already up to date — nothing to commit"

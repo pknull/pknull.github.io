@@ -6,7 +6,6 @@ from __future__ import annotations
 import hashlib
 import html
 import json
-import math
 import re
 import sys
 from datetime import date, datetime, timezone
@@ -33,7 +32,7 @@ except ImportError:
 
 
 ROOT = Path(__file__).resolve().parent.parent
-POSTS_DIR = ROOT / "posts"
+BOARD_POSTS_JSON = ROOT / "board-posts.json"
 PROJECTS_DIR = ROOT / "projects"
 TEMPLATES_DIR = ROOT / "templates"
 TEMPLATE_NAME = "base.html"
@@ -88,7 +87,6 @@ EDGE_ROTATION_PHRASES = (
     "an aged meat in the club",
 )
 
-POST_SLUG_PATTERN = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 FRONTMATTER_PATTERN = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 TABLE_PATTERN = re.compile(r"(<table\b[\s\S]*?</table>)", re.IGNORECASE)
 IMG_LOADING_PATTERN = re.compile(r"<img\b(?![^>]*\bloading=)", re.IGNORECASE)
@@ -138,38 +136,6 @@ def is_draft(text: str) -> bool:
             continue
         return bool(DRAFT_MARKER_PATTERN.match(stripped))
     return False
-
-
-def compute_blurb(body: str) -> str:
-    for para in re.split(r"\n\s*\n", body):
-        p = para.strip()
-        if not p or p[0] in ("!", "#"):
-            continue
-        p = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", p)
-        p = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", p)
-        p = re.sub(r"[*_`]", "", p)
-        p = re.sub(r"\s+", " ", p).strip()
-        if len(p) > 200:
-            p = p[:197].rstrip()
-            p = re.sub(r"\s+\S*$", "", p) + "…"
-        return p
-    return ""
-
-
-def first_image(body: str) -> str | None:
-    match = re.search(r"!\[[^\]]*\]\(([^)\s]+)", body)
-    if not match:
-        return None
-    return normalize_content_url(match.group(1).strip())
-
-
-def count_words(markdown_text: str) -> int:
-    stripped = re.sub(r"```[\s\S]*?```", " ", markdown_text)
-    stripped = re.sub(r"`[^`]+`", " ", stripped)
-    stripped = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", stripped)
-    stripped = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", stripped)
-    stripped = re.sub(r"<[^>]+>", " ", stripped)
-    return len(re.findall(r"\b[\w'-]+\b", stripped))
 
 
 def to_display_date(iso: str) -> str:
@@ -303,25 +269,6 @@ def load_image_manifest():
 IMAGE_MANIFEST = load_image_manifest()
 
 
-def largest_variant(src: str) -> str:
-    """Return the URL of the largest variant for src, or src unchanged."""
-    info = IMAGE_MANIFEST.get(src)
-    if not info or not info.get("variants"):
-        return src
-    return max(info["variants"], key=lambda v: v["width"])["url"]
-
-
-def largest_variant_dims(src: str) -> tuple[int, int] | None:
-    """Return (width, height) of the largest variant for src, or None."""
-    info = IMAGE_MANIFEST.get(src)
-    if not info or not info.get("variants"):
-        return None
-    largest = max(info["variants"], key=lambda v: v["width"])
-    if "width" in largest and "height" in largest:
-        return (largest["width"], largest["height"])
-    return None
-
-
 def picture_for(src: str, alt: str = "", *, sizes: str = PICTURE_DEFAULT_SIZES, lazy: bool = True) -> str:
     """Render <picture> markup for src if responsive variants exist; else <img>."""
     info = IMAGE_MANIFEST.get(src)
@@ -420,13 +367,12 @@ def iter_build_id_sources():
         ROOT / "gaming.json",
         ROOT / "coding.json",
         IMAGE_VARIANTS_JSON,
+        BOARD_POSTS_JSON,
         TEMPLATES_DIR / TEMPLATE_NAME,
     ]
     for path in fixed:
         if path.exists():
             yield path
-    for path in sorted(POSTS_DIR.glob("*.md")):
-        yield path
     for path in sorted(PROJECTS_DIR.glob("*.md")):
         yield path
     resume_source = RESUME_SRC if RESUME_SRC.exists() else RESUME_FALLBACK
@@ -460,68 +406,20 @@ def load_json(path: Path):
 
 
 def load_posts():
+    if not BOARD_POSTS_JSON.exists():
+        return []
     posts = []
-    for path in sorted(POSTS_DIR.glob("*.md")):
-        slug = path.stem
-        match = POST_SLUG_PATTERN.match(slug)
-        if not match:
-            print(f"  ! skipping {path.name}: filename does not match YYYY-MM-DD", file=sys.stderr)
-            continue
-        raw = path.read_text()
-        if is_draft(raw):
-            print(f"  · skipping {path.name}: draft marker on first line", file=sys.stderr)
-            continue
-        meta, body = split_frontmatter(raw)
-        meta = meta or {}
-        if meta.get("draft") is True:
-            print(f"  · skipping {path.name}: draft: true in frontmatter", file=sys.stderr)
-            continue
-        body = body.strip()
-        raw_img = meta.get("img")
-        img = normalize_content_url(raw_img) if isinstance(raw_img, str) and raw_img else first_image(body)
-        title = meta.get("title")
-        title = str(title).strip() if title else None
-        img_alt = str(meta.get("img_alt") or "").strip()
-        quote = meta.get("quote")
-        quote = str(quote).strip() if quote else None
-        closing = []
-        if isinstance(raw_img, str) and raw_img and raw_img not in body:
-            closing.append(f"![{img_alt}]({raw_img})")
-        if quote:
-            closing.append(f"*{quote}*")
-        if closing:
-            body = body + "\n\n" + "\n\n".join(closing)
-        fm_date = meta.get("date")
-        date = str(fm_date).strip() if fm_date else slug
-        gptzero_raw = meta.get("gptzero")
-        gptzero = gptzero_class = None
-        if isinstance(gptzero_raw, dict):
-            probs = {k: v for k, v in gptzero_raw.items() if isinstance(v, (int, float))}
-            if probs:
-                dominant = max(probs, key=probs.get)
-                gptzero = round(probs[dominant])
-                gptzero_class = {"human": "H", "ai": "A", "collab": "C", "mixed": "C"}.get(dominant)
-        elif isinstance(gptzero_raw, (int, float)):
-            gptzero = round(gptzero_raw)
-            gptzero_class = str(meta.get("gptzero_class") or "").strip().upper() or None
-        post = {
-            "slug": slug,
-            "title": title,
-            "quote": quote,
-            "gptzero": gptzero,
-            "gptzeroClass": gptzero_class,
-            "date": date,
-            "displayDate": to_display_date(date),
-            "kind": (str(meta.get("kind")).strip() or "notebook entry") if meta.get("kind") else "notebook entry",
-            "blurb": meta.get("blurb") or compute_blurb(body),
-            "img": img,
-            "body_md": body,
-            "word_count": count_words(body),
-            "path": post_path(slug),
-            "canonical": absolute_url(post_path(slug)),
-        }
-        posts.append(post)
-    posts.sort(key=lambda item: item["date"], reverse=True)
+    for entry in json.loads(BOARD_POSTS_JSON.read_text(encoding="utf-8")):
+        posts.append({
+            "slug": entry["slug"],
+            "date": entry["date"],
+            "displayDate": to_display_date(entry["date"]),
+            "title": entry["title"],
+            "blurb": entry["blurb"],
+            "img": entry["img"],
+            "url": entry["url"],
+        })
+    posts.sort(key=lambda post: post["date"], reverse=True)
     return posts
 
 
@@ -582,11 +480,12 @@ def build_posts_json(posts):
             "date": post["date"],
             "displayDate": post["displayDate"],
             "blurb": post["blurb"],
+            "url": post["url"],
         }
         if post.get("title"):
             entry["title"] = post["title"]
         if post.get("img"):
-            entry["img"] = largest_variant(post["img"])
+            entry["img"] = post["img"]
         payload.append(entry)
     write_if_changed(POSTS_JSON, json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
 
@@ -667,7 +566,7 @@ def build_llms_txt(posts, projects, *, resume=None):
     lines = [
         "## Inventory",
         "",
-        "> Auto-generated from `posts/`, `projects/`, and `resume/` on every build. Edits below this point are overwritten.",
+        "> Auto-generated from `board-posts.json`, `projects/`, and `resume/` on every build. Edits below this point are overwritten.",
         "",
     ]
 
@@ -683,7 +582,7 @@ def build_llms_txt(posts, projects, *, resume=None):
 
     lines.extend(["### Posts (newest first)", ""])
     for post in posts:
-        url = absolute_url(post_path(post["slug"])) + "index.md"
+        url = post["url"]
         blurb = asciify_punctuation(strip_draft_comments(post.get("blurb") or "").strip())
         suffix = f" - {blurb}" if blurb else ""
         lines.append(f"- [{post['displayDate']}]({url}){suffix}")
@@ -709,7 +608,7 @@ def build_llms_full_txt(posts, projects, *, resume=None, meta=None):
     """Single-file content dump for one-shot agent ingestion.
 
     Includes inlined plain text for: site overview, résumé body, every active
-    project, every post. Designed for crawlers that prefer a one-fetch context
+    project, plus links to board posts. Designed for crawlers that prefer a one-fetch context
     grab over discovering pages individually.
     """
     today = current_utc_date().isoformat()
@@ -721,8 +620,9 @@ def build_llms_full_txt(posts, projects, *, resume=None, meta=None):
         f"Generated {today}. Canonical HTML at https://pknull.ai/."
     )
     sections.append(
-        "> Per-page sources also available at /<path>/index.md (markdown) and "
-        "/<path>/index.txt (plain text). See https://pknull.ai/llms.txt for the structured index."
+        "> Project sources also available at /projects/<slug>/index.md (markdown) and "
+        "/projects/<slug>/index.txt (plain text). Posts are hosted on the board; "
+        "see https://pknull.ai/llms.txt for the structured index."
     )
 
     sections.append("\n## Site Overview\n")
@@ -759,10 +659,8 @@ def build_llms_full_txt(posts, projects, *, resume=None, meta=None):
         for post in posts:
             label = post.get("title") or post.get("displayDate") or post["slug"]
             sections.append(f"### {label}\n")
-            sections.append(f"URL: {post['canonical']}")
+            sections.append(f"URL: {post['url']}")
             sections.append(f"Date: {post['date']}")
-            sections.append("")
-            sections.append(post_to_plaintext(post).strip())
             sections.append("")
 
     content = "\n".join(sections).rstrip() + "\n"
@@ -775,7 +673,7 @@ def render_featured_posts(posts):
     items = []
     for post in posts:
         img_html = (
-            picture_for(post["img"], "", sizes="(max-width: 720px) 100vw, 480px")
+            f'<img src="{html.escape(post["img"], quote=True)}" alt="" loading="lazy" decoding="async">'
             if post.get("img")
             else f'<span class="ph-date">{html.escape(post["displayDate"])}</span>'
         )
@@ -786,7 +684,7 @@ def render_featured_posts(posts):
             '<div class="post-feat-meta"><span class="post-feat-meta-date">{date}</span>{title_seg}</div>'
             '<p class="post-feat-blurb">{blurb}</p>'
             "</div></a></li>".format(
-                href=html.escape(post["path"], quote=True),
+                href=html.escape(post["url"], quote=True),
                 img=img_html,
                 date=html.escape(post["displayDate"]),
                 title_seg=(
@@ -812,7 +710,7 @@ def render_recent_post_list(posts):
             '<span class="pl-title">{title}</span>'
             '<span class="pl-tag" aria-hidden="true">→</span>'
             "</a></li>".format(
-                href=html.escape(post["path"], quote=True),
+                href=html.escape(post["url"], quote=True),
                 date=html.escape(post["displayDate"]),
                 title=html.escape(post.get("title") or post["blurb"] or "(entry)"),
             )
@@ -1034,7 +932,7 @@ def render_blog_page(posts):
                     title = post["displayDate"]
                 items.append(
                     '<li><a href="{href}"><div class="pl-meta"><span>{date}</span></div><div class="pl-title-big">{title}</div>{blurb}</a></li>'.format(
-                        href=html.escape(post["path"], quote=True),
+                        href=html.escape(post["url"], quote=True),
                         date=html.escape(post["displayDate"]),
                         title=html.escape(title),
                         blurb=f'<p class="pl-blurb">{html.escape(post["blurb"])}</p>' if post.get("blurb") else "",
@@ -1053,65 +951,32 @@ def render_blog_page(posts):
     )
 
 
-def render_post_navigation(posts, slug):
-    index = next((i for i, post in enumerate(posts) if post["slug"] == slug), -1)
-    if index == -1:
-        return ""
-    newer = posts[index - 1] if index > 0 else None
-    older = posts[index + 1] if index < len(posts) - 1 else None
-    if not older and not newer:
-        return ""
+def render_post_redirect(post):
+    url = html.escape(post["url"], quote=True)
+    title = html.escape(post.get("title") or post["displayDate"])
     return (
-        '<nav class="post-nav">'
-        '{older}'
-        '{newer}'
-        "</nav>"
-    ).format(
-        older=(
-            f'<a href="{html.escape(older["path"], quote=True)}">← {html.escape(older["displayDate"])}</a>'
-            if older
-            else "<span></span>"
-        ),
-        newer=(
-            f'<a href="{html.escape(newer["path"], quote=True)}">{html.escape(newer["displayDate"])} →</a>'
-            if newer
-            else "<span></span>"
-        ),
+        '<!DOCTYPE html>\n<html lang="en">\n<head>\n'
+        '  <meta charset="utf-8">\n'
+        f'  <title>{title} · {SITE_NAME}</title>\n'
+        '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f'  <meta http-equiv="refresh" content="0; url={url}">\n'
+        f'  <link rel="canonical" href="{url}">\n'
+        '  <meta name="robots" content="noindex">\n'
+        '</head>\n<body>\n'
+        f'  <p>This post has moved to <a href="{url}">{title}</a> on the board.</p>\n'
+        '</body>\n</html>\n'
     )
 
 
-def render_post_page(post, posts):
-    minutes = max(1, math.ceil(post["word_count"] / 200))
-    body_html = render_markdown(post["body_md"])
-    return (
-        '<p class="back-link"><a href="/blog/">← All entries</a></p>'
-        '<article class="post">'
-        '<header class="post-hd"><h1>{title}</h1><div class="post-meta"><span class="mono">{kind}</span>{date_span}<span class="mono dim">{minutes} min read</span>{gptzero_span}</div></header>'
-        '<div class="post-body">{body}</div>'
-        '{nav}'
-        "</article>"
-    ).format(
-        title=html.escape(post.get("title") or post["displayDate"]),
-        kind=html.escape(post["kind"]),
-        date_span=(
-            f'<span class="mono dim">{html.escape(post["displayDate"])}</span>'
-            if post.get("title")
-            else ""
-        ),
-        minutes=minutes,
-        gptzero_span=(
-            '<span class="mono dim">{pct}% <abbr title="{word}">{letter}</abbr></span>'.format(
-                pct=post["gptzero"],
-                letter=post["gptzeroClass"],
-                word={"H": "Human", "A": "AI", "C": "Collab"}[post["gptzeroClass"]],
-            )
-            if post.get("gptzero") is not None
-            and post.get("gptzeroClass") in ("H", "A", "C")
-            else ""
-        ),
-        body=body_html,
-        nav=render_post_navigation(posts, post["slug"]),
-    )
+def build_post_redirects(posts):
+    for post in posts:
+        directory = POST_ROUTE_DIR / post["slug"]
+        write_if_changed(directory / "index.html", render_post_redirect(post))
+        for name in ("index.md", "index.txt"):
+            old_output = directory / name
+            if old_output.exists():
+                old_output.unlink()
+                print(f"  ✓ {old_output.relative_to(ROOT)} removed")
 
 
 def render_projects_page(projects):
@@ -1265,19 +1130,6 @@ def body_to_plaintext(body_md: str) -> str:
     return "\n".join(collapsed).strip()
 
 
-def post_to_plaintext(post) -> str:
-    header = [
-        post.get("title") or post.get("displayDate") or post.get("slug", ""),
-        absolute_url(post_path(post["slug"])),
-    ]
-    blurb = strip_draft_comments(post.get("blurb") or "").strip()
-    if blurb:
-        header.append("")
-        header.append(blurb)
-    body = body_to_plaintext(post.get("body_md") or "")
-    return "\n".join(header) + ("\n\n" + body if body else "") + "\n"
-
-
 def project_to_plaintext(project) -> str:
     header = [project["title"], absolute_url(project_path(project["slug"]))]
     bits = " / ".join(t for t in (project.get("kind"), project.get("state")) if t)
@@ -1427,7 +1279,6 @@ def build_sitemap(posts, projects, *, resume=None):
     ]
     if resume:
         entries.append((absolute_url(resume_path()), latest_post))
-    entries.extend((post["canonical"], post["date"]) for post in posts)
     entries.extend((project["canonical"], None) for project in projects)
     rendered = "".join(
         (
@@ -1475,17 +1326,15 @@ def build_feed(posts):
         updated = "1970-01-01T00:00:00Z"
     entries = []
     for post in posts:
-        body_html = render_markdown(post["body_md"])
         entries.append(
             "  <entry>\n"
             f"    <title>{html.escape(post.get('title') or post['displayDate'])}</title>\n"
-            f"    <link href=\"{html.escape(post['canonical'])}\"/>\n"
-            f"    <id>{html.escape(post['canonical'])}</id>\n"
+            f"    <link href=\"{html.escape(post['url'])}\"/>\n"
+            f"    <id>{html.escape(post['url'])}</id>\n"
             f"    <updated>{post['date']}T00:00:00Z</updated>\n"
             f"    <published>{post['date']}T00:00:00Z</published>\n"
             f"    <author><name>{html.escape(AUTHOR_NAME)}</name></author>\n"
             f"    <summary>{html.escape(post['blurb'] or '')}</summary>\n"
-            f"    <content type=\"html\">{html.escape(body_html)}</content>\n"
             "  </entry>\n"
         )
     feed = (
@@ -1514,24 +1363,6 @@ def jsonld_breadcrumbs(items):
             for idx, (name, path) in enumerate(items)
         ],
     }
-
-
-def jsonld_article(post):
-    payload = {
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        "headline": post.get("title") or post["displayDate"],
-        "datePublished": post["date"],
-        "dateModified": post["date"],
-        "author": {"@type": "Person", "name": AUTHOR_NAME, "url": AUTHOR_URL},
-        "mainEntityOfPage": {"@type": "WebPage", "@id": post["canonical"]},
-        "url": post["canonical"],
-        "wordCount": post["word_count"],
-        "description": post["blurb"] or f'{post["kind"][:1].upper()}{post["kind"][1:]} from {post["displayDate"]}.',
-    }
-    if post.get("img"):
-        payload["image"] = absolute_url(largest_variant(post["img"]))
-    return payload
 
 
 def jsonld_project(project):
@@ -1573,7 +1404,7 @@ def jsonld_blog_home(posts, *, limit: int = 12):
             {
                 "@type": "BlogPosting",
                 "headline": post.get("title") or post.get("displayDate") or post["slug"],
-                "url": post["canonical"],
+                "url": post["url"],
                 "datePublished": post["date"],
                 **({"description": asciify_punctuation(strip_draft_comments(post.get("blurb") or "").strip())} if post.get("blurb") else {}),
             }
@@ -1656,50 +1487,12 @@ def main():
             description="Newest entries first.",
             canonical=absolute_url(blog_path()),
             json_ld=render_jsonld(
-                jsonld_breadcrumbs([("Home", home_path()), ("Blog", blog_path())])
+                jsonld_breadcrumbs([("Home", home_path()), ("Blog", blog_path())]),
+                jsonld_blog_home(posts, limit=len(posts)),
             ),
         ),
     )
-    for post in posts:
-        if post.get("img"):
-            post_og = absolute_url(largest_variant(post["img"]))
-            dims = largest_variant_dims(post["img"]) or (DEFAULT_OG_IMAGE_WIDTH, DEFAULT_OG_IMAGE_HEIGHT)
-        else:
-            post_og = DEFAULT_OG_IMAGE
-            dims = (DEFAULT_OG_IMAGE_WIDTH, DEFAULT_OG_IMAGE_HEIGHT)
-        write_page(
-            template,
-            POST_ROUTE_DIR / post["slug"] / "index.html",
-            **page_context(
-                build_id=build_id,
-                main_html=render_post_page(post, posts),
-                nav="blog",
-                page_kind="post",
-                main_class="main main--post",
-                title=post.get("title") or post["displayDate"],
-                description=post["blurb"] or f'{post["kind"][:1].upper()}{post["kind"][1:]} from {post["displayDate"]}.',
-                canonical=post["canonical"],
-                og_image=post_og,
-                og_image_width=dims[0],
-                og_image_height=dims[1],
-                giscus_term=post["slug"],
-                markdown_url="index.md",
-                json_ld=render_jsonld(
-                    jsonld_article(post),
-                    jsonld_breadcrumbs([
-                        ("Home", home_path()),
-                        ("Blog", blog_path()),
-                        (post.get("title") or post["displayDate"], post["path"]),
-                    ]),
-                ),
-            ),
-        )
-        md_src = (POSTS_DIR / f"{post['slug']}.md").read_text()
-        md_out = POST_ROUTE_DIR / post["slug"] / "index.md"
-        md_out.parent.mkdir(parents=True, exist_ok=True)
-        write_if_changed(md_out, strip_draft_comments(md_src))
-        txt_out = POST_ROUTE_DIR / post["slug"] / "index.txt"
-        write_if_changed(txt_out, post_to_plaintext(post))
+    build_post_redirects(posts)
     write_page(
         template,
         ROOT / "projects" / "index.html",

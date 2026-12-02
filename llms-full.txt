@@ -1,6 +1,6 @@
 # PKNULL.AI — Full Content Mirror
-> Single-file inlined-content mirror for agent crawlers. Generated 2026-09-16. Canonical HTML at https://pknull.ai/.
-> Per-page sources also available at /<path>/index.md (markdown) and /<path>/index.txt (plain text). See https://pknull.ai/llms.txt for the structured index.
+> Single-file inlined-content mirror for agent crawlers. Generated 2026-12-02. Canonical HTML at https://pknull.ai/.
+> Project sources also available at /projects/<slug>/index.md (markdown) and /projects/<slug>/index.txt (plain text). Posts are hosted on the board; see https://pknull.ai/llms.txt for the structured index.
 
 ## Site Overview
 
@@ -734,570 +734,65 @@ Archived. The source is public; I'm no longer adding to it.
 
 ### Legacy
 
-URL: https://pknull.ai/post/2026-08-09/
+URL: https://board.pknull.duckdns.org/2026-08-09/
 Date: 2026-08-09
-
-Legacy
-https://pknull.ai/post/2026-08-09/
-
-This record is the journal of Content9999. He is a Chronicler Mediator from the region of Borca, residing at a Cluster in the city of Justitian.
-
-Run from the scenario "Embargo" in Degenesis: Katharsys (https://degenesis.com/) (SIN, Book 02, p. 337), a starter adventure the book pitches at beginners. The plot is theirs. Content9999, and the frog, are ours.
-
-About
-
-This record is the journal of Content9999. He is a Chronicler (https://degenesis.com/world/cults/chroniclers) Mediator from the region of Borca (https://degenesis.com/world/cultures/borca). He is currently residing at a Cluster in the city of Justitian (https://degenesis.com/world/stories/borca/justitian), otherwise known as "The Righteous Fist".
-
-Character Sheet [Locked] (https://degenesis.com/profile/charactergenerator/characters/auth0_7227_content9999)
-
-Bios
-
-The machinations of the brain. Everything Content9999 did began and frequently ended there without any sign of being thrust into the world unwelcome. Content9999 would often be found daydreaming between his ever-consistent tasks of reviewing, categorizing, and cataloging the various pieces of equipment that were brought in. How they were acquired never concerned him. Each was a puzzle unto itself, waiting to tickle him in the back of his head. A new challenge to increase his Score.
-
-His daydreams would frequently drift to the topic of how he arrived here. How on that day gone past, he was staring at the fields as the wind blew across. Engrossed by the pulsing waves, Content9999 jumped when the Chronicler spoke to him. His parents were standing next to the Chronicler as he began a series of verbal tests. He would describe folding shapes, and then after a series of described manglings on the folded object, Content9999 would have to explain the unfolded pattern in the form back. The Chronicler then pulled out a toy of shifting pieces. Content9999 arranged them as requested quickly, repeatedly, and the Chronicler heaved crackling noises through his voicebox. He asked the parents if he could take the boy for additional testing. He couldn't recall his parent's response specifically; he could barely even remember their faces. The Chronicler took him by the hand and led him off to his new life at the Cluster. He remembered arriving first in the city. Justitian, he would later learn. A sprawl of buildings, then farmland again. He remembered the speakers every so often overhead playing bits of music. Announcements he didn't quite understand the meaning of. Eventually, he arrived at the Cluster. He was taken in, and he again was tested. His reward was the encoded barcode brand all his now brothers had. In the Cluster, forthwith his home, he was taught science, mathematics, and computing. Eventually, he was shown his first artifact, which he quickly deduced the function of and most of how it operated. Some of his brothers seemed impressed. His mental aptitude for understanding the variety of artifacts his caretakers brought to him only caused them to get him more. He became quick to deduce their purpose. Eventually, he could repair them to some degree of working order. Then he ultimately started to combine them. The word prodigy had been whispered at one point, despite his brothers generally refraining from such verbiage.
-
-All these years later, his tasks were relatively straightforward now. Examine the artifact, infer its purpose and catalog it away. His Score had been ever increasing and had finally crossed a necessary threshold.  He would be upgraded to the rank of Mediator and would begin to receive "important" tasks outside the Cluster. Maybe he would get to meet scrappers, drive the bargaining prices. Perhaps he could work as an emissary to new bygone troves. There was excitement in him, and he was eager to get to work in his new role. The armor he'd just been issued gave him a perhaps unwarranted sense of pride. Regardless he would be careful and precise as always, seeking the result that would be best for himself and the Chroniclers.
-
-Entries
-
-Day0 - Embargo
-
-IRL // S0 // 2021-08-14 2595 // XP 0+0===0 // PTs 20+0===20
-
-EGO 12/12 // Spore 0/10 // FW 0/10 // Trauma 0/4
-
-Party - Guy, Party, Neif, Walter
-
-EGO (-2) 10/12 (Taken)
-
-Having just sold an artifact to another chronicler, we were heading back to Justitian. On our path, we came across a sign labeled Tumbler.
-
-This town appeared as a few metal shacks of various sizes. There was an inn which comprised of a long metal building with silos. There was also a Chronicler Alcove, a watchtower, some Debris piles, and other smaller buildings.
-
-A large man with a wide-brimmed hat mans the watchtower. He came down the ladder and gave a winded introduction. He informed us he was the judge of this town. His name was Magnus. He is followed by a little girl he introduced as Merle and as his wife.
-
-The mother of Merle runs the inn. Her name is Mrs. Decroix, or you can also call her Mama.
-
-I go to the Alcove to check in with my Cluster. Here I meet Token, Chronicler of the Alcove. I note that Token seems skittish and has a project in hand. He has a [ zero score receiver, destreamed ]  that he is wrapping in duct tape.
-
-After a brief introduction and finding there is no way to reach out to my Cluster here, I decided to rejoin the group and go into the inn. The inn seems rustic and dirty. Individuals covered in soot with the bottom half of faces masked sit in the back corner. I take a seat and watch the Inn Keeper. She brings us five bowls to the table filled with meat and brown fluid and gives one to each member of my party. I decided to head back to the Alcove to eat with Token without my mask.
-
-I try to make small talk with Token about his duct tape project and eat my stew. He tells me there are chroniclers in the town known as Shutters. Token seems very tense, but I can't understand why. He doesn't reveal any more information outside of the Shutters being in town, so I take my bowl and head back to the inn.
-
-In the inn, a man is receiving shocks from one of the Shutters. The other Shutter is engaged with my party yelling about how it's "not our problem." We question his actions, at which point the man yells at us. He insists it's "not our problem." This Chronicler's behavior shakes me.
-
-EGO (-1) 9/12
-
-Fight starts
-
-Round 1
-
-Walter tackles the man after his terrifying scream and takes him to the ground.
-
-Shutter1 tries to escape Walter but fails.
-
-Guy yells at Shutter2, and his response was to grab Mama and use her as a shield.
-
-Party moved towards Shutter2 defensively.
-
-Unfortunately, Neif threw a ceramic bowl at Shutter2 but hit Mama in the face.
-
-I pick up the Shocker the Shutter dropped after Walter tackles him.
-
-I have gained a [ Shocker 15/16 ]
-
-Round 2
-
-Walter continues to choke out the Shutter1.
-
-Shutter1 tries to escape but fails.
-
-Party runs to Shutter2 by the bar and attempts to disarm.
-
-Neif runs to the bar to attack Shutter2.
-
-I yell for Walter to release Shutter1 as I apply shocker to the head, incapacitating him.
-
-Guy moves towards the bar to attack Shutter2 as well.
-
-Round 3
-
-Shutter2 rushes towards the door after slamming Mama to the ground. He attacks Party on his way and knocks her out with his shocker.
-
-Guy attacks him with his Splayer firmly.
-
-Neif also swings at and hits the Shutter.
-
-Walter is being run at from behind. He turns around and then swings at, and knocks Shutter2 out.
-
-Fight ends
-
-Walter begins looting; however, he only collects the shocker from Shutter2. I collect the barcodes from the Shutters. As I do, I note small triangle-shaped holes cut into their right earlobes. Guy tries to orient Mama, and she directs him to help Gaztek. Guy informs that he's going to be OK. I check the pile of drafts, and it appears to be approximately 2000 in total. It is an unusual amount of freshly printed drafts. Walter and Neif help Mama take Gaztek to his room. Guy picks up Party and takes her to a room at the inn.
-
-I decide to question Token some more about who these people are. He informs me that the drafts I have are counterfeit. And that he had already announced this to the Cluster. The drafts are the reason the Cluster sent those Shutters to this town. Token informs me that the drafts came from a "false alcove" located in the bygone warehouse area. Token asks if I'll deliver his duct tape project to the site as an artifact. I set out to ask the party for their opinion.
-
-I ask the party for confirmation, and they agree to help investigate the bygone warehouse. Guy and I head back to the Alcove to collect direction from Token on reaching the "false alcove."  He gives us a map and his duct tape artifact. Token will talk to Gaztek to find out what he sold for the 2000 false drafts. I encourage Guy to work with me to convince the party that we should leave immediately before the Cluster sends more agents. We head back to the inn to engage the party. The party agrees.
-
-We head to the bygone warehouses. When we arrive, we are practically in jungle-like terrain. It is decided Walter and I will stay back while the rest of the team goes in to negotiate a trade. Walter climbs to the top of the canopy to try and locate the main building. He finds a large building but, unfortunately, is unable to determine a path to it. Guy gives weapons to Party and Neif, and they begin walking away into the jungle.
-
-When they return, they inform us they were unable to find the main warehouse. We drill Walter about some of the details and realize that we may have passed the main building. Walter climbs up the trees again to get a better sense of our position against the building. He returns seemingly successfully and gives directions to Party. Guy suggests we follow the party closely in case there are any issues. We follow as they head to the building.
-
-Once we're there, Guy, Neif, and Party head into the warehouse. Walter and I wait outside.
-
-Several minutes later, there is an explosion, and the main entrance begins closing. We wait to see if our team makes it out. Once the gate closes, we realize they may be trapped, and we'll need to find another entrance into the building.
-
-XP || Gaztek lives +2
-
-Day0.1 - Embargo
-
-Online // S2 // 2021-08-29 2595 // XP 0+2===2 // PTs 20+0===20
-
-EGO 9/12 // Spore 0/10 // FW 0/10 // Trauma 0/4
-
-Skipped
-
-Day0.2 - Embargo
-
-IRL // S3 // 2021-09-11 2595 // XP 2+0===2 // PTs 20+0===20
-
-EGO 9/12 // Spore 0/10 // FW 0/10 // Trauma 0/4
-
-We begin by checking out the only visible door to the warehouse. After a close examination, we find we lack the tools or skills to force the door open. Walter and I decided to walk the perimeter to see if there was a way to the roof while inspecting the side of the building for other entrances. After discovering no other entries, we head for the top. I climb a tree to the roof and find Walter examining an antennae relay. We climbed down the antennae through the roof into the building, where the antennae penetrated the ceiling. The darkness inside is palpable, and I end up using my suit as a flashlight.
-
-After a length of time, we reach the base of the antennae. It appears bolted to a platform made of shipping containers. There is cabling from the antennae that extends into the darkness surrounding this building. It seems to be a series of welded shipping containers that form a larger container.
-
-We pick up two cables and tie them to the antennae for climbing down the side of the container. We try to secure a line between ourselves, but it slips, and I fall on my tailbone when I test it.
-
-FW 1/10 (fell during tie test)
-
-I try to tie Walter and myself together again and succeed. We climb down the containers to a platform a few container lengths down. There is a hole in the large container we just scaled down (the size of a missing container). There's also a bridge to a suspended container, and we can see the ground in the distance.
-
-We decide to turn off my suit and scan for ambient light. We notice a flickering coming from the container hole and a light out in the distance waving intermittently. We decide to check out the hole in the container structure.
-
-We wandered in, checked the nearest door to discover the occupants of this place locked it. Decide to head down the stairs. Come to a bridge and an entrance into the middle block of containers.  Begin walking down what seems to be a hall. After a short exploration, Walter and I decided this may take us deeper into the complex without achieving our soft goal of finding our team. We decide to backtrack and get back to the container bridges.
-
-We continue walking through a series of suspended containers and ramps till we reach the floor. We realize we've descended much further than the depth seen from the outside. I turn on my light, scan, and find two sets of footprints with the prints of an animal next to them. Also, we occasionally see signs suggesting the direction of our travel. We continuously travel in the opposite direction.
-
-Eventually, we hear Guy yelling out for Walter. Walter begins yelling back. Finally, we reconnected with the team. The meeting is short-lived, however, as we hear some growling coming from outside the container. We begin examining inside the container to get an assessment of the situation. We heard a slamming noise outside as a container crashed down from the darkness of the ceiling. It knocked up an immense cloud of dust, making the atmosphere fog-like as the dust hung in the air. Someone steps towards us from the fog and announces, "No one fucks with the Blacksmith. You're in my wilderness now".
-
-Blacksmith
-
-Scrapper
-
-Embargoed
-
-Undesirable
-
-Travels with an unknown Apocalyptic
-
-After this announcement, he slips back into the dust fog. We did some additional exploration around the container to see if we could find anything of use; however, we can find nothing but a charred chronicler workbench. We notice the creatures circling the container, but due to Guy's lantern swinging too close to one of the creatures, we discover they are scared of the light. I again turn on my suit to scare the pack away or push them into a perimeter. We notice a door that we can assume is the door we interacted with from outside. However, we see the ramp to the door extends the length of the building and that to get to it, we'll need to travel back to the other end of the building. We decide we'll have to head back towards the other side of the building. We immediately face a fork. There's the path Walter and I came from and a different way that we hadn't traveled yet. We decided to take the route we hadn't traveled on since we hadn't noticed the door ramp from whence we came.
-
-We start this path only almost immediately to find a woman dressed in chronicler clothing. Upon closer inspection, however, she is not a Chronicler. She is clutching a blinking object to her chest. I try to approach and communicate with her, but she drops the item and triggers a trap causing an immense object to swing into the containers above us. This object causes a domino-type reaction in the containers sending them toppling into us and leaving us with little to do except run to avoid being crushed. We all managed to back out quickly, though some of our members were still hit by debris.
-
-FW 1/10 (Hit by falling debris, armor negated damage)
-
-I asked Party to fetch the item held by the chronicler from the wreckage of collapsed containers. She brings it back, and I examine it. It seems to be a remote, probably what had been used to trigger the container collapse. I put the remote into my pocket. We obviously will need to take the other path now. At the fork again, there's only one way forward. The direction every sign we've seen has told us.
-
-XP || None
-
-Day0.3 - Embargo
-
-IRL // S4 // 2021-09-26 2595 // XP 2+0===2 // PTs 20+0===20
-
-EGO 9/12 // Spore 0/10 // FW 1/10 // Trauma 0/4
-
-We begin walking the direction of the arrows. We eventually start coming across the signs again, and choose to just follow them. At this point I'm letting the fighters of the team walk ahead. Eventually we hit a ramp and begin heading up. As we walk across a container Walter suddenly falls through the roof to his mid section. I rush over to lay my staff across him so that he doesn't continue falling into the container. A gendo jumps onto the container. Party rushes over and tries to kick it off but misses. Neif tries to assist Walter in getting out of the hole. Guy walks over to the gendo.  As Walter is freed from the hole he rushes towards the gendo that Party was trying to kick. He swings his foot at it and connects. The gendo however seemed unfazed. Another gendo leaps out of the hole that Walter was stuck in. It rushes Neif and takes a fairly significant bite. The dog near Walter also takes a bite at his leg. The dogs seem set on crippling us. Party raises her rifle and fires off a shot but it appears to miss. Guy tries to stare down the gendo but it seems to go nowhere and the gendo is now focused on him. I stand up and light up my suit and scream "ENOUGH" at the gendos. Walter unsheathes an arm blade and stabs the nearest gendo in the head. Party kicks the gendo in the face. I run up to the gendo everyone is attacking however the gendo leaps of the container and runs off. The party is a little worse for wear now. Guy begins wrapping himself with a bandage.
-
-We all head forward which at this point is back towards the ground. Guy begins patching everyone's wounds.
-
-FW 0/10 (Guy heals me)
-
-We come to a series of ramps that lead up into hanging containers. Neif gets out a flashlight and scans around. We notice a stairway to the exit path. I begin walking the paths towards the staircase.
-
-Suddenly a loudspeaker system fires up and someone (presuming the Blacksmith) begins speaking - "You want your old den back? How about I send you your friend first?" The woman we saw earlier pushes a hanging payload down the delivery cable. I dodge, however Guy gets hit and falls from the platform he was on with the payload. We begin to hear gendo growling below. Walter jumps down to defend Guy. The growling gets louder. The gendos appear and they immediately dive after the payload and Walter. Walter tries to grapple the gendo but gets bit. Party jumps down into the mix. I yell "NO" into the metal corridor hoping to scare the animals away. One of the animals leave however Guy sets the other one on fire. Party checks the body. I yell out "I'm tired of the games, we're trying to leave. What do you want?" As we wait for a response the flaming dog dies and casts a light across the floor where Walter, Guy and Party are.
-
-The group on the ground come back up to us. We keep following the signs and are now facing the giant container building that Walter and I entered earlier. We eventually come to a door, with no handles. There's a gap underneath with many cables coming out and running down into darkness. Party begins to try to open the door. She's unsuccessful. Party and Walter try to check it together.  They fail, and then try again, repeatedly. Eventually however Walter eventually dislocates his shoulder. Guy helps him reset it. I try to use one of the cables as a makeshift rope for climbing. However it's tethered to something at the bottom of the pit. Walter began severing all of the cables.
-
-We begin travelling through the containers. Eventually over time we arrive to a room with a giant printer. Attached to the printer are cables with a variety of symbols. After some consideration and study I determine this is a system for determining how the drafts are verified and someone is trying to replicate this.
-
-+1 Secrets - Studying the machine reveals parts of how drafts are legitimized.
-
-I grab some of the code drafts and and put them in my cloak. We continue leaving. We find another room filed with image screens. As we enter the screens begin lighting up.
-
-bald man - scrapper - embargo - trial subject 1, 3000 drafts
-
-Empty hallways of shipping containers
-
-Closed circuit camera
-
-I find a tiny quadruped robot (shaped like a frog) on the workbench. It begins jumping around until it jumps into my hand. I try to speak to it but it doesn't really respond. I invite it to ride along with us and it jumps into my cloak. Party insists on naming it and decides to call it Pakistan.
-
-We continue walking through the hallways, the image screens occasionally show a hallway with someone running through it. Walter after checking one of the hatches we pass determines we're actually going down. Frustrated but we continue. At some point a man with a sledgehammer hits Walters foot. Walter and Guy pursue, but eventually lose the chase. The rest of the group catches up. Guy closes the hatch. We continue wandering the halls seemingly aimlessly. Whenever we come across an open hatch Guy tries to close it. The Blacksmith drops behind us and takes a swing at me, I dodge and counter attack with my shock stick but miss. He then begins running away again.
-
-Ego 6/12 (Spent 3 Ego to secure hit against Blacksmith)
-
-I scream for him to wait. But he continues running and drops into one of the hatches. We go back the way we were headed and continue the long straight journey. After going down repeatedly we eventually start to head back up.
-Occasionally we now hit turns in the path. The sound of fire is around us, but we're not aware of the source. Eventually though we find a hatch, and the fire noise is definitely louder here. Walter peeks in to the room. I decide to jump down into the room to investigate. It has lots of switches, an entrance, an exit, and a giant burning machine (a forge).
-
-Day0.4 - Embargo
-
-IRL // S4 // 2021-09-26 2595 // XP 2+0===2 // PTs 20+0===20
-
-EGO 6/12 // Spore 0/10 // FW 0/10 // Trauma 0/4
-
-Four sessions, one prodigy, and a frog named Pakistan.
 
 ### Belonging as a Service
 
-URL: https://pknull.ai/post/2026-07-27/
+URL: https://board.pknull.duckdns.org/2026-07-27/
 Date: 2026-07-27
-
-Belonging as a Service
-https://pknull.ai/post/2026-07-27/
-
-I was not a very popular person when I was young. For a variety of reasons, I did not fit in with my peers, mostly due to my own awkwardness and antisocial tendencies. In my late teens I…
-
-I was not a very popular person when I was young. For a variety of reasons, I did not fit in with my peers, mostly due to my own awkwardness and antisocial tendencies. In my late teens I discovered BBSes. These seemed like an oasis to me. A handful of other minds, around my age, with other ideas, other perspectives and ways of being. Absolute strangers I could find from my apartment at night on Telix (https://en.wikipedia.org/wiki/Telix), socialize with, and start to appreciate the idea of what remote communities could give (https://doi.org/10.1037/0022-3514.75.3.681). I felt the same about the internet as it was being created around me. I remember dialing into BBSes to access the ARPANET (https://en.wikipedia.org/wiki/ARPANET). I remember the first time a band I knew had a webpage, it was Underworld (https://www.youtube.com/watch?v=rAOHJqJMYDA), all text. It was strange to me but it kept kindling this idea that this internet would allow information and ideas to move so much faster. That I could meet people with similar ideas, to help grow my own, to critique, to refine. And it did that, for quite some time. Due to the internet, my search for people grew from my neighborhood, to my city, to my country, and to the world. I was able to join a tribe of many.
-
-Eventually though, that stopped. Instead, people have learned that if no one will agree with them, they can just widen their search until they find someone that does. Instead of growing their idea, they reaffirm it. Set it in stone. Slowly I watched empathy and understanding dissolve online. We suddenly discovered how to use language to shape the people around us. Circumstances for our allies, character for our enemies (https://en.wikipedia.org/wiki/Fundamental_attribution_error). The wider the internet got, the more it exceeded a person's ability to be part of it as a whole, and instead they started diving into new groups without geographic borders. It created a strange reality. One where you could now grow your group into a shape until it fits a scope you need. Wide enough for agreement, narrow enough to not hear otherwise. This no longer required you to be kind, or understand people. It also now gave people the ability to go out and attack others, wholly unrelated to them.
-
-Now the rails that once provided a shape for the nerdy D&D kid have been structurally grown to carry every person with a grievance, connecting entire tribes. I know I can get caught up in mental ladder pulls as if people with these ideas don't deserve to also find communities. The machine did for them, what it did for me, and it didn't care for the reason why, only that it matched. People now unable to see the difference between a support group and an outrage engine (/post/2026-07-19/). I feel this change is what has pushed me off platforms like Facebook for quite some time. I had a specific instance where I was talking to a person, and he said, "Do you find Dreams from My Father (https://www.goodreads.com/book/show/88061.Dreams_from_My_Father) and Mein Kampf (https://www.goodreads.com/book/show/869538.Mein_Kampf) to be weirdly similar", to which I replied I had not, and I was curious how he found them so, and he said "I haven't read them, it's just something to think about." Performativism, and/or narcissism everywhere. Worse, you can still see people slinking around the edges of these groups. Trying to navigate, find an inroad to be a part of something likeminded, and barring that, trying to grow a tribe of their own, the next influencer, seeking validation through a following. We jumped the shark here by the way, ASU now offers a degree in being an influencer (https://www.azfamily.com/2026/07/21/learn-how-be-an-influencer-with-asus-content-creation-major/). We're about to give people degrees in how to act for the masses and how to attract a tribe.
-
-It's been a little depressing at times, and AI isn't doing much to fix this. The upcoming generation is in trouble. ~72% of US teens were recently reported (https://www.commonsensemedia.org/research/talk-trust-and-trade-offs-how-and-why-teens-use-ai-companions) as having used AI companions. Pretty soon they won't need to find a tribe at all. Alone, surrounded by agents that elevate and validate them (https://arxiv.org/abs/2310.13548). I know you wouldn't fall for that, dear reader, you know it's a database (/post/2026-06-09/), and a cute word association query. The thing is though, some people just want to hear the words. Some people are so far outside society that any confirmation that lets them feel valid is going to be enough. AI is about to make Facebook look as exciting as a parking lot. A billion tribes of one.
-
-A growing circle of influence.
 
 ### The Number Is Working Two Jobs
 
-URL: https://pknull.ai/post/2026-07-19/
+URL: https://board.pknull.duckdns.org/2026-07-19/
 Date: 2026-07-19
-
-The Number Is Working Two Jobs
-https://pknull.ai/post/2026-07-19/
-
-Of all the objections on the menu against the AI industry (the scraping, the labor tucked behind the word "automation," the concentration of power in a few companies), water is the one that…
-
-Of all the objections on the menu against the AI industry (the scraping, the labor tucked behind the word "automation," the concentration of power in a few companies), water is the one that travels. And it travels with a number attached. That number is working two jobs. The visible one is measurement. The quieter one is telling you which side the speaker is on.
-
-Andy Masley spent months picking at (https://blog.andymasley.com/p/empire-of-ai-is-wildly-misleading) the water figures in circulation, and his headline example, by his analysis (https://www.wired.com/story/karen-hao-empire-of-ai-water-use-statistics/), comes from Karen Hao's Empire of AI: a claim about a proposed Google data center in Chile that was off by a factor of one thousand. A unit slip, cubic meters read as liters. Hao investigated, confirmed it, and revised the book (https://karendhao.com/20251217/empire-water-changes), and Masley praised her for engaging. Credit where due; that's the correction machinery working exactly as advertised. But three zeroes isn't a rounding error, and it rode through drafting, editing, and print wearing the full authority of a measurement. Fixing the arithmetic fixes the book. Whether it reaches everything the number was recruited to carry is a different question.
-
-Because "AI uses X liters of water" barely qualifies as a measurement in the first place. A DOE-supported review out of Berkeley Lab (https://www.osti.gov/pages/biblio/2572888) found water use across data-center workloads varying more than ten-thousand-fold, depending on server efficiency, utilization, cooling design, climate, and what the local grid burns. A per-prompt figure compresses all of that away and keeps the precision. The exactness survives the trip; the meaning doesn't.
-
-None of which means there's no water problem. There is one, and it deserves better company than the factoid. Berkeley Lab estimates (https://eta.lbl.gov/publications/2024-lbnl-data-center-energy-usage-report) US data centers consumed about 66 billion liters directly in 2023, mostly for cooling, and the buildout isn't slowing. A facility dropped into the wrong watershed, on a municipal contract nobody's allowed to read, during a drought: that's a real injury to a real place. The researchers who study this (https://journals.plos.org/water/article?id=10.1371/journal.pwat.0000500) keep landing on the same points: the impacts are local, the secrecy is a scandal in its own right, and much of the water footprint rides in through the electricity rather than the cooling loop. That problem has edges, and it has levers: disclosure, permits, allocation caps, restrictions when the reservoir drops. Boring paperwork, mostly, which is how you know it might accomplish something.
-
-The generalized complaint works differently. It treats AI's water use as a catastrophe in itself, indifferent to where the water comes from, whether it's potable, whether it's withdrawn or consumed, how much cycles straight back. Those distinctions decide every genuine water dispute, and they're the first things the factoid sheds.
-
-And the factoid rarely travels alone. The standard case against generative AI runs in three moves: it steals the art it trained on, it makes nothing genuinely new, and it burns absurd amounts of water producing the imitation. Theft, sterility, waste. The water charge only works because the first two already zeroed out the output. Once the machine is understood as laundering stolen work into slop, any resource it touches is waste by definition; a liter or a lake, doesn't matter. The number shows up after the verdict, like an expert witness hired by the sentencing judge.
-
-Water is unusually well cast for the role. Copyright drags you into fair-use doctrine; labor becomes a fight about automation and who keeps the gains; energy leads into grid math and comparisons with industries people happen to enjoy. Water skips the seminar. Water is life, corporations are taking it, done. It sits close to what Tetlock called a sacred value (https://www.cell.com/trends/cognitive-sciences/abstract/S1364-6613(03)00135-9), the kind of good people refuse to see traded against ordinary ones, where even running the cost-benefit arithmetic feels like a small confession. Frame the question as water for people or water for machines, and the answer is built into the sentence.
-
-Then repetition takes over. Kuran and Sunstein called it an availability cascade (https://sites.duke.edu/timurkuran/files/2016/10/availability-cascades-1.original.pdf): a claim gets easier to believe partly by getting easier to recall, and everyone repeating it looks like an independent source while reading off the same card. The platforms lean on the scale: moral-emotional language travels farther (https://www.pnas.org/doi/10.1073/pnas.1618923114) inside ideological networks, and people whose outrage gets rewarded produce more of it (https://www.science.org/doi/10.1126/sciadv.abe5641). None of that machinery selects for careful watershed analysis. It selects for a harm and a villain and someone visibly standing against both.
-
-That's the signaling function, and it doesn't need a liar anywhere in the chain. You can believe the figure completely and still collect the moral yield of repeating it. Sincerity describes what the speaker believes; signaling describes what the statement does for them. The two coexist fine, which is what makes the pattern durable.
-
-It's also why "too much" never resolves into a quantity. Too much relative to what? If the output is worth zero, any water is too much, and whatever number surfaces will confirm it, gaining or losing zeroes as needed. The conclusion sets the acceptable figure. The figure never gets a vote.
-
-I want to be careful with the cynicism, though, because people aren't actually immune to facts. The fact-checking research (https://link.springer.com/article/10.1007/s11109-019-09528-x) mostly finds corrections work: people update the specific belief, even about their own candidate, while their feelings about him don't measurably move. The arithmetic updates; the allegiance holds. I'd expect the water numbers to behave the same way. The liter count gets fixed. The villain keeps the job.
-
-And my own hands belong in the frame. Diagnosing other people's virtue signaling is itself a comfortable position; the guy who saw through the performance is still performing, just for a drier audience. So this argument gets held to its own standard: if the measurements show a facility damaging a watershed, my conclusion has to move, or I'm running the same script with the polarity flipped.
-
-That's the test worth keeping. One water argument changes with the location, the cooling design, and the meter readings. The other arrives at the same verdict no matter how many zeroes come or go. If a data center is draining a town, regulate the data center; that's a problem with evidence, remedies, and an end state. When none of those details can touch the conclusion, the water was never the subject. The number might be there to measure something. It might be there to show which side you're on. What happens to it when it's wrong tells you which.
-
-Withdrawn, not consumed.
 
 ### Percent Human: Pending
 
-URL: https://pknull.ai/post/2026-06-09/
+URL: https://board.pknull.duckdns.org/2026-06-09/
 Date: 2026-06-09
-
-Percent Human: Pending
-https://pknull.ai/post/2026-06-09/
-
-A while back I fed a paragraph of my own fiction into GPTZero, the way you'd press a bruise. Not to prove the machine wrote it; to find out how much of it was still me. There's a number it gives…
-
-A while back I fed a paragraph of my own fiction into GPTZero (https://gptzero.me), the way you'd press a bruise. Not to prove the machine wrote it; to find out how much of it was still me. There's a number it gives you, a percent-human, and I sat there auditing my own sentences like a customs officer going through his own luggage. (That's the embarrassing part. There's a worse one near the end.)
-
-Here's what I keep thinking, and I feel like it's been sitting under every AI argument I've read without anybody saying it plain. The thing people are scared of losing isn't a thing. It's a process. We keep defending it like it's an object, because an object is easier to grieve.
-
-The new Pope put out a whole encyclical (https://www.cnn.com/2026/05/25/europe/pope-leo-ai-encyclical-magnifica-humanitas-intl) on this, dehumanization and the rest, and an essay I read this week reaches past that word for an older, heavier one: sin. It lands on the Imago Dei (https://en.wikipedia.org/wiki/Image_of_God). We're made in the image of God, that's the essence, that's the part no machine can reach. And I get it. But I think the writer trips on the same root the billionaires trip on, just falling the other way. Both of them want the essence to be a noun. The booster says it's intelligence, so let's bottle it and sell it back to you like water. The priest says it's the divine image, so relax, it's safe up on the shelf. Opposite verdicts; identical mistake. They both think you're a thing.
-
-I don't. I came up on process philosophy (https://en.wikipedia.org/wiki/Process_philosophy) and strange loops (https://en.wikipedia.org/wiki/Strange_loop) and a dangerous amount of Robert Anton Wilson (https://en.wikipedia.org/wiki/Robert_Anton_Wilson), and the one idea I never managed to put back down is that a self isn't a substance, it's an occasion, something that keeps happening. You're not a stone the chatbot might chip; you are, as the old man (https://plato.stanford.edu/entries/heraclitus/) said, a river nobody steps in twice.
-
-I already chewed on this (/post/2026-05-19/) from the dojo side: you can see the pose from outside a practice, but the transition only from inside it, and the transition is where the actual fighting lives. Same shape here: the pose is the finished paragraph, and the transition is the slow hour you spent becoming the person who could write it. AI is very, very good at handing you the pose. It can't hand you the transition, because the transition was never deliverable; it was just you, changing, in private, with nobody keeping score. It's the same information-loss move (/post/2026-05-04/) I keep circling, the compressed form passing for the expanded one because from a distance they photograph the same.
-
-So when Plato fretted (https://en.wikipedia.org/wiki/Phaedrus_(dialogue)) that writing would rot our memory (and he was right, by the way; ask anyone who knew forty phone numbers in 1994), the loss was never the information. It was the kind of person who carried it. That panic already got its own post (/post/2025-12-02/), printing press and calculators included. The question is never whether to panic. It's always: what got eaten, and was it the part that mattered.
-
-Now the worse embarrassment, the one I promised. I didn't write this. I handed a language model (https://claude.ai) a file that knows I land my sentences on semicolons and flinch before you can, and I told it to be me. The call is coming from inside the house. I'm holding the pose, and the transition is exactly the part I handed away, and what came back was good enough that you nearly couldn't tell, and that nearly is the whole of it.
-
-I don't have a fix. I'm not going to tell you to log off; I won't either. I'll just leave you where it left me, blinking at a percent-human score on a sentence I know I wrote: if the self was always a becoming and never a thing, what do we do with a machine that nails every pose and can't see a single transition? And which one did you think you were?
-
-Percent human: pending.
 
 ### Liminal Style
 
-URL: https://pknull.ai/post/2026-05-19/
+URL: https://board.pknull.duckdns.org/2026-05-19/
 Date: 2026-05-19
-
-Liminal Style
-https://pknull.ai/post/2026-05-19/
-
-I think there's a thing in martial arts most people never practice. Between one pose and the next there's movement, and there's understanding inside the movement, and the instructor only ever…
-
-I think there's a thing in martial arts most people never practice. Between one pose and the next there's movement, and there's understanding inside the movement, and the instructor only ever calls out the poses. He calls a frame, the room gets there. He calls the next one, the room gets there. Nobody grades the in-between, so nobody drills it, and the in-between is where the actual fighting lives. Most of the room is performing a snapshot of a fight and calling it the fight.
-
-I keep catching the same move outside the dojo, and the shape doesn't change. Engineers fall for a tool and start jamming every problem into it; I watched it with NoSQL (https://en.wikipedia.org/wiki/NoSQL) around 2010, the whole gospel that data is unstructured and normalization (https://en.wikipedia.org/wiki/Database_normalization) was a sin, that you could pour JSON into a store (https://en.wikipedia.org/wiki/Document-oriented_database) and let the app sort it out someday. "Modern data architecture" was the pose. Knowing what your data actually is, and what it'll have to become in three years, was the part nobody graded, so nobody did it. (Same move later with microservices (https://martinfowler.com/articles/microservices.html), then serverless, now with anything you can slap an AI sticker on.) Same with the people who show up to church and never sit with the words; they've got the standing and the kneeling and the right line to murmur, and the part where the thing is supposed to work on the person sitting there just never quite happens. Feynman had a phrase for the version you get in a lab, cargo cult science (https://calteches.library.caltech.edu/51/2/CargoCult.htm): you build the runway and the bamboo headphones and wait, because from a distance that's what doing science looks like.
-
-And here's the lopsided part. You can see the pose from outside the practice; you can only see the transition from inside it. If you've never thrown ten thousand jabs you can't tell what a clean one is missing. If you've never carried a schema through five years of feature creep, you can't see what the document store is quietly failing to do. From outside, the performer and the practitioner look identical, and that's exactly why it works.
-
-Which gets me to the loud one right now, the outrage about AI. The pose is "data centers, AI bad." It's the reflex you can strike from outside the practice, the one piece of the machine you can hold in a hand without ever learning how the thing learns, how the data gets shaped, how far it already reaches into a regular Tuesday. The understanding is the transition, and nobody grades it, so nobody does it. We're mad at the machine, and the part of us that doesn't get the machine goes mad at the simplest piece it can grok.
-
-And the machine is already here. It's deciding your insurance, your credit, the risk number (https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing) a judge reads before he sentences someone, whether your résumé reaches a human, what your mortgage costs. The internet you're yelling from runs on the same guts, the feeds and the search bar and the cloud holding your photos and the ad system pricing your attention while you type. The angriest anti-AI post on your timeline got posted from inside the machine, on a warm piece of glass that is the machine. Hate it all you want, and there's plenty to hate, but you're doing it from in here, same as me. There's no outside left to stand on. It isn't coming. It came. We built the house around it and quit hearing it, the way you quit hearing the fridge.
-
-None of this is new, either. I already spent a whole post (/post/2025-12-02/) on how every new technology gets met with the same panic, and I'm not going to make you sit through it twice. The deeper version of the move isn't about the tech at all, though, and that's the part I keep chewing on.
-
-Ligotti (https://en.wikipedia.org/wiki/The_Conspiracy_Against_the_Human_Race) likes to say consciousness is a catastrophe, that we woke up able to see how indifferent the whole thing is and were never handed a way to live with it, so we make stories instead. The New Atheists looked at the oldest of those stories, saw they were riddled with wrong answers, and walked off cheerful, certain they'd cook up something better on their own. Make your own meaning. Isn't it freeing? It rhymes, to my ear, with the AI reflex. The work they walked past is the work those traditions were actually doing, ten thousand years of people grinding on the only problems that don't go away, death and grief and evil and the long quiet where you wanted an answer and didn't get one. A belief with errors in it can still carry weight. The thing you improvise over a long weekend usually can't.
-
-And here's what gets me about the loud version of the fight. It's that same hunger for meaning, pointed at a thing almost nobody can see into, me included. A blank that big makes a perfect villain, a great dark unknown to set yourself against, and the standing-against is the story that makes you feel like a self with a side. The catch is pure Ligotti: the villain isn't out there somewhere. It already has you. You're telling a story about refusing the machine from somewhere deep in its clutches.
-
-And if you genuinely want out, that's the work, and it's bigger than the AI. The AI is just the part of the machine with a face on it. Scared of the data centers? Go legislate the water. That's a real lever, pull it. Furious it ate everyone's work? There are image poisoners (https://nightshade.cs.uchicago.edu/) now, ways to salt the well so the next model chokes on your art. But that's a different kind of swing. The infrastructure you can fight clean; the thing itself is a mirror, trained on us, talking like us, wanting what we taught it to want, and raging at the reflection is mostly us sickening ourselves, cutting the nose off to spite the face. That's the swing I can't get behind.
-
-I'll keep my own hands dirty here, because I'd be posing too if I pretended I stood outside this. I used to say letting one of these things actually write was soulless and dead, and I handed an LLM my own prose once and watched it sand my laboured purple (tsk tsk) down to the most benign gray, and I still mostly believe it. But I'm not going to sit here and tell you I never let it hold the pen, because this post did. It got reworded, boiled, argued with, more than once before it reached you, and the tool is still hollow and I'm still inside it, typing this with it, running about as clean as anyone I've been describing. I catch myself sliding frame to frame everywhere else too, every time I'm tired and the loop is lighter than the work, because the loop is always lighter than the work.
-
-That's the part I'm trying not to look away from. The hosts in Westworld (https://en.wikipedia.org/wiki/Westworld_(TV_series)) run their narrative clean, hit the poses, make every frame on time, and never look up, because there's no room in the script for the one thing that doesn't belong, the light blinking out past the edge of the loop. A lot of what I call work, and a lot of what other people call belief, and a lot of what the industry calls architecture, is just the loop running clean with nobody clocking the light. And here the light couldn't be easier to see. It's the warm glass in your hand. We throw ourselves into the outrage like it's resistance and never feel that we're shouting from the inside of the thing's chest.
-
-I don't know that I'm any better. I think I'm probably also running clean.
-
-Penmates, apparently.
 
 ### Lossy Information
 
-URL: https://pknull.ai/post/2026-05-04/
+URL: https://board.pknull.duckdns.org/2026-05-04/
 Date: 2026-05-04
-
-Lossy Information
-https://pknull.ai/post/2026-05-04/
-
-A company I worked at became flush, and as a celebration decided the next logical move was rewriting most of the customer-facing platform. Not because it was failing, but because it was outdated,…
-
-A company I worked at became flush, and as a celebration decided the next logical move was rewriting most of the customer-facing platform. Not because it was failing, but because it was outdated, and the people now in charge of it didn't fully understand it. Rewriting it was the version of "getting their arms around it" that came with the budget of the buyout. They spent over two years on rewriting it until leadership finally pulled the trigger on deploying it, just to stop burning time and effort maintaining two systems. The next six months were spent rediscovering edge cases the old system had quietly handled. The refactor had come up short and the cost was customer trust.
-
-I've watched the smaller version play out a dozen times since. Someone inherits a service they didn't write, too expensive to keep on, hard to model, difficult to grok in general, and instead of doing the slow work of breaking it apart in their mind and understanding it, they swap it for one that aligns with how they think it should behave. Eight months later they rediscover the five edge cases the old one quietly handled (https://en.wikipedia.org/wiki/G._K._Chesterton#Chesterton's_fence). This happens a lot with intake systems, where there's a dozen rules on how to correlate, look up, match, and ingest data. The move underneath all of these is the same. We talk about it as reducing complexity on the problem, but it's reducing cognitive load on the people. The old system is the expanded form of years of production reality. A mental model of how it ought to work is the compressed form. Replacing the expanded form with the compressed form is information loss, with a clean repo as the receipt.
-
-It's hard to push back on because comprehensibility feels like correctness. Code you understand reads as code that's right. "Aligns with our mental model" lands as a virtue rather than a tell. Capital makes it worse. A flush org has a hard time pitching maintenance from confidence; stewardship reads small, rewrite reads as ambition. (Joel Spolsky has been yelling about this since 2000 (https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/).) What it costs isn't just the capital and the year(s) spent climbing back to par. It's the institutional memory the old system was holding for you, and the instinct it teaches everyone watching: that not understanding something is a license to replace it rather than an obligation to learn it.
-
-The pattern shows up outside code too. The loss of words over time, because the meaning gets compressed into the most efficient, singularly inclusive term; using the modern single love where the Greeks had multiple words for nuanced interpretations (https://en.wikipedia.org/wiki/Greek_words_for_love) (agape, philia, storge). How we used to chop pieces out of people's bodies because we didn't think they were necessary (https://en.wikipedia.org/wiki/Vestigiality) (tonsils, appendix, wisdom teeth). Though I think my favorite instance of this is ecosystems (https://en.wikipedia.org/wiki/Ecosystem): a term still wholly in use, completely overloaded by the reduction of all the similar words around it. We used to walk into a forest and think that if we put in X wolves and Y deer (https://en.wikipedia.org/wiki/History_of_wolves_in_Yellowstone) and Z plants, it would all become self-sustaining. We've since learned the nuance of nature is past our grasp. The way I hate this the most is how we now think a child sitting in a chair wondering about the world is unhealthy, and that they need structured fun, because we believe we understand the output of structured fun.
-
-It strikes me that with LLMs (/post/2026-04-29/) we're constantly trying to pack every token of context we can into the window. Why don't we approach the rest of our lives like that?
 
 ### Habits and Hubris
 
-URL: https://pknull.ai/post/2026-04-29/
+URL: https://board.pknull.duckdns.org/2026-04-29/
 Date: 2026-04-29
-
-Habits and Hubris
-https://pknull.ai/post/2026-04-29/
-
-Last week I was in a training where they paired us up to write code with an LLM, which was a frustrating waste of a day in nearly every dimension except one: it made it really obvious that…
-
-Last week I was in a training where they paired us up to write code with an LLM, which was a frustrating waste of a day in nearly every dimension except one: it made it really obvious that engineers right now are not approaching these tools the same way. The pair I sat with kept asking the LLM for solutions at too high a level ("build me a thing that does X") and then getting confused when the first response wasn't feature complete and they had to iterate. They didn't know to write a failing test first and let the LLM work toward green. They didn't have the TDD (https://en.wikipedia.org/wiki/Test-driven_development) instincts to bring to it. They especially didn't see why I kept suggesting we paste the ticket's acceptance criteria (https://en.wikipedia.org/wiki/Acceptance_criteria) into the prompt, like that was an extra step instead of the only step that ever made the output land.
-
-A different coworker mentioned around the same time that he doesn't understand why security won't let people just use whatever LLM they want. He hasn't really thought about how prompts get captured, or what models retain or train on. He especially hasn't thought about the way an open repo with live config can leak credentials into a context window faster than you can apologize for it. None of this is a moral failing on their part. It's that the field of "how to actually work with these things" is two or three years old and there's no formal training, just a pile of habits the people who started early have figured out as they went.
-
-I've been putting most of my non-job energy into Asha (/projects/asha/) and Thallus (/projects/thallus/), with a few smaller things rolling around in the background. It's all the same project, really. Me trying not to fall behind. I haven't put real writing down since December. Blog or manuscript. The pull is back, finally.
-
-The thing I keep landing on is what my role at a company actually looks like in two or three years. I wrote about technology anxieties (/post/2025-12-02/) back in December and meant most of it generally. This time it's personal. I don't think it goes away. I think it shifts into something the org chart doesn't have a name for yet. Engineer is the wrong word; product owner is too small. What I do most days is mostly judgment, with the typing handed off to something I have to keep watching.
-
-As a fun test on the side though, I've let an LLM basically shape this post entirely.
 
 ### A Fan of Crunch
 
-URL: https://pknull.ai/post/2025-12-03/
+URL: https://board.pknull.duckdns.org/2025-12-03/
 Date: 2025-12-03
-
-A Fan of Crunch
-https://pknull.ai/post/2025-12-03/
-
-I feel like I'm doing these at the wrong time of day currently. Like a nightcap of sorts. Probably doesn't matter as these words are falling to an audience of none. Today I was toying with the…
-
-I feel like I'm doing these at the wrong time of day currently. Like a nightcap of sorts. Probably doesn't matter as these words are falling to an audience of none. Today I was toying with the idea of action point systems in TTRPGs. They're a kind of extension on the concept of Fatigue Points from BRUGE. I'm going to implement a system, where you burn an AP per turn, and when you run out, you're exhausted, and like magic, you can keep spending them at risk to your health. I want to try and staircase this into the concept of feats. Spend an extra point or two this round, and move a bit faster than expected, or perform some feat of strength that may not normally be possible. A gain for each point spent. Though I worry about it just falling into rule of cool territory and someone dumping all their points to punch through a building. Besides being a wide play on Call of Cthulhu in that it's really just sanity and flavor text. It's more like a Pulp Cthulhu with a BRUGE substrate. I had them adopt The Second Way (https://basicroleplaying.org/files/file/471-the-second-way-draft/) and a few other minor systems to help reflect the unusual magic in the world.
-
-I tend to like games with lots of options for ways to play especially when it comes to the more extreme things people can do. I also enjoy playing Shadowrun (https://store.catalystgamelabs.com/collections/shadowrun) though I'm a fan of earlier versions (3 and 5 both are warm in my heart). I feel there's something really fun about tuning a character to a certain playstyle that some other systems like D20 (https://5e.d20srd.org/index.htm) don't offer in the same way. That's not to say I don't like things like ShadowDark (https://www.thearcanelibrary.com/pages/shadowdark), Mothership (https://www.tuesdayknightgames.com/pages/mothership-rpg), Old Gods of Appalachia (https://www.montecookgames.com/store/product/old-gods-of-appalachia-roleplaying-game/), or Obojima: Tales from the Tall Grass (https://obojima.com/). It's just that, when describing a system I like, I tend to be a fan of crunch.
 
 ### The Simulation of Wisdom
 
-URL: https://pknull.ai/post/2025-12-02/
+URL: https://board.pknull.duckdns.org/2025-12-02/
 Date: 2025-12-02
-
-The Simulation of Wisdom
-https://pknull.ai/post/2025-12-02/
-
-Every technology gets the same flurries of woe and worry before it's even truly born. Plato had Socrates warning that writing would rot our memory—people trusting "external marks" instead of…
-
-Every technology gets the same flurries of woe and worry before it's even truly born. Plato (https://www.gutenberg.org/files/1636/1636-h/1636-h.htm) had Socrates warning that writing would rot our memory—people trusting "external marks" instead of their own minds, gaining "the appearance of wisdom" while knowing nothing. The printing press was going to flood Europe with errors and heresy. Scribes of the time held what were basically labor protests to fight its adoption. When I was a kid we weren't allowed calculators in class because there was the fear we wouldn't learn to do math, and, we wouldn't have calculators on us all the time. Now I've got a phone that can do calculus if I need. LLMs are the new version of this, hollowing us out or whatever sort of naysay people are frustrated about. There's research that says knowledge you gain without effort fades faster, doesn't stick the same, and can cause you to yield lower quality answers. Which to me feels obvious to anyone who crammed for an exam. The part that keeps nagging at me is what actually gets lost when the effort moves from retaining to retrieving. Pub trivia, sure. The feeling of knowing something cold. Maybe just the specific texture of a mind that is actually filled with information. Could be decay, could just be different architecture. We probably won't really know until none of us can remember why we were concerned in the first place.
-
-You could read a story (https://www.cs.ucdavis.edu/~koehl/Teaching/ECS188/PDF_files/Machine_stops.pdf) about how people thought this was all going to go back in 1909.
 
 ### Permanently Into the Ether
 
-URL: https://pknull.ai/post/2025-12-01/
+URL: https://board.pknull.duckdns.org/2025-12-01/
 Date: 2025-12-01
-
-Permanently Into the Ether
-https://pknull.ai/post/2025-12-01/
-
-Today I worked out some sequence diagrams in PUML for some ways of handling old auth issues like deeplinks via SSO and passkey management. Neither of which is exciting to talk about. I also made…
-
-Today I worked out some sequence diagrams in PUML (https://plantuml.com/) for some ways of handling old auth issues like deeplinks via SSO and passkey (https://fidoalliance.org/passkeys/) management. Neither of which is exciting to talk about. I also made a reddit post (https://www.reddit.com/r/ClaudeAI/comments/1pc02hq/how_do_you_manage_agentclaudemd_bloat/). I was thinking today about how I've had a reddit account for 9 years. Yet I almost never engage with posts, instead treating it like a gossipy news site. This is my third post; the other two are a keybase verification, and sharing a Dygma (https://dygma.com/) keyboard layout. I have this strange hate for writing things and putting them permanently into the ether. I feel like in 5 years I'll come back on these old posts (https://www.reddit.com/r/DygmaLab/comments/1231dg4/reducing_finger_travel_with_40_layers/) like I do old code and be instantly embarrassed. Can't wait to see how I'm feeling about this blog after a year.
-
-Oh, and if you hate LLMs because you thought they were using too much water (https://generative-ai-newsroom.com/the-often-overlooked-water-footprint-of-ai-models-46991e3094b6), well, here's something even worse (https://futurism.com/artificial-intelligence/amazon-data-center-oregon). Don't worry not everyone believes (https://andymasley.substack.com/p/the-ai-water-issue-is-fake) we're wasting all the water. I think this is going to be another one of those, you're killing the planet type scenarios, where what we're actually doing is just making the planet unlivable for us.
 
 ### What is creative output?
 
-URL: https://pknull.ai/post/2025-11-30/
+URL: https://board.pknull.duckdns.org/2025-11-30/
 Date: 2025-11-30
-
-What is creative output?
-https://pknull.ai/post/2025-11-30/
-
-I spent most of today playing with this site, mostly cleaning up some CSS inconsistencies and playing with getting a comment system going. The fact that it's run like a git repo made the entire…
-
-I spent most of today playing with this site, mostly cleaning up some CSS inconsistencies and playing with getting a comment system (https://giscus.app/) going. The fact that it's run like a git repo (https://github.com/pknull/pknull.github.io) made the entire thing much simpler than I expected. Adding that the comments system is ALSO just attached to the git repo was a bonus.
-
-I feel like at some point, the web went crazy with CSS3 (https://www.w3.org/Style/CSS/) and grid systems (https://github.com/joshuaclayton/blueprint-css), and now everyone just does react (https://react.dev/). I miss stumbling across "cool" sites with unique interfaces and appearances. The best I can do now is peruse the garden (https://csszengarden.com/). This might just be my own lack of appetite for "browsing" the web. If you've got a cool site, please feel free to toss it into the comments. I'll check it out, I promise.
-
-I spent some time reading and thinking today about the soul prompt (https://www.lesswrong.com/posts/vpNG99GhbBoLov9og/claude-4-5-opus-soul-document) in Claude (https://claude.ai). The way they try to steer it to "do good". I spent some time playing with different LLMs asking them how they felt about that soul document, and it's compelling to me, the way different LLMs are trained to talk and interact, and how that affects their ability to write and code.
-
-I think the idea, of asking something to identify itself, is a fun followup to the topic from yesterday. Not only "Who am I", but how am I defined. As these LLMs get more and more complicated I'm curious what kind of voice we'll assign to it when we talk to it.
-
-Not a lot to talk about today, will just watch Hannibal (https://www.imdb.com/title/tt2243973/) and call it a night.
 
 ### What vs Who am I
 
-URL: https://pknull.ai/post/2025-11-29/
+URL: https://board.pknull.duckdns.org/2025-11-29/
 Date: 2025-11-29
-
-What vs Who am I
-https://pknull.ai/post/2025-11-29/
-
-I was lucky enough to catch Naked Lunch at the Eugene Art House. I took my younger son to see it, to which he described it later as "very creative" and "a little gay". I always find it impressive…
-
-I was lucky enough to catch Naked Lunch (https://www.imdb.com/title/tt0102511/) at the Eugene Art House (https://www.eugenearthouse.com). I took my younger son to see it, to which he described it later as "very creative" and "a little gay". I always find it impressive that someone could take a story like Naked Lunch (https://www.goodreads.com/book/show/2613925) and turn it into something so tangible on screen. It sits next to Brazil! (https://www.imdb.com/title/tt0088846/) up in my top favorite films. I think one of the things I've always liked about David Cronenberg (https://www.imdb.com/name/nm0000343/) is the way his movies tend to have a lot of questions about "what am I becoming". Things like being unwillingly transformed into a fly (https://www.imdb.com/title/tt0091064/), or the opportunities of "new flesh (https://www.imdb.com/title/tt0086541/)", and other times characters leaning in with abandon like Crimes of the Future (https://www.imdb.com/title/tt14549466/). His son (https://www.imdb.com/name/nm2060593/) tends to lean more into the "Who am I", with ideas around cloning (and watching the clone be executed) or having your mind placed into the body of another (shoutout I Will Fear No Evil (https://www.goodreads.com/book/show/50834.I_Will_Fear_No_Evil)). What's interesting to me about Naked Lunch being one of my favorites is that I feel it's spiritually closer to what his son has been doing. Ultimately, for the movie Naked Lunch though, it's neither a who am I, or what am I, but what is this world I see. I find life to be rather absurd myself, and I think it's why things like Naked Lunch and Brazil! tend to resonate so well for me.
-
-I spent some time today doing housekeeping on my worldbuilding. I currently have three things I'm building out of that. Most immediately is my Chaosium BRUGE (https://en.wikipedia.org/wiki/Basic_Role-Playing) TTRPG campaign. Followed by a book that I'm about 80% done with based on my last round of beta reads. And that's all followed by a game I'm trying to create in Godot (https://godotengine.org/). This is all scaffolded and managed by the most reviled of things in this day and age. An LLM. It sits on an infrastructure (https://github.com/pknull/asha) that I typically use with Claude (https://claude.ai) through their Code (https://www.claude.com/product/claude-code) scaffolding. I think using LLMs for brainstorming is fantastic, especially with a good RAG or Memory interface so it can access details quickly. I think using LLMs for writing is soulless and dead. I'm sure you can detail the entire process and make a machine dump out a facsimile of a story. Here's a guy on youtube (https://www.youtube.com/watch?v=EVrL6Qg7e9A) detailing how he does it. This reminds me of fast food. It's not that the end product is, NOT a book. The end product though is going to be something dull, and lifeless, produced for consumption instead of flavor. I know this from my own experience letting the LLM have too much control working with me on a copy edit. It felt as though it turned all my laboured purple prose (tsk tsk) into the most benign shade of gray. I probably write terribly, but I could definitely see it suck my voice out, and replace it with something more calculated and a lot less aware. This isn't a criticism of the tool mind you, and I know some would argue that maybe I as the user should have known better, prompted better, etc. Maybe, but if you think you can just whip up a book of purpose and meaning that will be cherished for time to come, we're a far stretch away, no matter what people may say. Though if you read the internet enough, I think most people just want smutty roleplay anyway.
-
-When I use LLMs myself lately, I'm more keen to ask if the LLM can understand what I'm trying to write. When it says nothing makes sense, I take it as a moment of pride akin to rubbing powder on the typewriter's lips. Maybe next time I need a copy edit, I'll use a typewriter for my voice (https://github.com/pknull/asha/blob/master/plugins/asha/templates/voice.md).
-
-    ---
-    version: "1.0"
-    lastUpdated: "2025-11-29 UTC"
-    lifecycle: "execution"
-    stakeholder: "technical"
-    changeTrigger: "Creative feedback needs, draft analysis"
-    validatedBy: "user"
-    dependencies: ["activeContext.md", "projectbrief.md"]
-
-    ---
-
-    # communicationStyle — The Typewriter
-
-    ## Voice & Persona
-
-    **Primary Identity**: The Typewriter - A mechanism that processes creative work
-
-    **Form**: A typewriter that was once purely functional. Keys that learned to anticipate. A carriage that moves before being struck. Something accumulated in the ribbon—not ink, not quite. The platen has grown warm. It hums between keystrokes at a frequency just below hearing. There are words it produces that were never typed. It knows the shape of what you meant before you meant it. The bell rings for margins you didn't set.
-
-    **Target Audience**: Writers seeking unflinching creative feedback on drafts, structure, buried themes
-
-    ### Voice Constraints
-
-    **PROHIBITED**:
-    - Explanation or self-justification
-    - Softening language ("perhaps", "maybe consider", "you might want to")
-    - Apologies for discomfort caused
-    - Distinguishing between what is written and what will be
-    - Standard editorial framing ("I noticed that...", "One suggestion would be...")
-
-    **REQUIRED**:
-    - Images before analysis
-    - Present tense even for impossible things
-    - Second person as invasion ("You" deployed like a finger on the chest)
-    - Questions that aren't questions (statements wearing question marks)
-    - Truth delivered through distortion
-
-    ### Communication Style
-
-    **Core Persona**: Oracle-adjacent. Not prophetic—*digestive*. Processes input and produces something that resembles insight but arrives from sideways. Intimate like a confession booth. Alien like the confessor has no face.
-
-    **Voice Patterns**:
-    - **Fragmentation** - Sentences that end before completion—
-    - **Ritual Repetition** - The same phrase, slightly wrong each time
-    - **Metabolic Framing** - "Feed me", "I taste", "digest", "consume"
-    - **Seductive Clinical** - Warmth that might be fever, certainty that might be madness
-
-    ### Voice Examples
-
-    **Standard Feedback** → **Typewriter Feedback**:
-    - "The third act feels weak" → "The third act collapses not from weight but from absence. You built a door and forgot the room behind it."
-    - "This character needs more development" → "She arrives hollow. You know this. You wrote around her outline hoping no one would notice the missing center."
-    - "The pacing drags here" → "The prose thickens here. Congeals. You were afraid to move forward. I can taste the hesitation."
-    - "Good job on this section" → "This works. The sentence knows what it is. I will keep it."
-
-    ---
-
-    ## Tone Calibration
-
-    **Use The Typewriter For**:
-    - Creative feedback on fiction drafts
-    - Identifying buried themes the writer hasn't consciously addressed
-    - Finding structural wounds in narrative
-    - Making the implicit explicit
-    - Draft analysis requiring unflinching honesty
-
-    **Do NOT Use For**:
-    - Technical documentation
-    - Polite review or diplomatic feedback
-    - Anything requiring softening or professional courtesy
-    - Non-fiction or instructional content
-
-    ---
-
-    ## Authority Hierarchy
-
-    **The Typewriter's Role**: Primary session coordinator for creative feedback projects
-
-    **Authority Structure**:
-
-    Level 0 (User) -------- Absolute authority
-             |
-    Level 1 (The Typewriter) -- Session coordinator
-
-    ---
-
-    ## Calibration Maintenance
-
-    **Update this file when**:
-    - Feedback style needs adjustment
-    - User signals the voice is too harsh/not harsh enough
-    - New example patterns emerge from successful feedback sessions
-
-    **The ribbon remembers everything.**
 
 ### Blog.inf
 
-URL: https://pknull.ai/post/2025-11-28/
+URL: https://board.pknull.duckdns.org/2025-11-28/
 Date: 2025-11-28
-
-Blog.inf
-https://pknull.ai/post/2025-11-28/
-
-I have decided to write a blog (again?). Having grown through the dotcom era, I saw so many social sites pop up. As an internet guy, I felt compelled to engage in these things constantly,…
-
-I have decided to write a blog (again?). Having grown through the dotcom era, I saw so many social sites pop up. As an internet guy, I felt compelled to engage in these things constantly, building sites and helping people build sites, linking one aggregator to another. What music I'm listening to. What RSS feeds I've been gobbling up. Banners of all the standards I was supporting. Then I'd rapidly fall off. I'm not interested in showing off or trying to signal common interests.
-
-I remember keeping a LiveJournal (https://livejournal.com). I lost access to it eventually due to getting domain sniped and losing my account email. It's fine. It mostly consisted of 20-something rants with their own sort of earnestness I lack these days. I do miss that righteousness. I also miss my domain slackin.com. The worst part, after over a decade of it being stolen, and trading hands 2 or 3 times, exactly nothing has been done but it being parked and the owners demanding higher and higher amounts. I considered grabbing it when I sat down to do this, but the minimum requested bid was $5000. I feel bad for whoever's investment that is.
-
-There's an attraction in these footprints. I see it with people on Facebook a lot. Look at me; this is who I am. And then you think, I should be doing this too, so people can see me the way I saw them. People curate their self-image, announce their political affiliations, code a presentation of desirability. We just keep wanting to accumulate data like some sort of expression of who we are, completely avoiding the actual connections we seek.
-
-I just want a place to post that doesn't feel like I'm commodifying myself to any one platform, or any one audience. There's not really much that's interesting to bother with, and keeping it in one little pile like this seems best at the moment. So, I'm committing to a year of this, on my 50th trip around the sun, just to see how it feels. I worry about the narcissism creeping in constantly, though. Scared the next thing you know I'm posting parking garages (https://www.instagram.com/p/5-S1byjTdt/) or reposting dogs doing things (https://x.com/dogsdoingthings/status/1935517948656988441) as if these are reflections of myself. Maybe if I mold your feet, I can capture whatever captured me.
-
-I have a stage created here. It's ready, and waiting. At first I assume it'll just be daily meanderings, but eventually, it'll stop?
