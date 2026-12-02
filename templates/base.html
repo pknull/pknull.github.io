@@ -166,7 +166,7 @@
       <a href="/" data-route="home"{% if nav == 'home' %} class="on" aria-current="page"{% endif %}>Home</a>
       <a href="{{ board_url }}" data-route="board">Board</a>
       <a href="/projects/" data-route="projects"{% if nav == 'projects' %} class="on" aria-current="page"{% endif %}>Projects</a>
-      <a href="/resume/" data-route="resume"{% if nav == 'resume' %} class="on" aria-current="page"{% endif %}>Résumé</a>
+      <a href="{{ resume_url }}" data-route="resume">Résumé</a>
     </nav>
     <div class="nb-meta">
       {% if markdown_url %}<a class="raw-md" href="{{ markdown_url }}" rel="alternate" type="text/markdown" aria-label="View this page as Markdown">MACHINE</a>{% endif %}

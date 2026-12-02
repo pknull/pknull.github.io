@@ -30,4 +30,5 @@ This site is dual-encoded for humans and machines. See:
   https://pknull.ai/projects.json   — machine-readable project index
 
 Every published project has sibling Markdown (/index.md) and plain-text
-(/index.txt) at the same path. The résumé has /resume/index.md and /resume.txt.
+(/index.txt) at the same path. The résumé is a pin on the board:
+https://board.pknull.duckdns.org/resume/

@@ -16,8 +16,6 @@ on:
       - 'gaming.json'
       - 'coding.json'
       - 'images/_variants.json'
-      - 'resume/index.md'
-      - 'resume/resume.pdf'
       - 'llms.txt'
       - '.github/workflows/build-index.yml'
 
@@ -52,7 +50,7 @@ jobs:
       - name: Commit and push if changed
         id: commit
         run: |
-          TRACKED=".well-known/security.txt projects.json index.html projects/ 404.html resume/index.html resume.txt sitemap.xml llms.txt llms-full.txt"
+          TRACKED=".well-known/security.txt projects.json index.html projects/ 404.html resume/index.html sitemap.xml llms.txt llms-full.txt"
           if git diff --quiet -- $TRACKED; then
             echo "site outputs already up to date — nothing to commit"
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -84,7 +82,6 @@ jobs:
               "https://pknull.ai/",
               "https://pknull.ai/projects/",
               "https://pknull.ai/resume/",
-              "https://pknull.ai/resume.txt",
               "https://pknull.ai/sitemap.xml",
               "https://pknull.ai/llms.txt",
               "https://pknull.ai/llms-full.txt"

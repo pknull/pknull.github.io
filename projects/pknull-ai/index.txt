@@ -39,7 +39,7 @@ Client-side enhancements only: mode toggle, consent, now-strip, code tools, merm
 css/shell.css
 Site layout and visual language
 
-The older hash-routed SPA version is gone. It now emits real pages for /, /projects/, /projects/<slug>/, /resume/, and /404.html, with legacy hash URLs redirected forward.
+The older hash-routed SPA version is gone. It now emits real pages for /, /projects/, /projects/<slug>/, and /404.html, with legacy hash URLs redirected forward.
 
 Why It Looks Like This
 

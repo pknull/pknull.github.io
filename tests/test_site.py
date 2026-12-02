@@ -35,6 +35,8 @@ def load_script(name):
 
 BUILD = load_script("build-index")
 CODING = load_script("sync-coding")
+RESUME_PIN = f"{BUILD.BOARD_URL}/resume/"
+MOVED_PAGE = ROOT / "resume" / "index.html"
 
 
 class SyncCodingTests(unittest.TestCase):
@@ -341,7 +343,7 @@ class GeneratedSiteTests(unittest.TestCase):
 
     def test_board_navigation_is_external_and_never_current(self) -> None:
         for page, parser in self.pages.items():
-            if page.parent.name == "maze":
+            if page.parent.name == "maze" or page == MOVED_PAGE:
                 continue
             with self.subTest(page=page.relative_to(ROOT)):
                 links = [attrs for tag, attrs in parser.tags if tag == "a" and attrs.get("data-route") == "board"]
@@ -374,7 +376,7 @@ class GeneratedSiteTests(unittest.TestCase):
                     missing.append(f"{relative}: {reference}")
         self.assertEqual([], missing)
 
-    def test_jsonld_keeps_site_project_and_person_without_blog(self) -> None:
+    def test_jsonld_keeps_site_and_project_without_blog(self) -> None:
         types = set()
         for page in self.pages:
             for raw in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.read_text(), re.S):
@@ -382,7 +384,7 @@ class GeneratedSiteTests(unittest.TestCase):
                 types.add(data["@type"])
                 self.assertNotIn('"Blog"', raw)
                 self.assertNotIn('"BlogPosting"', raw)
-        self.assertTrue({"WebSite", "CreativeWork", "Person", "BreadcrumbList"} <= types)
+        self.assertTrue({"WebSite", "CreativeWork", "BreadcrumbList"} <= types)
 
     def test_not_found_links_to_board(self) -> None:
         content = (ROOT / "404.html").read_text()
@@ -392,9 +394,7 @@ class GeneratedSiteTests(unittest.TestCase):
         ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         sitemap = ET.parse(ROOT / "sitemap.xml").getroot()
         urls = [entry.findtext("s:loc", namespaces=ns) for entry in sitemap]
-        expected = [BUILD.SITE_ROOT, BUILD.absolute_url("/projects/")]
-        if BUILD.load_resume():
-            expected.append(BUILD.absolute_url("/resume/"))
+        expected = [BUILD.SITE_ROOT, BUILD.absolute_url("/projects/"), RESUME_PIN]
         expected.extend(project["canonical"] for project in BUILD.load_projects())
         self.assertEqual(expected, urls)
 
@@ -404,8 +404,43 @@ class GeneratedSiteTests(unittest.TestCase):
         self.assertIn(f"- [Corkboard]({BUILD.BOARD_URL}) - [JSON listing]({BUILD.BOARD_URL}/_host/pins.json)", index)
         for removed in ("## Posts", "posts.json", "feed.xml", "/blog/", "/post/"):
             self.assertNotIn(removed, index + full)
-        # The mirror contains only the overview, résumé and current projects.
+        # The mirror contains only the overview, the résumé's address and current projects.
         self.assertEqual(["Site Overview", "Résumé", "Projects"], re.findall(r"^## (.+)$", full, re.M))
+
+    def test_old_resume_address_only_sends_the_visitor_to_the_pin(self) -> None:
+        content = MOVED_PAGE.read_text()
+        self.assertIn(f'<meta http-equiv="refresh" content="0; url={RESUME_PIN}">', content)
+        self.assertIn(f'<link rel="canonical" href="{RESUME_PIN}">', content)
+        self.assertIn('<meta name="robots" content="noindex">', content)
+        self.assertEqual([("href", RESUME_PIN), ("href", RESUME_PIN)], self.pages[MOVED_PAGE].references)
+        self.assertEqual(
+            ["html", "head", "meta", "title", "meta", "meta", "link", "meta", "body", "p", "a"],
+            [tag for tag, _ in self.pages[MOVED_PAGE].tags],
+        )
+
+    def test_resume_content_and_pdf_are_gone(self) -> None:
+        self.assertEqual(["index.html"], sorted(path.name for path in (ROOT / "resume").iterdir()))
+        self.assertFalse((ROOT / "resume.txt").exists())
+        self.assertNotIn(".resume", (ROOT / "css/shell.css").read_text())
+
+    def test_every_resume_link_points_at_the_pin(self) -> None:
+        for page, parser in self.pages.items():
+            if page.parent.name == "maze" or page == MOVED_PAGE:
+                continue
+            with self.subTest(page=page.relative_to(ROOT)):
+                links = [attrs for tag, attrs in parser.tags if tag == "a" and attrs.get("data-route") == "resume"]
+                self.assertEqual([RESUME_PIN], [link["href"] for link in links])
+        discovery = ["sitemap.xml", "llms.txt", "llms-full.txt", "humans.txt"]
+        for name in discovery:
+            with self.subTest(file=name):
+                self.assertIn(RESUME_PIN, (ROOT / name).read_text())
+        old = re.compile(r"""pknull\.ai/resume|["'(`\s]/resume\b|resume\.txt|resume\.pdf|resume/index\.md""")
+        generated = [page for page in self.pages if page != MOVED_PAGE]
+        sources = [ROOT / name for name in discovery] + list((ROOT / "projects").rglob("*.md"))
+        sources += list((ROOT / "projects").rglob("*.txt")) + list((ROOT / "templates").glob("*.html"))
+        for path in generated + sources:
+            with self.subTest(path=path.relative_to(ROOT)):
+                self.assertEqual([], old.findall(path.read_text()))
 
 
 
@@ -486,6 +521,7 @@ class GeneratorEdgeCaseTests(unittest.TestCase):
         custom_board = "https://example.test/board"
         with patch.object(BUILD, "BOARD_URL", custom_board):
             self.assertIn(f'data-board="{custom_board}"', BUILD.render_home_page([], {}))
+            self.assertIn(f'url={custom_board}/resume/"', BUILD.render_resume_moved_page())
 
     def test_ci_inputs_and_tracked_outputs_exist(self) -> None:
         workflow = (ROOT / ".github/workflows/build-index.yml").read_text()
@@ -495,22 +531,10 @@ class GeneratorEdgeCaseTests(unittest.TestCase):
                 self.assertTrue((ROOT / name).exists())
         for removed in ("posts.json", "feed.xml", "/blog/", "post/", "import-board-posts"):
             self.assertNotIn(removed, workflow)
-        for source in ("resume/index.md", "resume/resume.pdf", "llms.txt", "images/_variants.json"):
+        for source in ("llms.txt", "images/_variants.json"):
             self.assertIn(f"- '{source}'", workflow)
-
-    def test_resume_build_id_is_stable_across_local_and_ci_sources(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            local_source = Path(directory) / "source.md"
-            ci_source = Path(directory) / "index.md"
-            local_source.write_text("résumé content\n\n")
-            ci_source.write_text("résumé content\n")
-            with (
-                patch.object(BUILD, "RESUME_SRC", local_source),
-                patch.object(BUILD, "RESUME_FALLBACK", ci_source),
-            ):
-                local_parts = BUILD.build_id_source_parts(local_source)
-                ci_parts = BUILD.build_id_source_parts(ci_source)
-            self.assertEqual(local_parts, ci_parts)
+        for retired in ("resume/index.md", "resume/resume.pdf", "resume.txt"):
+            self.assertNotIn(retired, workflow)
 
 
 if __name__ == "__main__":

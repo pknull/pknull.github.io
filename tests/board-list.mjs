@@ -250,7 +250,7 @@ for (const [label, options] of [
   assert.equal(result.hero.textContent, '', label);
   console.log('PASS: ' + label + ' preserves the fallback and empty hero');
 }
-for (const kind of ['project', 'projects', 'resume', 'error']) {
+for (const kind of ['project', 'projects', 'error']) {
   const result = await run({ kind });
   assert.equal(result.calls.length, 0);
   assert.deepEqual(result.content.children, [result.fallback]);

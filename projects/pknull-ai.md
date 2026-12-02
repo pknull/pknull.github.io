@@ -38,7 +38,7 @@ The current version is a generated static site with a small handwritten toolchai
 | `js/app.js` | Client-side enhancements only: mode toggle, consent, now-strip, code tools, mermaid, board listing |
 | `css/shell.css` | Site layout and visual language |
 
-The older hash-routed SPA version is gone. It now emits real pages for `/`, `/projects/`, `/projects/<slug>/`, `/resume/`, and `/404.html`, with legacy hash URLs redirected forward.
+The older hash-routed SPA version is gone. It now emits real pages for `/`, `/projects/`, `/projects/<slug>/`, and `/404.html`, with legacy hash URLs redirected forward.
 
 ---
 

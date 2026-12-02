@@ -17,7 +17,7 @@ The tone is personal but technical. It mixes notebook-style writing, software pr
 
 - Home: https://pknull.ai/
 - Projects index: https://pknull.ai/projects/
-- Résumé: https://pknull.ai/resume/ (markdown: https://pknull.ai/resume/index.md, plain text: https://pknull.ai/resume.txt, PDF: https://pknull.ai/resume/resume.pdf)
+- Résumé: https://board.pknull.duckdns.org/resume/
 - Full-content mirror: https://pknull.ai/llms-full.txt
 - Sitemap: https://pknull.ai/sitemap.xml
 - Humans: https://pknull.ai/humans.txt
@@ -44,16 +44,15 @@ The tone is personal but technical. It mixes notebook-style writing, software pr
 
 ## Machine-Readable Companions
 
-Project pages and the résumé have Markdown and plain-text companions:
+Project pages have Markdown and plain-text companions:
 
 - Project: https://pknull.ai/projects/<slug>/index.md +  https://pknull.ai/projects/<slug>/index.txt
-- Résumé: https://pknull.ai/resume/index.md          +  https://pknull.ai/resume.txt
 
 The `.md` sources preserve markdown syntax and YAML frontmatter (Content-Type: text/markdown). The `.txt` mirrors strip markdown chrome and surface link URLs inline (Content-Type: text/plain) for crawlers that reject text/markdown.
 
 Draft markers (`<!-- STUB -->`, `<!-- SCRATCH -->`, etc.) are stripped at build time from both.
 
-For one-shot ingestion, fetch https://pknull.ai/llms-full.txt — it inlines the résumé and every project. Pin content is hosted on the board.
+For one-shot ingestion, fetch https://pknull.ai/llms-full.txt — it inlines every project. The résumé (https://board.pknull.duckdns.org/resume/) and other pin content are hosted on the board.
 
 Index/listing pages (home, projects index) do not have `.md` or `.txt` companions. Use the indexes below to discover all available pages, or grab `llms-full.txt` for inlined content.
 
@@ -66,13 +65,13 @@ Machine-readable lists of all published content:
 
 ## Inventory
 
-> Auto-generated from the board URL, `projects/`, and `resume/` on every build. Edits below this point are overwritten.
+> Auto-generated from the board URL and `projects/` on every build. Edits below this point are overwritten.
 
 - [Corkboard](https://board.pknull.duckdns.org) - [JSON listing](https://board.pknull.duckdns.org/_host/pins.json)
 
 ### Résumé
 
-- [Louis Grenzebach](https://pknull.ai/resume/index.md) - Principal Software Engineer at Allstate Identity Protection. Three decades in software, focused on identity, security, and AI-augmented engineering.
+- [Résumé](https://board.pknull.duckdns.org/resume/) - a pin on the board
 
 
 ### Projects

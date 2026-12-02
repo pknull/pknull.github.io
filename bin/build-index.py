@@ -40,11 +40,7 @@ SITEMAP_XML = ROOT / "sitemap.xml"
 IMAGE_VARIANTS_JSON = ROOT / "images" / "_variants.json"
 INDEX_HTML = ROOT / "index.html"
 NOT_FOUND_HTML = ROOT / "404.html"
-RESUME_SRC = ROOT.parent / "resume" / "source.md"
-RESUME_FALLBACK = ROOT / "resume" / "index.md"
-RESUME_PDF = ROOT / "resume" / "resume.pdf"
 RESUME_HTML = ROOT / "resume" / "index.html"
-RESUME_TXT = ROOT / "resume.txt"
 LLMS_FULL_TXT = ROOT / "llms-full.txt"
 HUMANS_TXT = ROOT / "humans.txt"
 SECURITY_TXT = ROOT / ".well-known" / "security.txt"
@@ -349,29 +345,13 @@ def iter_build_id_sources():
             yield path
     for path in sorted(PROJECTS_DIR.glob("*.md")):
         yield path
-    resume_source = RESUME_SRC if RESUME_SRC.exists() else RESUME_FALLBACK
-    if resume_source.exists():
-        yield resume_source
-
-
-def build_id_source_parts(path: Path) -> tuple[str, str]:
-    if path in (RESUME_SRC, RESUME_FALLBACK):
-        # Local builds read the external résumé source; CI reads its checked-in
-        # mirror. Give both the same identity and ignore trailing whitespace.
-        return "resume/source.md", path.read_text().rstrip() + "\n"
-    try:
-        key = str(path.relative_to(ROOT))
-    except ValueError:
-        key = str(path)
-    return key, path.read_text()
 
 
 def compute_build_id() -> str:
     digest = hashlib.sha256()
     for path in iter_build_id_sources():
-        key, content = build_id_source_parts(path)
-        digest.update(key.encode("utf-8"))
-        digest.update(content.encode("utf-8"))
+        digest.update(str(path.relative_to(ROOT)).encode("utf-8"))
+        digest.update(path.read_text().encode("utf-8"))
     return digest.hexdigest()[:12]
 
 
@@ -489,7 +469,7 @@ def _render_notable_projects_block(projects) -> str:
     return "\n".join(lines)
 
 
-def build_llms_txt(projects, *, resume=None):
+def build_llms_txt(projects):
     if not LLMS_TXT.exists():
         return
     current = LLMS_TXT.read_text()
@@ -504,21 +484,15 @@ def build_llms_txt(projects, *, resume=None):
     lines = [
         "## Inventory",
         "",
-        "> Auto-generated from the board URL, `projects/`, and `resume/` on every build. Edits below this point are overwritten.",
+        "> Auto-generated from the board URL and `projects/` on every build. Edits below this point are overwritten.",
         "",
         f"- [Corkboard]({BOARD_URL}) - [JSON listing]({BOARD_URL}/_host/pins.json)",
         "",
+        "### Résumé",
+        "",
+        f"- [Résumé]({resume_url()}) - a pin on the board",
+        "",
     ]
-
-    if resume:
-        meta = resume.get("meta") or {}
-        name = meta.get("name") or AUTHOR_NAME
-        lines.extend([
-            "### Résumé",
-            "",
-            f"- [{name}]({absolute_url(resume_path())}index.md) - Principal Software Engineer at Allstate Identity Protection. Three decades in software, focused on identity, security, and AI-augmented engineering.",
-            "",
-        ])
 
     lines.extend(["", "### Projects", ""])
     for project in projects:
@@ -537,11 +511,11 @@ def build_llms_txt(projects, *, resume=None):
     write_if_changed(LLMS_TXT, updated)
 
 
-def build_llms_full_txt(projects, *, resume=None, meta=None):
+def build_llms_full_txt(projects, *, meta=None):
     """Single-file content dump for one-shot agent ingestion.
 
-    Includes inlined plain text for: site overview, résumé body, every active
-    project. Designed for crawlers that prefer a one-fetch context
+    Includes inlined plain text for the site overview and every active project,
+    and the address of the résumé. Designed for crawlers that prefer a one-fetch context
     grab over discovering pages individually.
     """
     today = current_utc_date().isoformat()
@@ -569,11 +543,8 @@ def build_llms_full_txt(projects, *, resume=None, meta=None):
         for line in meta["bio"]:
             sections.append(re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", line))
 
-    if resume:
-        sections.append(f"\n## Résumé\n")
-        sections.append(f"URL: {absolute_url(resume_path())}")
-        sections.append("")
-        sections.append(resume_to_plaintext(resume).strip())
+    sections.append("\n## Résumé\n")
+    sections.append(f"URL: {resume_url()}")
 
     if projects:
         sections.append("\n## Projects\n")
@@ -855,18 +826,26 @@ def render_project_detail_page(project):
     ).format(header=header_html, body=body_html)
 
 
-def load_resume():
-    if RESUME_SRC.exists():
-        meta, body = split_frontmatter(RESUME_SRC.read_text())
-        return {"meta": meta or {}, "body_md": body.strip(), "from_fallback": False}
-    if RESUME_FALLBACK.exists():
-        meta, body = split_frontmatter(RESUME_FALLBACK.read_text())
-        return {"meta": meta or {}, "body_md": body.strip(), "from_fallback": True}
-    return None
+def resume_url() -> str:
+    """The résumé is a pin on the board."""
+    return f"{BOARD_URL}/resume/"
 
 
-def resume_path() -> str:
-    return "/resume/"
+def render_resume_moved_page() -> str:
+    """/resume/ is an address already given out: it sends the visitor to the pin."""
+    url = html.escape(resume_url(), quote=True)
+    return (
+        '<!DOCTYPE html>\n<html lang="en">\n<head>\n'
+        '  <meta charset="utf-8">\n'
+        f'  <title>Résumé · {SITE_NAME}</title>\n'
+        '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f'  <meta http-equiv="refresh" content="0; url={url}">\n'
+        f'  <link rel="canonical" href="{url}">\n'
+        '  <meta name="robots" content="noindex">\n'
+        '</head>\n<body>\n'
+        f'  <p>The résumé has moved to <a href="{url}">the board</a>.</p>\n'
+        '</body>\n</html>\n'
+    )
 
 
 def _expand_link(match):
@@ -938,71 +917,6 @@ def project_to_plaintext(project) -> str:
     return "\n".join(header) + ("\n\n" + body if body else "") + "\n"
 
 
-def resume_to_plaintext(resume) -> str:
-    """Render the resume as plain text for crawlers that reject text/markdown."""
-    meta = resume.get("meta") or {}
-    header_lines: list[str] = []
-    name = meta.get("name") or AUTHOR_NAME
-    header_lines.append(name)
-    for key in ("pronouns", "location", "email"):
-        val = meta.get(key)
-        if val:
-            header_lines.append(f"{key.capitalize()}: {val}")
-    for link in meta.get("links") or []:
-        label = link.get("label")
-        href = link.get("href")
-        if label and href:
-            header_lines.append(f"{label}: {href}")
-        elif href:
-            header_lines.append(href)
-
-    body = body_to_plaintext(resume["body_md"])
-    return "\n".join(header_lines) + "\n\n" + body + "\n"
-
-
-def render_resume_page(resume):
-    body_html = render_markdown(resume["body_md"], bump=False)
-    pdf_link = ""
-    if RESUME_PDF.exists():
-        pdf_link = (
-            '<p class="resume-actions">'
-            '<a class="btn-pri" href="/resume/resume.pdf" download>Download PDF →</a>'
-            "</p>"
-        )
-    return (
-        '<p class="back-link"><a href="/">← Home</a></p>'
-        '<article class="resume">'
-        f"{pdf_link}"
-        f'<div class="post-body">{body_html}</div>'
-        "</article>"
-    )
-
-
-def jsonld_resume(meta):
-    name = meta.get("name") or "Louis Grenzebach"
-    payload = {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": name,
-        "jobTitle": "Principal Software Engineer",
-        "worksFor": {
-            "@type": "Organization",
-            "name": "Allstate Identity Protection",
-            "url": "https://www.allstateidentityprotection.com/",
-        },
-        "url": SITE_ROOT,
-        "email": meta.get("email") or "louis.grenzebach@gmail.com",
-        "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Eugene",
-            "addressRegion": "OR",
-            "addressCountry": "US",
-        },
-        "sameAs": [link["href"] for link in (meta.get("links") or []) if link.get("href")],
-    }
-    return payload
-
-
 def render_not_found_page():
     return (
         '<header class="page-hd"><p class="hd-kicker dim"><a href="/">← home</a></p><h1>Not Found</h1><p class="page-lede">That page does not exist.</p></header>'
@@ -1040,6 +954,7 @@ def page_context(
         "og_image_height": og_image_height,
         "og_type": "website",
         "board_url": BOARD_URL,
+        "resume_url": resume_url(),
         "nav": nav,
         "page_kind": page_kind,
         "main_class": main_class,
@@ -1063,13 +978,12 @@ def write_page(template, path: Path, **context):
     write_if_changed(path, template.render(**context))
 
 
-def build_sitemap(projects, *, resume=None):
+def build_sitemap(projects):
     entries: list[tuple[str, str | None]] = [
         (absolute_url(home_path()), None),
         (absolute_url(projects_path()), None),
+        (resume_url(), None),
     ]
-    if resume:
-        entries.append((absolute_url(resume_path()), None))
     entries.extend((project["canonical"], None) for project in projects)
     rendered = "".join(
         (
@@ -1171,13 +1085,11 @@ def main():
     print("projects:")
     build_projects_json(projects)
 
-    resume = load_resume()
-
     print("llms.txt:")
-    build_llms_txt(projects, resume=resume)
+    build_llms_txt(projects)
 
     print("llms-full.txt:")
-    build_llms_full_txt(projects, resume=resume, meta=meta)
+    build_llms_full_txt(projects, meta=meta)
 
     print("security.txt:")
     build_security_txt()
@@ -1263,33 +1175,9 @@ def main():
             canonical=absolute_url("/404.html"),
         ),
     )
-    if resume:
-        write_page(
-            template,
-            RESUME_HTML,
-            **page_context(
-                build_id=build_id,
-                main_html=render_resume_page(resume),
-                nav="resume",
-                page_kind="resume",
-                main_class="main main--post",
-                title="Résumé",
-                description="Louis Grenzebach — Principal Software Engineer at Allstate Identity Protection. Three decades in software, focused on identity, security, and AI-augmented engineering.",
-                canonical=absolute_url(resume_path()),
-                markdown_url="index.md",
-                json_ld=render_jsonld(
-                    jsonld_resume(resume["meta"]),
-                    jsonld_breadcrumbs([("Home", home_path()), ("Résumé", resume_path())]),
-                ),
-            ),
-        )
-        if not resume.get("from_fallback"):
-            resume_md_out = ROOT / "resume" / "index.md"
-            resume_md_out.parent.mkdir(parents=True, exist_ok=True)
-            write_if_changed(resume_md_out, strip_draft_comments(RESUME_SRC.read_text()))
-        write_if_changed(RESUME_TXT, resume_to_plaintext(resume))
+    write_if_changed(RESUME_HTML, render_resume_moved_page())
     print("sitemap:")
-    build_sitemap(projects, resume=resume)
+    build_sitemap(projects)
     return 0
 
 
