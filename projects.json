@@ -160,7 +160,7 @@
       "Python",
       "CSS"
     ],
-    "lede": "The site itself: a hand-built personal notebook and workshop index, generated as a static multipage site from Markdown, JSON, and a small Python build step.",
+    "lede": "The site itself: a hand-built workshop index and front door to the board, generated as a static multipage site from Markdown, JSON, and a small Python build step.",
     "links": [
       {
         "label": "github",

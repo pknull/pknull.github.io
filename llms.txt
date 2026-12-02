@@ -28,7 +28,7 @@ The tone is personal but technical. It mixes notebook-style writing, software pr
 - Asha: A multi-harness AI workflow system: persistent identity, compact explicit memory, and domain-specific plugins for Claude Code, OpenAI Codex, GitHub Copilot CLI, and OpenCode.
 - Thallus: Umbrella repo for local-first AI agent infrastructure: Egregore, Familiar, Servitor, Scry, and thallus-core coordinated by a shared architecture contract.
 - The Hush: A cosmic horror novel in long-form revision. Reality stays mundane; the protagonist's experience of it does not.
-- PKNULL.AI: The site itself: a hand-built personal notebook and workshop index, generated as a static multipage site from Markdown, JSON, and a small Python build step.
+- PKNULL.AI: The site itself: a hand-built workshop index and front door to the board, generated as a static multipage site from Markdown, JSON, and a small Python build step.
 
 ## Content Guidance
 
@@ -83,7 +83,7 @@ Machine-readable lists of all published content:
 - [botcore](https://pknull.ai/projects/botcore/index.md) - coding / active - Python bot framework with Claude SDK integration. Discord sessions, command registry, conversation state across messages.
 - [termart](https://pknull.ai/projects/termart/index.md) - coding / active - Generative art for the terminal. Bonsai trees, animated visualizations, ratatui in Rust.
 - [CC-Helpers](https://pknull.ai/projects/cc-helpers/index.md) - coding / active - Two small tools for managing Claude Code sessions: a TUI session manager and a virtual-office visualizer.
-- [PKNULL.AI](https://pknull.ai/projects/pknull-ai/index.md) - coding / active - The site itself: a hand-built personal notebook and workshop index, generated as a static multipage site from Markdown, JSON, and a small Python build step.
+- [PKNULL.AI](https://pknull.ai/projects/pknull-ai/index.md) - coding / active - The site itself: a hand-built workshop index and front door to the board, generated as a static multipage site from Markdown, JSON, and a small Python build step.
 - [RPG Tools](https://pknull.ai/projects/rpg-tools/index.md) - coding / inactive - Three small Python libraries for tabletop RPG bots: dice expressions, weighted random selection, card draws.
 - [MC Datapacks](https://pknull.ai/projects/minecraft/index.md) - coding / active - Two datapacks for Minecraft 1.21: quality-of-life crafting recipes, and a hunter-vs-hunted PvP minigame.
 - [mplay](https://pknull.ai/projects/mplay/index.md) - coding / archived - TUI MPRIS music client. Rust + ratatui.

@@ -5,7 +5,7 @@ state: active
 languages: [HTML, JavaScript, Python, CSS]
 featured: true
 order: 6
-lede: "The site itself: a hand-built personal notebook and workshop index, generated as a static multipage site from Markdown, JSON, and a small Python build step."
+lede: "The site itself: a hand-built workshop index and front door to the board, generated as a static multipage site from Markdown, JSON, and a small Python build step."
 etymology:
   word: "null"
   gloss: "Latin nullus — none. The old handle carried forward into a domain."
@@ -18,9 +18,9 @@ links:
 
 ## What It Is
 
-This site is a real codebase, not just a pile of posts in a CMS. It is the public-facing notebook for everything else here: blog entries, project pages, the home page, and the small bits of status/marginalia that make it feel alive.
+This site is a real codebase, not just a pile of posts in a CMS. It is the public-facing index for everything else here: the board's pins, project pages, the home page, and the small bits of status/marginalia that make it feel alive.
 
-The content lives in Markdown and JSON. The pages are generated into static HTML. The result is intentionally simple: no framework build chain, no admin backend, no database, no platform dependency beyond static hosting.
+The content lives in Markdown and JSON. The pages are generated into static HTML. The result is intentionally simple: no framework build chain, no admin backend, no database, no platform dependency beyond static hosting and the board the home page reads its list from.
 
 ---
 
@@ -46,7 +46,7 @@ The older hash-routed SPA version is gone. It now emits real pages for `/`, `/pr
 
 I wanted the site to stay inspectable and easy to rewrite by hand. That meant keeping the stack narrow: plain HTML, CSS, JavaScript, Markdown, and a Python builder instead of introducing a larger framework just to publish writing and project notes.
 
-That also keeps the site close to the shape of the writing. Posts are files. Projects are files. The build step assembles them into a public artifact, but the source of truth is still readable without a browser.
+That also keeps the site close to the shape of the writing. Posts are files on the board. Projects are files here. The build step assembles the projects into a public artifact, but the source of truth is still readable without a browser.
 
 ---
 
