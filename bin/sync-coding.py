@@ -1,20 +1,15 @@
 #!/usr/bin/env python3
-"""Sync most-active GitHub repo to coding.json.
+"""Sync the leading GitHub repo to coding.json from unauthenticated commit search.
 
-Reads the GitHub user URL from meta.json (under links.work), fetches the
-public events API, aggregates push/PR/create/release events by repo over
-the last 7 days, and picks the leader. If the repo maps to a project page
-in projects.json, links to that internal page (using the project title
-as label); otherwise links to github.com (using the repo name).
-
-Soft-fails on any network or parse error: existing coding.json is left alone.
-No auth required — uses the unauthenticated public events endpoint.
+Fetch the newest 100 commits by the meta.json user over seven days, weighting
+each with a two-day half-life. Link the leader through projects.json if mapped,
+otherwise to GitHub. Fetch or response parse errors leave coding.json untouched.
 """
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
-from collections import Counter
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
@@ -24,7 +19,7 @@ PROJECTS_JSON = ROOT / 'projects.json'
 CODING_JSON = ROOT / 'coding.json'
 
 WINDOW_DAYS = 7
-RELEVANT_TYPES = {'PushEvent', 'PullRequestEvent', 'CreateEvent', 'ReleaseEvent'}
+HALF_LIFE_DAYS = 2
 GITHUB_USER_RE = re.compile(r'github\.com/([\w-]+)/?$')
 GITHUB_REPO_RE = re.compile(r'github\.com/([\w-]+)/([\w.-]+?)/?$')
 
@@ -39,8 +34,15 @@ def find_github_user():
     return None
 
 
-def fetch_events(user):
-    url = f'https://api.github.com/users/{user}/events/public?per_page=100'
+def fetch_commits(user):
+    since = (datetime.now(timezone.utc) - timedelta(days=WINDOW_DAYS)).date()
+    query = urllib.parse.urlencode({
+        'q': f'author:{user} committer-date:>={since.isoformat()}',
+        'sort': 'committer-date',
+        'order': 'desc',
+        'per_page': 100,
+    })
+    url = f'https://api.github.com/search/commits?{query}'
     req = urllib.request.Request(
         url,
         headers={
@@ -72,25 +74,26 @@ def build_repo_to_project_map():
     return mapping
 
 
-def pick_leader(events):
-    cutoff = datetime.now(timezone.utc) - timedelta(days=WINDOW_DAYS)
-    counts = Counter()
-    for e in events:
-        if e.get('type') not in RELEVANT_TYPES:
-            continue
+def pick_leader(items):
+    """Rank by weighted commits, then latest commit, then ascending repo name."""
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=WINDOW_DAYS)
+    scores = {}
+    latest = {}
+    for item in items:
         try:
-            ts = datetime.strptime(e['created_at'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
-        except (KeyError, ValueError):
+            repo_name = item['repository']['full_name']
+            ts = datetime.fromisoformat(item['commit']['committer']['date'].replace('Z', '+00:00'))
+        except (KeyError, ValueError, TypeError, AttributeError):
+            continue
+        if not isinstance(repo_name, str) or not repo_name or ts.tzinfo is None:
             continue
         if ts < cutoff:
             continue
-        repo_name = (e.get('repo') or {}).get('name')
-        if repo_name:
-            counts[repo_name] += 1
-    if not counts:
-        return None
-    repo, _ = counts.most_common(1)[0]
-    return repo
+        age_days = max(0, (now - ts).total_seconds() / 86400)
+        scores[repo_name] = scores.get(repo_name, 0) + 0.5 ** (age_days / HALF_LIFE_DAYS)
+        latest[repo_name] = max(latest.get(repo_name, ts), ts)
+    return max(sorted(scores), key=lambda name: (scores[name], latest[name]), default=None)
 
 
 def make_record(repo, project_map):
@@ -127,12 +130,14 @@ def main():
         return
 
     try:
-        events = fetch_events(user)
+        response = fetch_commits(user)
+        if not isinstance(response, dict) or not isinstance(response.get('items'), list):
+            raise ValueError('expected a JSON object with an items list')
     except Exception as exc:
         print(f'  ! github fetch failed, leaving coding.json untouched: {exc}', file=sys.stderr)
         return
 
-    repo = pick_leader(events)
+    repo = pick_leader(response['items'])
     project_map = build_repo_to_project_map()
     record = make_record(repo, project_map)
     new_text = json.dumps(record, indent=2, ensure_ascii=False) + '\n'

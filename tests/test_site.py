@@ -1,17 +1,19 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
+from itertools import permutations
 from pathlib import Path
 from unittest.mock import patch
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from PIL import Image
 
@@ -30,6 +32,193 @@ def load_script(name):
 
 
 BUILD = load_script("build-index")
+CODING = load_script("sync-coding")
+
+
+class SyncCodingTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.now = datetime(2026, 12, 2, 12, tzinfo=timezone.utc)
+        clock = patch.object(CODING, "datetime", wraps=datetime)
+        self.addCleanup(clock.stop)
+        self.clock = clock.start()
+        self.clock.now.return_value = self.now
+
+        network = patch.object(CODING.urllib.request, "urlopen", side_effect=AssertionError("Unexpected network request"))
+        self.addCleanup(network.stop)
+        self.urlopen = network.start()
+
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        paths = patch.multiple(CODING, ROOT=root, META_JSON=root / "meta.json",
+                               PROJECTS_JSON=root / "projects.json", CODING_JSON=root / "coding.json")
+        self.addCleanup(paths.stop)
+        paths.start()
+        CODING.META_JSON.write_text(json.dumps({"links": {"work": [{"href": "https://github.com/example"}]}}))
+        CODING.PROJECTS_JSON.write_text(json.dumps([
+            {"slug": "current", "title": "Current Project", "links": [{"href": "https://github.com/example/current"}]},
+        ]))
+        self.original = b'{ "label": "Previous", "href": "/previous/", "syncedAt": "before" }\r\n'
+        CODING.CODING_JSON.write_bytes(self.original)
+
+    def commit(self, repo, age_days=0, timestamp=None):
+        return {
+            "repository": {"full_name": repo},
+            "commit": {"committer": {"date": timestamp or (self.now - timedelta(days=age_days)).isoformat()}},
+        }
+
+    def run_main(self, response=None, error=None):
+        with (
+            patch.object(CODING, "fetch_commits", return_value=response, side_effect=error) as fetch,
+            patch("sys.stdout", new_callable=io.StringIO) as stdout,
+            patch("sys.stderr", new_callable=io.StringIO) as stderr,
+        ):
+            CODING.main()
+        fetch.assert_called_once_with("example")
+        self.urlopen.assert_not_called()
+        return stdout.getvalue(), stderr.getvalue()
+
+    def test_recency_beats_volume(self) -> None:
+        items = [self.commit("example/old", age_days=6) for _ in range(10)]
+        items += [self.commit("example/current") for _ in range(4)]
+        # Scores are 10 * 0.125 = 1.25 versus 4 * 1 = 4; raw counts choose old.
+        self.assertEqual("example/current", CODING.pick_leader(items))
+
+    def test_commits_older_than_window_count_nothing(self) -> None:
+        old = self.commit("example/old", timestamp=(self.now - timedelta(days=7, microseconds=1)).isoformat())
+        self.assertIsNone(CODING.pick_leader([old]))
+        self.assertEqual("example/boundary", CODING.pick_leader([self.commit("example/boundary", age_days=7)]))
+
+    def test_future_commit_counts_as_age_zero(self) -> None:
+        items = [self.commit("example/future", age_days=-10)]
+        items += [self.commit("example/current") for _ in range(2)]
+        self.assertEqual("example/current", CODING.pick_leader(items))
+        # At weight 1 the future commit ties today's commit and wins on date.
+        self.assertEqual("example/future", CODING.pick_leader(items[:2]))
+
+    def test_iso8601_dates_parse_and_respect_offsets(self) -> None:
+        for timestamp in (
+            "2026-11-30T12:00:00Z",
+            "2026-11-30T04:00:00-08:00",
+            "2026-11-30T17:30:00+05:30",
+            "2026-11-30T12:00:00.500000Z",
+            "2026-11-30T04:00:00.500000-08:00",
+        ):
+            with self.subTest(timestamp=timestamp):
+                # Two two-day-old commits tie one today, so the newer repo wins.
+                # A fractional second makes the pair slightly younger and heavier.
+                items = [self.commit("example/older", timestamp=timestamp) for _ in range(2)]
+                items.append(self.commit("example/today"))
+                self.assertEqual("example/older", CODING.pick_leader(items[:2]))
+                expected = "example/older" if ".500000" in timestamp else "example/today"
+                self.assertEqual(expected, CODING.pick_leader(items))
+
+    def test_malformed_items_are_skipped(self) -> None:
+        invalid = [
+            {}, None, [],
+            {"commit": {"committer": {"date": self.now.isoformat()}}},
+            {"repository": {}},
+            {"repository": None},
+            {"repository": {"full_name": "example/bad"}, "commit": {"committer": {}}},
+            {"repository": {"full_name": "example/bad"}, "commit": None},
+        ]
+        invalid += [self.commit(repo) for repo in (None, "", [], 123)]
+        invalid += [self.commit("example/bad", timestamp=value) for value in (
+            "not-a-date", "2026-13-01T00:00:00Z", "2026-12-02T12:00:00", 123,
+        )]
+        invalid.append({"repository": {"full_name": "example/bad"}, "commit": {"committer": {"date": None}}})
+        self.assertIsNone(CODING.pick_leader(invalid))
+        self.assertEqual("example/valid", CODING.pick_leader(invalid + [self.commit("example/valid")]))
+
+    def test_ties_use_latest_commit_then_ascending_name(self) -> None:
+        # Each repo scores 1: two older commits or one today. Name comes last.
+        items = [self.commit("example/a-old", age_days=2) for _ in range(2)]
+        items += [self.commit("example/z-new"), self.commit("example/b-new")]
+        for ordering in permutations(items):
+            self.assertEqual("example/b-new", CODING.pick_leader(ordering))
+        for ordering in permutations(items[:3]):
+            self.assertEqual("example/z-new", CODING.pick_leader(ordering))
+
+    def test_tie_uses_latest_commit_even_when_it_is_not_first(self) -> None:
+        # Both score 1.25, but z-mixed's newest commit is today.
+        items = [self.commit("example/z-mixed", age_days=4), self.commit("example/z-mixed")]
+        items += [self.commit("example/a-steady", age_days=2) for _ in range(2)]
+        items.append(self.commit("example/a-steady", age_days=4))
+        self.assertEqual("example/z-mixed", CODING.pick_leader(items))
+        self.assertEqual("example/z-mixed", CODING.pick_leader(list(reversed(items))))
+
+    def test_request_encodes_author_cutoff_and_sort_without_auth(self) -> None:
+        self.urlopen.side_effect = None
+        self.urlopen.return_value.__enter__.return_value.read.return_value = b'{"items": []}'
+        self.assertEqual({"items": []}, CODING.fetch_commits("example-owner"))
+        self.urlopen.assert_called_once()
+        request = self.urlopen.call_args.args[0]
+        self.assertEqual({"timeout": 20}, self.urlopen.call_args.kwargs)
+        self.assertEqual(
+            "https://api.github.com/search/commits?"
+            "q=author%3Aexample-owner+committer-date%3A%3E%3D2026-11-25"
+            "&sort=committer-date&order=desc&per_page=100",
+            request.full_url,
+        )
+        self.assertEqual({
+            "q": ["author:example-owner committer-date:>=2026-11-25"],
+            "sort": ["committer-date"], "order": ["desc"], "per_page": ["100"],
+        }, parse_qs(urlsplit(request.full_url).query))
+        self.assertEqual({
+            "user-agent": "pknull-journal/1.0 (+https://pknull.ai)",
+            "accept": "application/vnd.github+json",
+            "x-github-api-version": "2022-11-28",
+        }, {key.lower(): value for key, value in request.header_items()})
+        self.clock.now.assert_called_once_with(timezone.utc)
+
+    def test_fetch_invalid_json_raises(self) -> None:
+        self.urlopen.side_effect = None
+        self.urlopen.return_value.__enter__.return_value.read.return_value = b'not JSON'
+        with self.assertRaises(json.JSONDecodeError):
+            CODING.fetch_commits("example")
+
+    def test_main_fetch_errors_preserve_existing_bytes(self) -> None:
+        for error in (OSError("offline"), json.JSONDecodeError("invalid JSON", "!", 0)):
+            with self.subTest(error=type(error).__name__):
+                stdout, stderr = self.run_main(error=error)
+                self.assertEqual(self.original, CODING.CODING_JSON.read_bytes())
+                self.assertEqual("", stdout)
+                self.assertIn("  ! github fetch failed, leaving coding.json untouched:", stderr)
+
+    def test_main_invalid_response_preserves_existing_bytes(self) -> None:
+        for response in (None, [], "error", 42, {}, {"items": None}, {"items": {}}, {"items": "bad"}):
+            with self.subTest(response=response):
+                stdout, stderr = self.run_main(response)
+                self.assertEqual(self.original, CODING.CODING_JSON.read_bytes())
+                self.assertEqual("", stdout)
+                self.assertIn("  ! github fetch failed, leaving coding.json untouched:", stderr)
+
+    def test_main_zero_items_writes_null_label_and_href(self) -> None:
+        stdout, stderr = self.run_main({"items": []})
+        self.assertEqual({"label": None, "href": None, "syncedAt": "2026-12-02T12:00:00Z"},
+                         json.loads(CODING.CODING_JSON.read_text()))
+        self.assertEqual("  ✓ coding.json written: —\n", stdout)
+        self.assertEqual("", stderr)
+
+    def test_main_incomplete_results_keep_project_mapping(self) -> None:
+        stdout, stderr = self.run_main({"items": [self.commit("example/current")], "incomplete_results": True})
+        self.assertEqual({"label": "Current Project", "href": "/projects/current/", "syncedAt": "2026-12-02T12:00:00Z"},
+                         json.loads(CODING.CODING_JSON.read_text()))
+        self.assertEqual("  ✓ coding.json written: Current Project\n", stdout)
+        self.assertEqual("", stderr)
+
+    def test_main_unmapped_repo_links_to_github(self) -> None:
+        self.run_main({"items": [self.commit("example/unmapped")]})
+        self.assertEqual({"label": "unmapped", "href": "https://github.com/example/unmapped", "syncedAt": "2026-12-02T12:00:00Z"},
+                         json.loads(CODING.CODING_JSON.read_text()))
+
+    def test_main_unchanged_record_ignores_synced_at(self) -> None:
+        original = b'{ "label": "Current Project", "href": "/projects/current/", "syncedAt": "before" }\r\n'
+        CODING.CODING_JSON.write_bytes(original)
+        stdout, stderr = self.run_main({"items": [self.commit("example/current")]})
+        self.assertEqual(original, CODING.CODING_JSON.read_bytes())
+        self.assertEqual("  · coding.json unchanged (still: Current Project)\n", stdout)
+        self.assertEqual("", stderr)
 
 
 class ReferenceParser(HTMLParser):
