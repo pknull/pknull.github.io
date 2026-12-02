@@ -30,15 +30,15 @@ The current version is a generated static site with a small handwritten toolchai
 
 | Piece | Role |
 |------|------|
-| `posts/*.md` | Notebook entries |
+| Corkboard listing | Pins fetched by the home page from the board |
 | `projects/*.md` | Project pages and workshop cards |
 | `meta.json` / `reading.json` | Home-page and now-strip data |
 | `templates/base.html` | Shared page shell |
-| `bin/build-index.py` | Builds `posts.json`, `projects.json`, route pages, and sitemap |
-| `js/app.js` | Client-side enhancements only: mode toggle, consent, now-strip, code tools, mermaid, comments |
+| `bin/build-index.py` | Builds `projects.json`, route pages, and sitemap |
+| `js/app.js` | Client-side enhancements only: mode toggle, consent, now-strip, code tools, mermaid, board listing |
 | `css/shell.css` | Site layout and visual language |
 
-The older hash-routed SPA version is gone. It now emits real pages for `/`, `/blog/`, `/post/<date>/`, `/projects/`, and `/projects/<slug>/`, with legacy hash URLs redirected forward.
+The older hash-routed SPA version is gone. It now emits real pages for `/`, `/projects/`, `/projects/<slug>/`, `/resume/`, and `/404.html`, with legacy hash URLs redirected forward.
 
 ---
 

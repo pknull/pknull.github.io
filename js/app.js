@@ -32,9 +32,6 @@
     dark: { href: '/css/hljs-dark.css' },
     light: { href: '/css/hljs-light.css' }
   };
-  var giscusContainer = document.getElementById('giscus-container');
-  var giscusLoadBtn = document.getElementById('giscus-load');
-  var giscusLoaded = false;
   var mermaidLoaded = false;
 
   function getStoredMode() {
@@ -49,10 +46,6 @@
 
   function isDarkResolved() {
     return document.documentElement.getAttribute('data-mode') === 'dark';
-  }
-
-  function getGiscusTheme() {
-    return isDarkResolved() ? 'gruvbox_dark' : 'gruvbox_light';
   }
 
   function setHighlightTheme(isDark) {
@@ -78,19 +71,6 @@
     mermaid.run({ nodes: document.querySelectorAll('.mermaid') });
   }
 
-  function updateGiscusTheme() {
-    if (!giscusLoaded || !giscusContainer || giscusContainer.hidden) return;
-    var frame = giscusContainer.querySelector('iframe.giscus-frame');
-    if (!frame || !frame.contentWindow) return;
-    frame.contentWindow.postMessage({
-      giscus: {
-        setConfig: {
-          theme: getGiscusTheme()
-        }
-      }
-    }, '*');
-  }
-
   function applyMode(mode) {
     var resolved = resolveMode(mode);
     if (resolved === 'dark') {
@@ -104,7 +84,6 @@
       modeToggleBtn.setAttribute('aria-label', 'Color mode: ' + mode + '. Click to cycle.');
     }
     updateMermaidTheme(resolved === 'dark');
-    updateGiscusTheme();
   }
 
   applyMode(currentMode);
@@ -328,47 +307,6 @@
     });
   }
 
-  function loadGiscus(term) {
-    if (!giscusContainer || !term) return;
-    giscusContainer.hidden = false;
-    var mount = giscusContainer.querySelector('.giscus');
-    if (!mount || mount.querySelector('iframe.giscus-frame')) return;
-    if (giscusLoadBtn) {
-      giscusLoadBtn.disabled = true;
-      giscusLoadBtn.textContent = 'Loading comments…';
-    }
-
-    var script = document.createElement('script');
-    script.src = 'https://giscus.app/client.js';
-    script.setAttribute('data-repo', 'pknull/pknull.github.io');
-    script.setAttribute('data-repo-id', 'R_kgDOQewMNA');
-    script.setAttribute('data-category', 'Blog Comments');
-    script.setAttribute('data-category-id', 'DIC_kwDOQewMNM4CzNFI');
-    script.setAttribute('data-mapping', 'specific');
-    script.setAttribute('data-term', term);
-    script.setAttribute('data-strict', '0');
-    script.setAttribute('data-reactions-enabled', '1');
-    script.setAttribute('data-emit-metadata', '0');
-    script.setAttribute('data-input-position', 'top');
-    script.setAttribute('data-theme', getGiscusTheme());
-    script.setAttribute('data-lang', 'en');
-    script.setAttribute('data-loading', 'lazy');
-    script.crossOrigin = 'anonymous';
-    script.async = true;
-    script.onload = function() {
-      if (giscusLoadBtn) giscusLoadBtn.remove();
-    };
-    script.onerror = function() {
-      if (giscusLoadBtn) {
-        giscusLoadBtn.disabled = false;
-        giscusLoadBtn.textContent = 'Load comments';
-      }
-      showToast('Failed to load comments', 'error');
-    };
-    mount.appendChild(script);
-    giscusLoaded = true;
-  }
-
   var fetchCache = {};
 
   function jsonSessionKey(url) { return 'pk-json:' + url + '?v=' + CACHE_VERSION; }
@@ -405,21 +343,72 @@
     return days + 'd ago';
   }
 
+  function initBoard() {
+    var section = document.querySelector('main[data-page-kind="home"] section[data-board]');
+    if (!section) return;
+    var board = section.getAttribute('data-board');
+    var content = section.querySelector('[data-board-list]');
+    if (!board || !content) return;
+
+    // The board accepts a plain cross-origin request, without a preflight.
+    fetch(board + '/_host/pins.json')
+      .then(function(response) {
+        if (response.status !== 200) throw new Error('board-unavailable');
+        return response.json();
+      })
+      .then(function(data) {
+        if (!data || !Array.isArray(data.pins)) throw new Error('invalid-board-list');
+        var list = document.createElement('ol');
+        list.className = 'post-list tight';
+        var latest = null;
+        data.pins.forEach(function(pin) {
+          if (!pin || typeof pin.url !== 'string' || pin.url.indexOf(board + '/') !== 0) return;
+          var published = typeof pin.published === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pin.published)
+            ? pin.published : '';
+          if (!latest && published) latest = published;
+          var row = document.createElement('li');
+          var link = document.createElement('a');
+          link.href = pin.url;
+          link.title = typeof pin.description === 'string' ? pin.description : '';
+          var date = document.createElement('span');
+          date.className = 'pl-date';
+          date.textContent = published.replace(/-/g, '.');
+          var title = document.createElement('span');
+          title.className = 'pl-title';
+          title.textContent = typeof pin.title === 'string' ? pin.title : '';
+          var tag = document.createElement('span');
+          tag.className = 'pl-tag';
+          tag.textContent = pin.access === 'public' ? '→' : 'private';
+          link.appendChild(date);
+          link.appendChild(title);
+          link.appendChild(tag);
+          row.appendChild(link);
+          list.appendChild(row);
+        });
+        var age = latest ? daysAgo(latest) : null;
+        content.replaceChildren(list);
+        var lastEntry = document.getElementById('hero-last-entry');
+        if (lastEntry) lastEntry.textContent = age ? ' · LAST ENTRY ' + age.toUpperCase() : '';
+        markExternalLinks(list);
+      })
+      .catch(function() {
+        // Keep the static explanation when the board cannot supply its list.
+      });
+  }
+
   function pathFromHash(hashValue) {
     if (!hashValue || hashValue === '#' || hashValue === '#/') return '/';
     if (hashValue.indexOf('#/') === 0) {
       var raw = hashValue.slice(2).replace(/^\/+|\/+$/g, '');
       if (!raw) return '/';
-      if (raw === 'blog') return '/blog/';
+      if (raw === 'blog' || raw.indexOf('blog:') === 0 || raw.indexOf('post/') === 0) return '/';
       if (raw === 'projects') return '/projects/';
-      if (raw.indexOf('post/') === 0) return '/post/' + raw.slice(5).replace(/\/+$/g, '') + '/';
       if (raw.indexOf('projects/') === 0) return '/projects/' + raw.slice(9).replace(/\/+$/g, '') + '/';
       return null;
     }
     var rawLegacy = hashValue.replace(/^#/, '');
     if (!rawLegacy || rawLegacy === 'main') return null;
-    if (rawLegacy === 'blog') return '/blog/';
-    if (rawLegacy.indexOf('blog:') === 0) return '/post/' + rawLegacy.slice(5).replace(/\/+$/g, '') + '/';
+    if (rawLegacy === 'blog' || rawLegacy.indexOf('blog:') === 0 || rawLegacy.indexOf('post/') === 0) return '/';
     if (rawLegacy === 'meta') return '/';
     if (rawLegacy === 'asha') return '/projects/asha/';
     if (rawLegacy === 'thallus') return '/projects/thallus/';
@@ -660,7 +649,7 @@
     });
   }
 
-  function renderNowStrip(meta, posts, reading, gaming, coding) {
+  function renderNowStrip(meta, reading, gaming, coding) {
     var nowEl = document.getElementById('now-val-now');
     var readingEl = document.getElementById('now-val-reading');
     var gamingEl = document.getElementById('now-val-gaming');
@@ -669,7 +658,6 @@
 
     {
       meta = meta || {};
-      posts = posts || [];
       var now = meta.now || {};
 
       if (readingEl) {
@@ -739,11 +727,6 @@
       }
 
       if (!nowEl) return;
-      var age = posts.length ? daysAgo(posts[0].date) : null;
-      var lastEntryEl = document.getElementById('hero-last-entry');
-      if (lastEntryEl) {
-        lastEntryEl.textContent = age ? ' · LAST ENTRY ' + age.toUpperCase() : '';
-      }
       var storedCoords = readStoredWeatherLocation();
       var coords = storedCoords || now.coords;
       nowWeatherContext = {
@@ -770,10 +753,9 @@
   // Paint instantly from the session cache (no `…` flash, no refetch on nav).
   function seedNowStrip() {
     var meta = readJsonSession('/meta.json');
-    var posts = readJsonSession('/posts.json');
-    if (!meta && !posts) return;
+    if (!meta) return;
     renderNowStrip(
-      meta, posts,
+      meta,
       readJsonSession('/reading.json'),
       readJsonSession('/gaming.json'),
       readJsonSession('/coding.json')
@@ -790,12 +772,11 @@
 
     Promise.all([
       fetchJson('/meta.json').catch(function() { return {}; }),
-      fetchJson('/posts.json').catch(function() { return []; }),
       fetchJson('/reading.json').catch(function() { return null; }),
       fetchJson('/gaming.json').catch(function() { return null; }),
       fetchJson('/coding.json').catch(function() { return null; })
     ]).then(function(arr) {
-      renderNowStrip(arr[0], arr[1], arr[2], arr[3], arr[4]);
+      renderNowStrip(arr[0], arr[1], arr[2], arr[3]);
     });
   }
 
@@ -933,11 +914,6 @@
     addCodeCopyButtons(mainEl || document);
     initNowStrip();
     initHeroRotations();
-
-    if (giscusContainer && giscusLoadBtn) {
-      giscusLoadBtn.addEventListener('click', function() {
-        loadGiscus(giscusContainer.getAttribute('data-term'));
-      });
-    }
+    initBoard();
   });
 })();

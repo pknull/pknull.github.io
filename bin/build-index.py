@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the static journal site and supporting JSON indexes."""
+"""Build the static site and supporting indexes."""
 
 from __future__ import annotations
 
@@ -32,18 +32,13 @@ except ImportError:
 
 
 ROOT = Path(__file__).resolve().parent.parent
-BOARD_POSTS_JSON = ROOT / "board-posts.json"
 PROJECTS_DIR = ROOT / "projects"
 TEMPLATES_DIR = ROOT / "templates"
 TEMPLATE_NAME = "base.html"
-POSTS_JSON = ROOT / "posts.json"
 PROJECTS_JSON = ROOT / "projects.json"
 SITEMAP_XML = ROOT / "sitemap.xml"
-FEED_XML = ROOT / "feed.xml"
 IMAGE_VARIANTS_JSON = ROOT / "images" / "_variants.json"
 INDEX_HTML = ROOT / "index.html"
-BLOG_INDEX = ROOT / "blog" / "index.html"
-POST_ROUTE_DIR = ROOT / "post"
 NOT_FOUND_HTML = ROOT / "404.html"
 RESUME_SRC = ROOT.parent / "resume" / "source.md"
 RESUME_FALLBACK = ROOT / "resume" / "index.md"
@@ -57,6 +52,7 @@ SECURITY_TXT = ROOT / ".well-known" / "security.txt"
 SITE_NAME = "PKNULL.AI"
 SITE_DESCRIPTION = "PK's Personal Site"
 SITE_ROOT = "https://pknull.ai/"
+BOARD_URL = "https://board.pknull.duckdns.org"
 DEFAULT_OG_IMAGE = "https://pknull.ai/images/meta_headshot-1440.webp"
 DEFAULT_OG_IMAGE_WIDTH = 809
 DEFAULT_OG_IMAGE_HEIGHT = 1079
@@ -138,13 +134,6 @@ def is_draft(text: str) -> bool:
     return False
 
 
-def to_display_date(iso: str) -> str:
-    if re.match(r"^\d{4}\.\d{2}\.\d{2}$", iso):
-        return iso
-    yyyy, mm, dd = iso.split("-")
-    return f"{yyyy}.{mm}.{dd}"
-
-
 def ensure_trailing_slash(path: str) -> str:
     if path == "/":
         return path
@@ -155,16 +144,8 @@ def home_path() -> str:
     return "/"
 
 
-def blog_path() -> str:
-    return "/blog/"
-
-
 def projects_path() -> str:
     return "/projects/"
-
-
-def post_path(slug: str) -> str:
-    return f"/post/{slug}/"
 
 
 def project_path(slug: str) -> str:
@@ -196,24 +177,18 @@ def path_from_hash(hash_value: str) -> str | None:
         raw = hash_value[2:].strip("/")
         if not raw:
             return home_path()
-        if raw == "blog":
-            return blog_path()
+        if raw == "blog" or raw.startswith(("blog:", "post/")):
+            return home_path()
         if raw == "projects":
             return projects_path()
-        if raw.startswith("post/"):
-            slug = raw[5:].strip("/")
-            return post_path(slug) if slug else blog_path()
         if raw.startswith("projects/"):
             slug = raw[9:].strip("/")
             return project_path(slug) if slug else projects_path()
         return None
 
     raw = hash_value.lstrip("#")
-    if raw == "blog":
-        return blog_path()
-    if raw.startswith("blog:"):
-        slug = raw[5:].strip("/")
-        return post_path(slug) if slug else blog_path()
+    if raw == "blog" or raw.startswith(("blog:", "post/")):
+        return home_path()
     if raw == "meta":
         return home_path()
     if raw in LEGACY_PROJECTS:
@@ -367,7 +342,6 @@ def iter_build_id_sources():
         ROOT / "gaming.json",
         ROOT / "coding.json",
         IMAGE_VARIANTS_JSON,
-        BOARD_POSTS_JSON,
         TEMPLATES_DIR / TEMPLATE_NAME,
     ]
     for path in fixed:
@@ -403,24 +377,6 @@ def compute_build_id() -> str:
 
 def load_json(path: Path):
     return json.loads(path.read_text()) if path.exists() else {}
-
-
-def load_posts():
-    if not BOARD_POSTS_JSON.exists():
-        return []
-    posts = []
-    for entry in json.loads(BOARD_POSTS_JSON.read_text(encoding="utf-8")):
-        posts.append({
-            "slug": entry["slug"],
-            "date": entry["date"],
-            "displayDate": to_display_date(entry["date"]),
-            "title": entry["title"],
-            "blurb": entry["blurb"],
-            "img": entry["img"],
-            "url": entry["url"],
-        })
-    posts.sort(key=lambda post: post["date"], reverse=True)
-    return posts
 
 
 def load_projects():
@@ -470,24 +426,6 @@ def load_projects():
     for project in projects:
         del project["_order"]
     return projects
-
-
-def build_posts_json(posts):
-    payload = []
-    for post in posts:
-        entry = {
-            "slug": post["slug"],
-            "date": post["date"],
-            "displayDate": post["displayDate"],
-            "blurb": post["blurb"],
-            "url": post["url"],
-        }
-        if post.get("title"):
-            entry["title"] = post["title"]
-        if post.get("img"):
-            entry["img"] = post["img"]
-        payload.append(entry)
-    write_if_changed(POSTS_JSON, json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
 
 
 def build_projects_json(projects):
@@ -551,7 +489,7 @@ def _render_notable_projects_block(projects) -> str:
     return "\n".join(lines)
 
 
-def build_llms_txt(posts, projects, *, resume=None):
+def build_llms_txt(projects, *, resume=None):
     if not LLMS_TXT.exists():
         return
     current = LLMS_TXT.read_text()
@@ -566,7 +504,9 @@ def build_llms_txt(posts, projects, *, resume=None):
     lines = [
         "## Inventory",
         "",
-        "> Auto-generated from `board-posts.json`, `projects/`, and `resume/` on every build. Edits below this point are overwritten.",
+        "> Auto-generated from the board URL, `projects/`, and `resume/` on every build. Edits below this point are overwritten.",
+        "",
+        f"- [Corkboard]({BOARD_URL}) - [JSON listing]({BOARD_URL}/_host/pins.json)",
         "",
     ]
 
@@ -579,13 +519,6 @@ def build_llms_txt(posts, projects, *, resume=None):
             f"- [{name}]({absolute_url(resume_path())}index.md) - Principal Software Engineer at Allstate Identity Protection. Three decades in software, focused on identity, security, and AI-augmented engineering.",
             "",
         ])
-
-    lines.extend(["### Posts (newest first)", ""])
-    for post in posts:
-        url = post["url"]
-        blurb = asciify_punctuation(strip_draft_comments(post.get("blurb") or "").strip())
-        suffix = f" - {blurb}" if blurb else ""
-        lines.append(f"- [{post['displayDate']}]({url}){suffix}")
 
     lines.extend(["", "### Projects", ""])
     for project in projects:
@@ -604,11 +537,11 @@ def build_llms_txt(posts, projects, *, resume=None):
     write_if_changed(LLMS_TXT, updated)
 
 
-def build_llms_full_txt(posts, projects, *, resume=None, meta=None):
+def build_llms_full_txt(projects, *, resume=None, meta=None):
     """Single-file content dump for one-shot agent ingestion.
 
     Includes inlined plain text for: site overview, résumé body, every active
-    project, plus links to board posts. Designed for crawlers that prefer a one-fetch context
+    project. Designed for crawlers that prefer a one-fetch context
     grab over discovering pages individually.
     """
     today = current_utc_date().isoformat()
@@ -621,7 +554,7 @@ def build_llms_full_txt(posts, projects, *, resume=None, meta=None):
     )
     sections.append(
         "> Project sources also available at /projects/<slug>/index.md (markdown) and "
-        "/projects/<slug>/index.txt (plain text). Posts are hosted on the board; "
+        "/projects/<slug>/index.txt (plain text). Pins are hosted on the board; "
         "see https://pknull.ai/llms.txt for the structured index."
     )
 
@@ -654,68 +587,8 @@ def build_llms_full_txt(posts, projects, *, resume=None, meta=None):
             sections.append(project_to_plaintext(project).strip())
             sections.append("")
 
-    if posts:
-        sections.append("\n## Posts (newest first)\n")
-        for post in posts:
-            label = post.get("title") or post.get("displayDate") or post["slug"]
-            sections.append(f"### {label}\n")
-            sections.append(f"URL: {post['url']}")
-            sections.append(f"Date: {post['date']}")
-            sections.append("")
-
     content = "\n".join(sections).rstrip() + "\n"
     write_if_changed(LLMS_FULL_TXT, content)
-
-
-def render_featured_posts(posts):
-    if not posts:
-        return '<p class="empty">No posts yet.</p>'
-    items = []
-    for post in posts:
-        img_html = (
-            f'<img src="{html.escape(post["img"], quote=True)}" alt="" loading="lazy" decoding="async">'
-            if post.get("img")
-            else f'<span class="ph-date">{html.escape(post["displayDate"])}</span>'
-        )
-        items.append(
-            '<li class="post-feat"><a class="post-feat-link" href="{href}">'
-            '<div class="post-feat-img">{img}</div>'
-            '<div class="post-feat-body">'
-            '<div class="post-feat-meta"><span class="post-feat-meta-date">{date}</span>{title_seg}</div>'
-            '<p class="post-feat-blurb">{blurb}</p>'
-            "</div></a></li>".format(
-                href=html.escape(post["url"], quote=True),
-                img=img_html,
-                date=html.escape(post["displayDate"]),
-                title_seg=(
-                    '<span class="post-feat-meta-sep">—</span>'
-                    f'<span class="post-feat-meta-title">{html.escape(post["title"])}</span>'
-                    if post.get("title")
-                    else ""
-                ),
-                blurb=html.escape(post["blurb"] or "(entry)"),
-            )
-        )
-    return '<ol class="post-feat-list">' + "".join(items) + "</ol>"
-
-
-def render_recent_post_list(posts):
-    if not posts:
-        return ""
-    items = []
-    for post in posts:
-        items.append(
-            '<li><a href="{href}">'
-            '<span class="pl-date">{date}</span>'
-            '<span class="pl-title">{title}</span>'
-            '<span class="pl-tag" aria-hidden="true">→</span>'
-            "</a></li>".format(
-                href=html.escape(post["url"], quote=True),
-                date=html.escape(post["displayDate"]),
-                title=html.escape(post.get("title") or post["blurb"] or "(entry)"),
-            )
-        )
-    return '<ol class="post-list tight">' + "".join(items) + "</ol>"
 
 
 def render_home_project_card(project):
@@ -863,9 +736,7 @@ def render_project_languages(project):
     return f'<div class="proj-languages" aria-label="{html.escape(label, quote=True)}">{items}</div>'
 
 
-def render_home_page(posts, projects, meta):
-    featured = posts[:3]
-    rest = posts[3:8]
+def render_home_page(projects, meta):
     home_projects = projects[:4]
     standing = (meta.get("standing") or [])[:6]
     hero_descriptors = html.escape(json.dumps(HERO_DESCRIPTORS), quote=True)
@@ -875,13 +746,13 @@ def render_home_page(posts, projects, meta):
         '<div class="hero-kicker"><span class="hero-node">[ NODE.00101 ]</span><span class="hero-last-entry" id="hero-last-entry"></span> / EST.2025 / AUTH.LOUIS.G</div>'
         '<h1 class="hero-title" id="hero-title" aria-label="Engineer, worldbuilder, and writer. Writing things down before we forget them."><span class="hero-descriptor" id="hero-descriptor" aria-hidden="true" data-descriptors="{hero_descriptors}">{hero_descriptor}</span>, writing things down before we forget them.</h1>'
         '<p class="hero-lede">Three decades in software, mostly systems and security. Currently in Eugene, building <a href="/projects/asha/">Asha</a> and a cosmic horror novel called <a href="/projects/hush/">The Hush</a>. Updated whenever the day quiets down.</p>'
-        '<div class="hero-actions"><a href="/blog/" class="btn-pri">Read the journal →</a><a href="/projects/" class="btn-sec">See the workshop</a></div>'
+        '<div class="hero-actions"><a href="{board_url}" class="btn-pri">Open the board →</a><a href="/projects/" class="btn-sec">See the workshop</a></div>'
         '</div>{standing}</section>'
         '<div class="home-split">'
         '<div class="home-primary">'
-        '<section class="col-recent" aria-labelledby="recent-h2">'
-        '<div class="col-hd col-hd--major" data-idx="01"><h2 id="recent-h2"><em>Recent entries</em></h2><a href="/blog/">view all {post_count} →</a></div>'
-        '{featured}{recent}'
+        '<section class="col-recent" aria-labelledby="recent-h2" data-board="{board_url}">'
+        '<div class="col-hd col-hd--major" data-idx="01"><h2 id="recent-h2"><em>Corkboard</em></h2><a href="{board_url}">open the board →</a></div>'
+        '<div data-board-list><p>The list comes from <a href="{board_url}">the board</a>, which is open to visitors in the United States only.</p></div>'
         "</section>"
         "{about}"
         "</div>"
@@ -895,88 +766,11 @@ def render_home_page(posts, projects, meta):
         standing=render_standing(standing),
         hero_descriptors=hero_descriptors,
         hero_descriptor=html.escape(HERO_DESCRIPTORS[0]),
-        post_count=len(posts),
-        featured=render_featured_posts(featured),
-        recent=render_recent_post_list(rest),
+        board_url=html.escape(BOARD_URL, quote=True),
         projects_html=render_home_projects(home_projects),
         about=render_about(meta),
         links=render_link_groups(meta.get("links")),
     )
-
-
-def render_blog_page(posts):
-    if not posts:
-        groups_html = '<p class="empty">No entries yet.</p>'
-    else:
-        grouped = {}
-        order = []
-        for post in posts:
-            month = post["displayDate"][:7]
-            if month not in grouped:
-                grouped[month] = []
-                order.append(month)
-            grouped[month].append(post)
-        sections = []
-        for month in order:
-            items = []
-            for post in grouped[month]:
-                if post.get("title"):
-                    title = post["title"]
-                elif post["blurb"]:
-                    title = post["blurb"]
-                    if len(title) > 110:
-                        title = title[:107].rstrip()
-                        title = re.sub(r"\s+\S*$", "", title).rstrip(" ,;:-")
-                        title += "…"
-                else:
-                    title = post["displayDate"]
-                items.append(
-                    '<li><a href="{href}"><div class="pl-meta"><span>{date}</span></div><div class="pl-title-big">{title}</div>{blurb}</a></li>'.format(
-                        href=html.escape(post["url"], quote=True),
-                        date=html.escape(post["displayDate"]),
-                        title=html.escape(title),
-                        blurb=f'<p class="pl-blurb">{html.escape(post["blurb"])}</p>' if post.get("blurb") else "",
-                    )
-                )
-            sections.append(
-                '<section class="month-group"><div class="month-hd">{month}</div><ol class="post-list big">{items}</ol></section>'.format(
-                    month=html.escape(month),
-                    items="".join(items),
-                )
-            )
-        groups_html = "".join(sections)
-    return (
-        '<header class="page-hd"><p class="hd-kicker dim"><a href="/">← home</a></p><h1>Blog</h1><p class="page-lede">Newest entries first.</p></header>'
-        + groups_html
-    )
-
-
-def render_post_redirect(post):
-    url = html.escape(post["url"], quote=True)
-    title = html.escape(post.get("title") or post["displayDate"])
-    return (
-        '<!DOCTYPE html>\n<html lang="en">\n<head>\n'
-        '  <meta charset="utf-8">\n'
-        f'  <title>{title} · {SITE_NAME}</title>\n'
-        '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f'  <meta http-equiv="refresh" content="0; url={url}">\n'
-        f'  <link rel="canonical" href="{url}">\n'
-        '  <meta name="robots" content="noindex">\n'
-        '</head>\n<body>\n'
-        f'  <p>This post has moved to <a href="{url}">{title}</a> on the board.</p>\n'
-        '</body>\n</html>\n'
-    )
-
-
-def build_post_redirects(posts):
-    for post in posts:
-        directory = POST_ROUTE_DIR / post["slug"]
-        write_if_changed(directory / "index.html", render_post_redirect(post))
-        for name in ("index.md", "index.txt"):
-            old_output = directory / name
-            if old_output.exists():
-                old_output.unlink()
-                print(f"  ✓ {old_output.relative_to(ROOT)} removed")
 
 
 def render_projects_page(projects):
@@ -1212,7 +1006,7 @@ def jsonld_resume(meta):
 def render_not_found_page():
     return (
         '<header class="page-hd"><p class="hd-kicker dim"><a href="/">← home</a></p><h1>Not Found</h1><p class="page-lede">That page does not exist.</p></header>'
-        '<p class="empty">Try the journal, the workshop, or head back home.</p>'
+        f'<p class="empty">Try <a href="{html.escape(BOARD_URL, quote=True)}">the board</a>, the workshop, or head back home.</p>'
     )
 
 
@@ -1229,7 +1023,6 @@ def page_context(
     og_image=DEFAULT_OG_IMAGE,
     og_image_width=DEFAULT_OG_IMAGE_WIDTH,
     og_image_height=DEFAULT_OG_IMAGE_HEIGHT,
-    giscus_term="",
     json_ld="",
     markdown_url="/llms.txt",
     edge_label="",
@@ -1245,12 +1038,12 @@ def page_context(
         "og_image": og_image,
         "og_image_width": og_image_width,
         "og_image_height": og_image_height,
-        "og_type": "article" if page_kind == "post" else "website",
+        "og_type": "website",
+        "board_url": BOARD_URL,
         "nav": nav,
         "page_kind": page_kind,
         "main_class": main_class,
         "main_html": main_html,
-        "giscus_term": giscus_term,
         "validator_url": validator_url_for(canonical),
         "json_ld": json_ld,
         "markdown_url": markdown_url,
@@ -1270,15 +1063,13 @@ def write_page(template, path: Path, **context):
     write_if_changed(path, template.render(**context))
 
 
-def build_sitemap(posts, projects, *, resume=None):
-    latest_post = posts[0]["date"] if posts else None
+def build_sitemap(projects, *, resume=None):
     entries: list[tuple[str, str | None]] = [
-        (absolute_url(home_path()), latest_post),
-        (absolute_url(blog_path()), latest_post),
+        (absolute_url(home_path()), None),
         (absolute_url(projects_path()), None),
     ]
     if resume:
-        entries.append((absolute_url(resume_path()), latest_post))
+        entries.append((absolute_url(resume_path()), None))
     entries.extend((project["canonical"], None) for project in projects)
     rendered = "".join(
         (
@@ -1315,43 +1106,6 @@ def build_security_txt():
     )
     SECURITY_TXT.parent.mkdir(parents=True, exist_ok=True)
     write_if_changed(SECURITY_TXT, body)
-
-
-def build_feed(posts):
-    feed_url = absolute_url("/feed.xml")
-    home_url = absolute_url(home_path())
-    if posts:
-        updated = f"{posts[0]['date']}T00:00:00Z"
-    else:
-        updated = "1970-01-01T00:00:00Z"
-    entries = []
-    for post in posts:
-        entries.append(
-            "  <entry>\n"
-            f"    <title>{html.escape(post.get('title') or post['displayDate'])}</title>\n"
-            f"    <link href=\"{html.escape(post['url'])}\"/>\n"
-            f"    <id>{html.escape(post['url'])}</id>\n"
-            f"    <updated>{post['date']}T00:00:00Z</updated>\n"
-            f"    <published>{post['date']}T00:00:00Z</published>\n"
-            f"    <author><name>{html.escape(AUTHOR_NAME)}</name></author>\n"
-            f"    <summary>{html.escape(post['blurb'] or '')}</summary>\n"
-            "  </entry>\n"
-        )
-    feed = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<feed xmlns="http://www.w3.org/2005/Atom">\n'
-        f"  <title>{html.escape(SITE_NAME)}</title>\n"
-        f"  <subtitle>{html.escape(SITE_DESCRIPTION)}</subtitle>\n"
-        f"  <link href=\"{html.escape(home_url)}\"/>\n"
-        f"  <link rel=\"self\" type=\"application/atom+xml\" href=\"{html.escape(feed_url)}\"/>\n"
-        f"  <id>{html.escape(home_url)}</id>\n"
-        f"  <updated>{updated}</updated>\n"
-        f"  <author><name>{html.escape(AUTHOR_NAME)}</name><uri>{html.escape(AUTHOR_URL)}</uri></author>\n"
-        f"  <rights>© pk · CC BY 4.0</rights>\n"
-        + "".join(entries)
-        + "</feed>\n"
-    )
-    write_if_changed(FEED_XML, feed)
 
 
 def jsonld_breadcrumbs(items):
@@ -1391,28 +1145,6 @@ def jsonld_website():
     }
 
 
-def jsonld_blog_home(posts, *, limit: int = 12):
-    if not posts:
-        return None
-    return {
-        "@context": "https://schema.org",
-        "@type": "Blog",
-        "name": SITE_NAME,
-        "url": absolute_url(blog_path()),
-        "author": {"@type": "Person", "name": AUTHOR_NAME, "url": AUTHOR_URL},
-        "blogPost": [
-            {
-                "@type": "BlogPosting",
-                "headline": post.get("title") or post.get("displayDate") or post["slug"],
-                "url": post["url"],
-                "datePublished": post["date"],
-                **({"description": asciify_punctuation(strip_draft_comments(post.get("blurb") or "").strip())} if post.get("blurb") else {}),
-            }
-            for post in posts[:limit]
-        ],
-    }
-
-
 def render_jsonld(*payloads):
     if not payloads:
         return ""
@@ -1433,12 +1165,8 @@ def main():
     env = make_environment()
     template = env.get_template(TEMPLATE_NAME)
 
-    posts = load_posts()
     projects = load_projects()
     meta = load_json(ROOT / "meta.json")
-
-    print("posts:")
-    build_posts_json(posts)
 
     print("projects:")
     build_projects_json(projects)
@@ -1446,10 +1174,10 @@ def main():
     resume = load_resume()
 
     print("llms.txt:")
-    build_llms_txt(posts, projects, resume=resume)
+    build_llms_txt(projects, resume=resume)
 
     print("llms-full.txt:")
-    build_llms_full_txt(posts, projects, resume=resume, meta=meta)
+    build_llms_full_txt(projects, resume=resume, meta=meta)
 
     print("security.txt:")
     build_security_txt()
@@ -1460,39 +1188,20 @@ def main():
         INDEX_HTML,
         **page_context(
             build_id=build_id,
-            main_html=render_home_page(posts, projects, meta),
+            main_html=render_home_page(projects, meta),
             nav="home",
             page_kind="home",
             main_class="main",
-            description="Engineer, worldbuilder, late-night blogger. Personal writing, projects, and workshop notes.",
+            description="Engineer, worldbuilder, late-night writer. Personal writing, projects, and workshop notes.",
             canonical=absolute_url(home_path()),
             markdown_url="/llms.txt",
             edge_label="PK / 00101 / EUG / " + EDGE_ROTATION_PHRASES[0].upper(),
             edge_labels=json.dumps(
                 ["PK / 00101 / EUG / " + phrase.upper() for phrase in EDGE_ROTATION_PHRASES]
             ),
-            json_ld=render_jsonld(jsonld_website(), jsonld_blog_home(posts)),
+            json_ld=render_jsonld(jsonld_website()),
         ),
     )
-    write_page(
-        template,
-        BLOG_INDEX,
-        **page_context(
-            build_id=build_id,
-            main_html=render_blog_page(posts),
-            nav="blog",
-            page_kind="blog",
-            main_class="main",
-            title="Blog",
-            description="Newest entries first.",
-            canonical=absolute_url(blog_path()),
-            json_ld=render_jsonld(
-                jsonld_breadcrumbs([("Home", home_path()), ("Blog", blog_path())]),
-                jsonld_blog_home(posts, limit=len(posts)),
-            ),
-        ),
-    )
-    build_post_redirects(posts)
     write_page(
         template,
         ROOT / "projects" / "index.html",
@@ -1580,9 +1289,7 @@ def main():
             write_if_changed(resume_md_out, strip_draft_comments(RESUME_SRC.read_text()))
         write_if_changed(RESUME_TXT, resume_to_plaintext(resume))
     print("sitemap:")
-    build_sitemap(posts, projects, resume=resume)
-    print("feed:")
-    build_feed(posts)
+    build_sitemap(projects, resume=resume)
     return 0
 
 

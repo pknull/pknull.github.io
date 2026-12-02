@@ -15,7 +15,6 @@ Source: https://github.com/pknull/pknull.github.io
 Hosting: GitHub Pages
 Fonts: Source Serif 4, IBM Plex Sans (Google Fonts, self-hosted)
 Syntax highlighting: highlight.js
-Comments: Giscus (GitHub Discussions)
 
 /* CONTENT */
 
@@ -27,9 +26,8 @@ This site is dual-encoded for humans and machines. See:
   https://pknull.ai/llms.txt        — content map for LLM agents
   https://pknull.ai/llms-full.txt   — single-fetch inlined-content mirror
   https://pknull.ai/sitemap.xml     — full URL list
-  https://pknull.ai/feed.xml        — Atom feed
-  https://pknull.ai/posts.json      — machine-readable post index
+  https://board.pknull.duckdns.org — Corkboard
   https://pknull.ai/projects.json   — machine-readable project index
 
-Every published post, project, and the résumé has sibling Markdown
-(/index.md) and plain-text (/index.txt) at the same path.
+Every published project has sibling Markdown (/index.md) and plain-text
+(/index.txt) at the same path. The résumé has /resume/index.md and /resume.txt.

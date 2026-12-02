@@ -26,19 +26,17 @@
       function routePathFromHash(hash) {
         if (!hash || hash === '#' || hash === '#main') return null;
         if (hash.indexOf('#/') === 0) {
-          var raw = hash.slice(2);
+          var raw = hash.slice(2).replace(/^\/+|\/+$/g, '');
           if (!raw) return '/';
-          if (raw === 'blog') return '/blog/';
+          if (raw === 'blog' || raw.indexOf('blog:') === 0 || raw.indexOf('post/') === 0) return '/';
           if (raw === 'projects') return '/projects/';
-          if (raw.indexOf('post/') === 0) return '/post/' + raw.slice(5).replace(/\/+$/, '') + '/';
           if (raw.indexOf('projects/') === 0) return '/projects/' + raw.slice(9).replace(/\/+$/, '') + '/';
           return null;
         }
 
         var rawLegacy = hash.slice(1);
         if (!rawLegacy || rawLegacy === 'main') return null;
-        if (rawLegacy === 'blog') return '/blog/';
-        if (rawLegacy.indexOf('blog:') === 0) return '/post/' + rawLegacy.slice(5).replace(/\/+$/, '') + '/';
+        if (rawLegacy === 'blog' || rawLegacy.indexOf('blog:') === 0 || rawLegacy.indexOf('post/') === 0) return '/';
         if (rawLegacy === 'meta') return '/';
         if (rawLegacy === 'asha') return '/projects/asha/';
         if (rawLegacy === 'thallus') return '/projects/thallus/';
@@ -94,7 +92,6 @@
   <meta name="twitter:image" content="{{ og_image }}">
 
   <link rel="canonical" href="{{ canonical }}">
-  <link rel="alternate" type="application/atom+xml" title="{{ full_title }}" href="/feed.xml">
 
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
@@ -107,7 +104,7 @@
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
   <link id="hljs-theme" rel="stylesheet" href="/css/hljs-light.css?v={{ build_id }}" disabled>
   <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous"></script>
-  <noscript><style>.now-strip,.consent-banner,#giscus-container{display:none!important}</style></noscript>
+  <noscript><style>.now-strip,.consent-banner{display:none!important}</style></noscript>
   {{ json_ld | safe }}
 </head>
 <body>
@@ -167,7 +164,7 @@
     </a>
     <nav class="nb-nav" aria-label="Main">
       <a href="/" data-route="home"{% if nav == 'home' %} class="on" aria-current="page"{% endif %}>Home</a>
-      <a href="/blog/" data-route="blog"{% if nav == 'blog' %} class="on" aria-current="page"{% endif %}>Blog</a>
+      <a href="{{ board_url }}" data-route="board">Board</a>
       <a href="/projects/" data-route="projects"{% if nav == 'projects' %} class="on" aria-current="page"{% endif %}>Projects</a>
       <a href="/resume/" data-route="resume"{% if nav == 'resume' %} class="on" aria-current="page"{% endif %}>Résumé</a>
     </nav>
@@ -180,14 +177,6 @@
   <main id="main" class="{{ main_class }}" tabindex="-1" data-page-kind="{{ page_kind }}"{% if edge_label %} data-edge-label="{{ edge_label }}" data-edge-labels="{{ edge_labels }}"{% endif %}>
     {{ main_html | safe }}
   </main>
-
-  <section id="giscus-container" class="giscus-section"{% if not giscus_term %} hidden{% endif %}{% if giscus_term %} data-term="{{ giscus_term }}"{% endif %}>
-    <h2>Comments</h2>
-    {% if giscus_term %}
-    <button id="giscus-load" class="button-primary giscus-load" type="button">Load comments</button>
-    {% endif %}
-    <div class="giscus"></div>
-  </section>
 
   <div id="status" role="status" aria-live="polite" class="sr-only"></div>
 

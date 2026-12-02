@@ -8,7 +8,7 @@ PKNULL.AI is a hand-built static site generated from Markdown, JSON, HTML, CSS, 
 
 The site has two main content streams:
 
-- blog entries indexed under `/blog/`, hosted at `https://board.pknull.duckdns.org/<date>/`; old `/post/<date>/` URLs redirect there
+- pins hosted on the board, listed on the home page
 - project pages under `/projects/` and `/projects/<slug>/`
 
 The tone is personal but technical. It mixes notebook-style writing, software project overviews, architecture notes, and status-like fragments about current work.
@@ -16,7 +16,6 @@ The tone is personal but technical. It mixes notebook-style writing, software pr
 ## Primary URLs
 
 - Home: https://pknull.ai/
-- Blog index: https://pknull.ai/blog/
 - Projects index: https://pknull.ai/projects/
 - Résumé: https://pknull.ai/resume/ (markdown: https://pknull.ai/resume/index.md, plain text: https://pknull.ai/resume.txt, PDF: https://pknull.ai/resume/resume.pdf)
 - Full-content mirror: https://pknull.ai/llms-full.txt
@@ -54,42 +53,27 @@ The `.md` sources preserve markdown syntax and YAML frontmatter (Content-Type: t
 
 Draft markers (`<!-- STUB -->`, `<!-- SCRATCH -->`, etc.) are stripped at build time from both.
 
-For one-shot ingestion, fetch https://pknull.ai/llms-full.txt — it inlines the résumé and every project, and lists board URLs for posts. Post bodies and their text mirrors are no longer published here.
+For one-shot ingestion, fetch https://pknull.ai/llms-full.txt — it inlines the résumé and every project. Pin content is hosted on the board.
 
-Index/listing pages (home, blog index, projects index) do not have `.md` or `.txt` companions. Use the JSON indexes below to discover all available pages, or grab `llms-full.txt` for inlined content.
+Index/listing pages (home, projects index) do not have `.md` or `.txt` companions. Use the indexes below to discover all available pages, or grab `llms-full.txt` for inlined content.
 
 ## JSON Indexes
 
 Machine-readable lists of all published content:
 
-- Posts: https://pknull.ai/posts.json
 - Projects: https://pknull.ai/projects.json
 - Sitemap: https://pknull.ai/sitemap.xml
-- RSS/Atom feed: https://pknull.ai/feed.xml
 
 ## Inventory
 
-> Auto-generated from `board-posts.json`, `projects/`, and `resume/` on every build. Edits below this point are overwritten.
+> Auto-generated from the board URL, `projects/`, and `resume/` on every build. Edits below this point are overwritten.
+
+- [Corkboard](https://board.pknull.duckdns.org) - [JSON listing](https://board.pknull.duckdns.org/_host/pins.json)
 
 ### Résumé
 
 - [Louis Grenzebach](https://pknull.ai/resume/index.md) - Principal Software Engineer at Allstate Identity Protection. Three decades in software, focused on identity, security, and AI-augmented engineering.
 
-### Posts (newest first)
-
-- [2026.08.09](https://board.pknull.duckdns.org/2026-08-09/) - This record is the journal of Content9999. He is a Chronicler Mediator from the region of Borca, residing at a Cluster in the city of Justitian.
-- [2026.07.27](https://board.pknull.duckdns.org/2026-07-27/) - I was not a very popular person when I was young. For a variety of reasons, I did not fit in with my peers, mostly due to my own awkwardness and antisocial tendencies. In my late teens I...
-- [2026.07.19](https://board.pknull.duckdns.org/2026-07-19/) - Of all the objections on the menu against the AI industry (the scraping, the labor tucked behind the word "automation," the concentration of power in a few companies), water is the one that...
-- [2026.06.09](https://board.pknull.duckdns.org/2026-06-09/) - A while back I fed a paragraph of my own fiction into GPTZero, the way you'd press a bruise. Not to prove the machine wrote it; to find out how much of it was still me. There's a number it gives...
-- [2026.05.19](https://board.pknull.duckdns.org/2026-05-19/) - I think there's a thing in martial arts most people never practice. Between one pose and the next there's movement, and there's understanding inside the movement, and the instructor only ever...
-- [2026.05.04](https://board.pknull.duckdns.org/2026-05-04/) - A company I worked at became flush, and as a celebration decided the next logical move was rewriting most of the customer-facing platform. Not because it was failing, but because it was outdated,...
-- [2026.04.29](https://board.pknull.duckdns.org/2026-04-29/) - Last week I was in a training where they paired us up to write code with an LLM, which was a frustrating waste of a day in nearly every dimension except one: it made it really obvious that...
-- [2025.12.03](https://board.pknull.duckdns.org/2025-12-03/) - I feel like I'm doing these at the wrong time of day currently. Like a nightcap of sorts. Probably doesn't matter as these words are falling to an audience of none. Today I was toying with the...
-- [2025.12.02](https://board.pknull.duckdns.org/2025-12-02/) - Every technology gets the same flurries of woe and worry before it's even truly born. Plato had Socrates warning that writing would rot our memory-people trusting "external marks" instead of...
-- [2025.12.01](https://board.pknull.duckdns.org/2025-12-01/) - Today I worked out some sequence diagrams in PUML for some ways of handling old auth issues like deeplinks via SSO and passkey management. Neither of which is exciting to talk about. I also made...
-- [2025.11.30](https://board.pknull.duckdns.org/2025-11-30/) - I spent most of today playing with this site, mostly cleaning up some CSS inconsistencies and playing with getting a comment system going. The fact that it's run like a git repo made the entire...
-- [2025.11.29](https://board.pknull.duckdns.org/2025-11-29/) - I was lucky enough to catch Naked Lunch at the Eugene Art House. I took my younger son to see it, to which he described it later as "very creative" and "a little gay". I always find it impressive...
-- [2025.11.28](https://board.pknull.duckdns.org/2025-11-28/) - I have decided to write a blog (again?). Having grown through the dotcom era, I saw so many social sites pop up. As an internet guy, I felt compelled to engage in these things constantly,...
 
 ### Projects
 

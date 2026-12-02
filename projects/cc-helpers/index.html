@@ -6,7 +6,7 @@
   <meta name="description" content="Two small tools for managing Claude Code sessions: a TUI session manager and a virtual-office visualizer.">
   <meta name="author" content="PKnull">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="build-id" content="30ebdfa6515a">
+  <meta name="build-id" content="ccbb8e4da4fe">
 
   <script>
     (function(){
@@ -26,19 +26,17 @@
       function routePathFromHash(hash) {
         if (!hash || hash === '#' || hash === '#main') return null;
         if (hash.indexOf('#/') === 0) {
-          var raw = hash.slice(2);
+          var raw = hash.slice(2).replace(/^\/+|\/+$/g, '');
           if (!raw) return '/';
-          if (raw === 'blog') return '/blog/';
+          if (raw === 'blog' || raw.indexOf('blog:') === 0 || raw.indexOf('post/') === 0) return '/';
           if (raw === 'projects') return '/projects/';
-          if (raw.indexOf('post/') === 0) return '/post/' + raw.slice(5).replace(/\/+$/, '') + '/';
           if (raw.indexOf('projects/') === 0) return '/projects/' + raw.slice(9).replace(/\/+$/, '') + '/';
           return null;
         }
 
         var rawLegacy = hash.slice(1);
         if (!rawLegacy || rawLegacy === 'main') return null;
-        if (rawLegacy === 'blog') return '/blog/';
-        if (rawLegacy.indexOf('blog:') === 0) return '/post/' + rawLegacy.slice(5).replace(/\/+$/, '') + '/';
+        if (rawLegacy === 'blog' || rawLegacy.indexOf('blog:') === 0 || rawLegacy.indexOf('post/') === 0) return '/';
         if (rawLegacy === 'meta') return '/';
         if (rawLegacy === 'asha') return '/projects/asha/';
         if (rawLegacy === 'thallus') return '/projects/thallus/';
@@ -94,7 +92,6 @@
   <meta name="twitter:image" content="https://pknull.ai/images/meta_headshot-1440.webp">
 
   <link rel="canonical" href="https://pknull.ai/projects/cc-helpers/">
-  <link rel="alternate" type="application/atom+xml" title="CC-Helpers · PKNULL.AI" href="/feed.xml">
 
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
@@ -102,12 +99,12 @@
   <link rel="preload" as="font" type="font/woff2" href="/fonts/google/ibm-plex-sans-400-normal-latin.woff2" crossorigin>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/normalize.css@8.0.1/normalize.min.css" integrity="sha384-fRuya36Gb/YRGgzq/ichTstZs3FgqUTsL6+s+RTc8uT0oRO5zHMymXMJ+cS2dh3s" crossorigin="anonymous" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="/css/_fonts.css?v=30ebdfa6515a">
-  <link rel="stylesheet" href="/css/shell.css?v=30ebdfa6515a">
+  <link rel="stylesheet" href="/css/_fonts.css?v=ccbb8e4da4fe">
+  <link rel="stylesheet" href="/css/shell.css?v=ccbb8e4da4fe">
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
-  <link id="hljs-theme" rel="stylesheet" href="/css/hljs-light.css?v=30ebdfa6515a" disabled>
+  <link id="hljs-theme" rel="stylesheet" href="/css/hljs-light.css?v=ccbb8e4da4fe" disabled>
   <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous"></script>
-  <noscript><style>.now-strip,.consent-banner,#giscus-container{display:none!important}</style></noscript>
+  <noscript><style>.now-strip,.consent-banner{display:none!important}</style></noscript>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"CC-Helpers","url":"https://pknull.ai/projects/cc-helpers/","author":{"@type":"Person","name":"Louis Grenzebach","url":"https://pknull.ai/"},"creativeWorkStatus":"active","description":"Two small tools for managing Claude Code sessions: a TUI session manager and a virtual-office visualizer.","keywords":["GDScript","Rust"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pknull.ai/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://pknull.ai/projects/"},{"@type":"ListItem","position":3,"name":"CC-Helpers","item":"https://pknull.ai/projects/cc-helpers/"}]}</script>
 </head>
@@ -168,7 +165,7 @@
     </a>
     <nav class="nb-nav" aria-label="Main">
       <a href="/" data-route="home">Home</a>
-      <a href="/blog/" data-route="blog">Blog</a>
+      <a href="https://board.pknull.duckdns.org" data-route="board">Board</a>
       <a href="/projects/" data-route="projects" class="on" aria-current="page">Projects</a>
       <a href="/resume/" data-route="resume">Résumé</a>
     </nav>
@@ -183,12 +180,6 @@
 <p><strong>ccsessionctl</strong> is a TUI for managing active sessions. List them, switch between them, prune the dead ones, see at a glance which working directory each is anchored to. Rust + ratatui. Lives in the gap between <code>claude</code> and a tmux pane manager.</p>
 <p><strong>ccworkspace</strong> is the same problem viewed sideways: a desktop companion that visualizes your Claude Code, Codex CLI, and Clawdbot sessions as a virtual office. Agents sit at desks. Work-in-progress shows on their screens. It is partly a toy, partly a working surface, partly an experiment in whether spatial metaphors help me track concurrent work better than a flat list does. Built in Godot.</p></div></article>
   </main>
-
-  <section id="giscus-container" class="giscus-section" hidden>
-    <h2>Comments</h2>
-    
-    <div class="giscus"></div>
-  </section>
 
   <div id="status" role="status" aria-live="polite" class="sr-only"></div>
 
@@ -231,7 +222,7 @@
   </div>
 </div>
 
-<script defer src="/js/app.js?v=30ebdfa6515a"></script>
+<script defer src="/js/app.js?v=ccbb8e4da4fe"></script>
 
 </body>
 </html>

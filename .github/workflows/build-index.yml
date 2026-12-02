@@ -5,10 +5,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'board-posts.json'
       - 'projects/**'
       - 'bin/build-index.py'
-      - 'bin/import-board-posts.py'
       - 'tests/**'
       - 'templates/**'
       - 'js/**'
@@ -18,6 +16,9 @@ on:
       - 'gaming.json'
       - 'coding.json'
       - 'images/_variants.json'
+      - 'resume/index.md'
+      - 'resume/resume.pdf'
+      - 'llms.txt'
       - '.github/workflows/build-index.yml'
 
 # Only one rebuild at a time; coalesce rapid pushes
@@ -51,9 +52,7 @@ jobs:
       - name: Commit and push if changed
         id: commit
         run: |
-          # board-posts.json is imported locally and committed as build input.
-          # post/ holds the redirect pages; git add also stages the removed .md and .txt copies.
-          TRACKED=".well-known/security.txt posts.json projects.json index.html blog/index.html post/ projects/ 404.html resume/index.html resume.txt sitemap.xml feed.xml llms.txt llms-full.txt"
+          TRACKED=".well-known/security.txt projects.json index.html projects/ 404.html resume/index.html resume.txt sitemap.xml llms.txt llms-full.txt"
           if git diff --quiet -- $TRACKED; then
             echo "site outputs already up to date — nothing to commit"
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -83,7 +82,6 @@ jobs:
             keyLocation: $kloc,
             urlList: [
               "https://pknull.ai/",
-              "https://pknull.ai/blog/",
               "https://pknull.ai/projects/",
               "https://pknull.ai/resume/",
               "https://pknull.ai/resume.txt",

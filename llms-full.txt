@@ -1,6 +1,6 @@
 # PKNULL.AI — Full Content Mirror
 > Single-file inlined-content mirror for agent crawlers. Generated 2026-12-02. Canonical HTML at https://pknull.ai/.
-> Project sources also available at /projects/<slug>/index.md (markdown) and /projects/<slug>/index.txt (plain text). Posts are hosted on the board; see https://pknull.ai/llms.txt for the structured index.
+> Project sources also available at /projects/<slug>/index.md (markdown) and /projects/<slug>/index.txt (plain text). Pins are hosted on the board; see https://pknull.ai/llms.txt for the structured index.
 
 ## Site Overview
 
@@ -636,8 +636,8 @@ The current version is a generated static site with a small handwritten toolchai
 Piece
 Role
 
-posts/*.md
-Notebook entries
+Corkboard listing
+Pins fetched by the home page from the board
 
 projects/*.md
 Project pages and workshop cards
@@ -649,15 +649,15 @@ templates/base.html
 Shared page shell
 
 bin/build-index.py
-Builds posts.json, projects.json, route pages, and sitemap
+Builds projects.json, route pages, and sitemap
 
 js/app.js
-Client-side enhancements only: mode toggle, consent, now-strip, code tools, mermaid, comments
+Client-side enhancements only: mode toggle, consent, now-strip, code tools, mermaid, board listing
 
 css/shell.css
 Site layout and visual language
 
-The older hash-routed SPA version is gone. It now emits real pages for /, /blog/, /post/<date>/, /projects/, and /projects/<slug>/, with legacy hash URLs redirected forward.
+The older hash-routed SPA version is gone. It now emits real pages for /, /projects/, /projects/<slug>/, /resume/, and /404.html, with legacy hash URLs redirected forward.
 
 Why It Looks Like This
 
@@ -728,71 +728,3 @@ A TUI MPRIS music client. Browse playlists, control playback, see what's playing
 I built it because I wanted album-art-free, mouse-free, daemon-free music control during long focus sessions. It worked well for a couple of years.
 
 Archived. The source is public; I'm no longer adding to it.
-
-
-## Posts (newest first)
-
-### Legacy
-
-URL: https://board.pknull.duckdns.org/2026-08-09/
-Date: 2026-08-09
-
-### Belonging as a Service
-
-URL: https://board.pknull.duckdns.org/2026-07-27/
-Date: 2026-07-27
-
-### The Number Is Working Two Jobs
-
-URL: https://board.pknull.duckdns.org/2026-07-19/
-Date: 2026-07-19
-
-### Percent Human: Pending
-
-URL: https://board.pknull.duckdns.org/2026-06-09/
-Date: 2026-06-09
-
-### Liminal Style
-
-URL: https://board.pknull.duckdns.org/2026-05-19/
-Date: 2026-05-19
-
-### Lossy Information
-
-URL: https://board.pknull.duckdns.org/2026-05-04/
-Date: 2026-05-04
-
-### Habits and Hubris
-
-URL: https://board.pknull.duckdns.org/2026-04-29/
-Date: 2026-04-29
-
-### A Fan of Crunch
-
-URL: https://board.pknull.duckdns.org/2025-12-03/
-Date: 2025-12-03
-
-### The Simulation of Wisdom
-
-URL: https://board.pknull.duckdns.org/2025-12-02/
-Date: 2025-12-02
-
-### Permanently Into the Ether
-
-URL: https://board.pknull.duckdns.org/2025-12-01/
-Date: 2025-12-01
-
-### What is creative output?
-
-URL: https://board.pknull.duckdns.org/2025-11-30/
-Date: 2025-11-30
-
-### What vs Who am I
-
-URL: https://board.pknull.duckdns.org/2025-11-29/
-Date: 2025-11-29
-
-### Blog.inf
-
-URL: https://board.pknull.duckdns.org/2025-11-28/
-Date: 2025-11-28

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate responsive webp variants for post and project images.
+"""Generate responsive webp variants for site images.
 
 Reads photographic images from /images/ and emits {basename}-{width}.webp at
 480, 960, and 1440 widths (skipping variants larger than the source). Writes
