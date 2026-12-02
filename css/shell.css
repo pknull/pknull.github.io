@@ -628,6 +628,9 @@ tbody tr:hover{ background: var(--stripe); }
 .post-list.tight .pl-date{ font-variant-numeric: tabular-nums; font-family: var(--f-mono); font-size: .82rem; color: var(--ink-3); }
 .post-list.tight .pl-title{ font-family: var(--f-sans); font-size: .98rem; }
 .post-list.tight .pl-tag{ color: var(--accent); font-family: var(--f-mono); font-size: .78rem; }
+.board-group{ margin: var(--s-5) 0 var(--s-1); font-family: var(--f-mono); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.board-group:first-child{ margin-top: 0; }
+.post-list.tight.board-pages a{ grid-template-columns: 1fr auto; }
 @media (max-width: 560px){
   .post-list.tight a{ grid-template-columns: 1fr auto; }
   .post-list.tight .pl-date{ grid-column: 1 / -1; order: -1; }

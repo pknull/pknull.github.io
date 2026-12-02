@@ -343,6 +343,35 @@
     return days + 'd ago';
   }
 
+  function boardGroup(heading, entries) {
+    var title = document.createElement('h3');
+    title.className = 'board-group';
+    title.textContent = heading;
+    var list = document.createElement('ol');
+    list.className = 'post-list tight' + (heading === 'Pages' ? ' board-pages' : '');
+    entries.forEach(function(entry) {
+      var pin = entry.pin;
+      var row = document.createElement('li');
+      var link = document.createElement('a');
+      link.href = pin.url;
+      link.title = typeof pin.description === 'string' ? pin.description : '';
+      var cells = entry.published ? [['pl-date', entry.published.replace(/-/g, '.')]] : [];
+      cells.push(['pl-title', entry.title]);
+      cells.push(['pl-tag', pin.access === 'public' ? '→'
+        : pin.access === 'code' ? 'code needed'
+        : pin.access === 'people' ? 'sign-in needed' : 'private']);
+      cells.forEach(function(cell) {
+        var span = document.createElement('span');
+        span.className = cell[0];
+        span.textContent = cell[1];
+        link.appendChild(span);
+      });
+      row.appendChild(link);
+      list.appendChild(row);
+    });
+    return entries.length ? [title, list] : [];
+  }
+
   function initBoard() {
     var section = document.querySelector('main[data-page-kind="home"] section[data-board]');
     if (!section) return;
@@ -358,38 +387,28 @@
       })
       .then(function(data) {
         if (!data || !Array.isArray(data.pins)) throw new Error('invalid-board-list');
-        var list = document.createElement('ol');
-        list.className = 'post-list tight';
-        var latest = null;
+        // A pin with a publish date is a post; a pin without one is a page.
+        var pages = [];
+        var posts = [];
         data.pins.forEach(function(pin) {
           if (!pin || typeof pin.url !== 'string' || pin.url.indexOf(board + '/') !== 0) return;
           var published = typeof pin.published === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pin.published)
             ? pin.published : '';
-          if (!latest && published) latest = published;
-          var row = document.createElement('li');
-          var link = document.createElement('a');
-          link.href = pin.url;
-          link.title = typeof pin.description === 'string' ? pin.description : '';
-          var date = document.createElement('span');
-          date.className = 'pl-date';
-          date.textContent = published.replace(/-/g, '.');
-          var title = document.createElement('span');
-          title.className = 'pl-title';
-          title.textContent = typeof pin.title === 'string' ? pin.title : '';
-          var tag = document.createElement('span');
-          tag.className = 'pl-tag';
-          tag.textContent = pin.access === 'public' ? '→' : 'private';
-          link.appendChild(date);
-          link.appendChild(title);
-          link.appendChild(tag);
-          row.appendChild(link);
-          list.appendChild(row);
+          var title = typeof pin.title === 'string' ? pin.title : '';
+          (published ? posts : pages).push({ pin: pin, published: published, title: title });
         });
-        var age = latest ? daysAgo(latest) : null;
-        content.replaceChildren(list);
+        pages.sort(function(a, b) { return a.title.localeCompare(b.title); });
+        posts.sort(function(a, b) { return b.published.localeCompare(a.published); });
+        // Today on the visitor's calendar; a post dated later is not yet an entry.
+        var now = new Date(Date.now());
+        var today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+          .map(function(part) { return (part < 10 ? '0' : '') + part; }).join('-');
+        var latest = posts.find(function(post) { return post.published <= today; });
+        var age = latest ? daysAgo(latest.published) : null;
+        content.replaceChildren.apply(content, boardGroup('Pages', pages).concat(boardGroup('Posts', posts)));
         var lastEntry = document.getElementById('hero-last-entry');
         if (lastEntry) lastEntry.textContent = age ? ' · LAST ENTRY ' + age.toUpperCase() : '';
-        markExternalLinks(list);
+        markExternalLinks(content);
       })
       .catch(function() {
         // Keep the static explanation when the board cannot supply its list.

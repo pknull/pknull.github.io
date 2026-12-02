@@ -4,6 +4,8 @@ import importlib.util
 import io
 import json
 import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -405,6 +407,17 @@ class GeneratedSiteTests(unittest.TestCase):
         # The mirror contains only the overview, résumé and current projects.
         self.assertEqual(["Site Overview", "Résumé", "Projects"], re.findall(r"^## (.+)$", full, re.M))
 
+
+
+class HomeBoardScriptTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_home_board_script(self) -> None:
+        """The home page's list of the board, run in tests/board-list.mjs."""
+        result = subprocess.run(
+            ["node", str(ROOT / "tests" / "board-list.mjs")],
+            capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
 
 class GeneratorEdgeCaseTests(unittest.TestCase):

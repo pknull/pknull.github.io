@@ -42,10 +42,11 @@ class Element {
   }
 }
 
-const frozenTime = new Date('2026-01-04T12:00:00').getTime();
-class FixedDate extends Date { static now() { return frozenTime; } }
+const noon = '2026-01-04T12:00:00';
 
-async function run({ pins = [], status = 200, payload, networkError, badJSON, kind = 'home', codingHref } = {}) {
+async function run({ pins = [], status = 200, payload, networkError, badJSON, kind = 'home', codingHref, now = noon } = {}) {
+  const frozenTime = new Date(now).getTime();
+  class FixedDate extends Date { static now() { return frozenTime; } }
   const section = new Element('section', { 'data-board': board });
   const content = new Element('div', { 'data-board-list': '' });
   const fallback = new Element('p');
@@ -100,41 +101,143 @@ async function run({ pins = [], status = 200, payload, networkError, badJSON, ki
 const pin = (name, published = null, access = 'public') => ({
   name, url: board + '/' + name + '/', title: name, description: 'Description for ' + name, published, access
 });
-const literalTitle = '<img src=x onerror=alert(1)> & "text"';
-const pins = [
-  pin('undated'),
-  { ...pin('foreign', '2026-01-04'), url: 'https://elsewhere.test/pin/' },
-  { ...pin('first dated', '2026-01-03', 'code'), title: literalTitle, description: '<script>literal</script>' },
-  pin('later dated', '2026-01-04', 'people'),
-  pin('other access', null, 'unknown'),
-  ...Array.from({ length: 9 }, (_, index) => pin('extra-' + index)),
-  { ...pin('lookalike'), url: board + '.evil/pin/' },
-  { ...pin('root only'), url: board },
-  { ...pin('javascript'), url: 'javascript:alert(1)' },
-  { url: 42 }, {}, null
-];
-const rendered = await run({ pins });
-assert.deepEqual(rendered.calls, [[board + '/_host/pins.json']], 'Plain fetch: no options, headers, credentials or version query');
-const [list] = rendered.content.children;
-assert.equal(list.tagName, 'ol');
-assert.equal(list.className, 'post-list tight');
-const expected = pins.filter(value => value && typeof value.url === 'string' && value.url.startsWith(board + '/'));
-assert.equal(list.children.length, 13, 'Every valid pin renders, without the old eight-row cap');
-assert.deepEqual(list.children.map(row => row.children[0].href), expected.map(value => value.url));
-for (const [index, row] of list.children.entries()) {
-  assert.equal(row.tagName, 'li');
-  const [link] = row.children;
-  assert.equal(link.tagName, 'a');
-  assert.deepEqual(link.children.map(child => child.className), ['pl-date', 'pl-title', 'pl-tag']);
-  assert.equal(link.title, expected[index].description);
-  assert.equal(link.children[1].textContent, expected[index].title);
-  assert.equal(link.children[1].children.length, 0, 'Markup remains literal text');
+
+// What the home list shows: each heading with the rows of the list under it.
+function groups(content) {
+  const found = [];
+  for (let index = 0; index < content.children.length; index += 2) {
+    const [heading, list] = content.children.slice(index, index + 2);
+    assert.equal(heading.tagName, 'h3');
+    assert.equal(list.tagName, 'ol');
+    assert.ok(list.className.split(' ').includes('post-list'), list.className);
+    found.push([heading.textContent, list.children.map(row => {
+      assert.equal(row.tagName, 'li');
+      const [link] = row.children;
+      assert.equal(link.tagName, 'a');
+      const cell = name => link.children.find(child => child.className === name);
+      return { link, date: cell('pl-date'), title: cell('pl-title').textContent, tag: cell('pl-tag').textContent };
+    })]);
+  }
+  return found;
 }
-assert.equal(list.children[0].children[0].children[0].textContent, '');
-assert.equal(list.children[1].children[0].children[0].textContent, '2026.01.03');
-assert.deepEqual(list.children.slice(0, 4).map(row => row.children[0].children[2].textContent), ['→', 'private', 'private', 'private']);
-assert.equal(rendered.hero.textContent, ' · LAST ENTRY YESTERDAY', 'First accepted dated pin supplies the age, in listing order');
-console.log('PASS: all rows in board order, dates, literal title/description, access tags, foreign and invalid URL filtering, first dated hero age, plain fetch');
+const titles = ([, rows]) => rows.map(row => row.title);
+
+let failed = 0;
+async function rule(label, check) {
+  try {
+    await check();
+    console.log('PASS: ' + label);
+  } catch (error) {
+    failed += 1;
+    console.log('FAIL: ' + label + '\n      ' + String(error.message).split('\n').join('\n      '));
+  }
+}
+
+await rule('a pin with a published date is a post, one without is a page; Pages come first', async () => {
+  const { content } = await run({ pins: [
+    pin('a post', '2026-01-03'), pin('a page'), { ...pin('no published key'), published: undefined },
+    { ...pin('not a date'), published: 'soon' }
+  ] });
+  assert.deepEqual(groups(content).map(group => [group[0], titles(group)]), [
+    ['Pages', ['a page', 'no published key', 'not a date']],
+    ['Posts', ['a post']]
+  ]);
+});
+
+await rule('pages are in title order and posts newest first, whatever order the listing has', async () => {
+  const { content } = await run({ pins: [
+    pin('older', '2025-11-28'), pin('RPG Library'), pin('newest', '2026-01-02'), pin('The Map'),
+    pin('same day, listed first', '2025-12-01'), pin('Résumé'), pin('same day, listed second', '2025-12-01'),
+    pin('holiday games')
+  ] });
+  const [pages, posts] = groups(content);
+  assert.deepEqual(titles(pages), ['holiday games', 'Résumé', 'RPG Library', 'The Map']);
+  assert.deepEqual(titles(posts), ['newest', 'same day, listed first', 'same day, listed second', 'older']);
+});
+
+await rule('a restricted page sits among the others and is marked with what opens it', async () => {
+  const { content } = await run({ pins: [
+    pin('Delta'), pin('Charlie', null, 'people'), pin('Bravo', null, 'code'), pin('Alpha'),
+    pin('Echo', null, 'something new'), pin('locked post', '2026-01-02', 'code'), pin('open post', '2026-01-01')
+  ] });
+  const [pages, posts] = groups(content);
+  assert.deepEqual(pages[1].map(row => [row.title, row.tag]), [
+    ['Alpha', '→'], ['Bravo', 'code needed'], ['Charlie', 'sign-in needed'], ['Delta', '→'], ['Echo', 'private']
+  ]);
+  assert.deepEqual(posts[1].map(row => [row.title, row.tag]), [['locked post', 'code needed'], ['open post', '→']]);
+});
+
+await rule('a page shows no date and a post shows its date', async () => {
+  const { content } = await run({ pins: [pin('a page'), pin('a post', '2026-01-03')] });
+  const [pages, posts] = groups(content);
+  assert.deepEqual(pages[1][0].link.children.map(child => child.className), ['pl-title', 'pl-tag']);
+  assert.equal(pages[1][0].date, undefined);
+  assert.deepEqual(posts[1][0].link.children.map(child => child.className), ['pl-date', 'pl-title', 'pl-tag']);
+  assert.equal(posts[1][0].date.textContent, '2026.01.03');
+});
+
+await rule('LAST ENTRY is the newest post not dated after today; pages do not count', async () => {
+  const listed = [pin('a page'), pin('tomorrow', '2026-01-05'), pin('two days ago', '2026-01-02'), pin('older', '2026-01-01')];
+  assert.equal((await run({ pins: listed })).hero.textContent, ' · LAST ENTRY 2D AGO');
+  assert.equal((await run({ pins: [...listed, pin('today', '2026-01-04')] })).hero.textContent, ' · LAST ENTRY TODAY');
+  assert.equal((await run({ pins: [pin('a page'), pin('tomorrow', '2026-01-05')] })).hero.textContent, '');
+  const [, posts] = groups((await run({ pins: listed })).content);
+  assert.deepEqual(titles(posts), ['tomorrow', 'two days ago', 'older'], 'A future post is still listed');
+});
+
+await rule("today is the date where the visitor is, not the date in UTC", async () => {
+  const zone = process.env.TZ;
+  try {
+    // 23:30 west of Greenwich: UTC is already on the 5th.
+    process.env.TZ = 'Etc/GMT+8';
+    const west = await run({ now: '2026-01-04T23:30:00', pins: [pin('the 5th', '2026-01-05'), pin('the 3rd', '2026-01-03')] });
+    assert.equal(west.hero.textContent, ' · LAST ENTRY YESTERDAY');
+    // 00:30 east of Greenwich: UTC is still on the 4th.
+    process.env.TZ = 'Etc/GMT-9';
+    const east = await run({ now: '2026-01-05T00:30:00', pins: [pin('the 5th', '2026-01-05'), pin('the 3rd', '2026-01-03')] });
+    assert.equal(east.hero.textContent, ' · LAST ENTRY TODAY');
+  } finally {
+    if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone;
+  }
+});
+
+await rule('a group with nothing in it shows no heading', async () => {
+  assert.deepEqual(groups((await run({ pins: [pin('a post', '2026-01-03')] })).content).map(group => group[0]), ['Posts']);
+  const pagesOnly = await run({ pins: [pin('a page')] });
+  assert.deepEqual(groups(pagesOnly.content).map(group => group[0]), ['Pages']);
+  assert.equal(pagesOnly.hero.textContent, '');
+  for (const pins of [[], [{ ...pin('foreign', '2026-01-03'), url: 'https://elsewhere.test/' }]]) {
+    const empty = await run({ pins });
+    assert.deepEqual(empty.content.children, []);
+    assert.equal(empty.hero.textContent, '');
+  }
+});
+
+await rule('only addresses on the board are listed, as literal text, from one plain fetch', async () => {
+  const literalTitle = '<img src=x onerror=alert(1)> & "text"';
+  const pins = [
+    pin('undated'),
+    { ...pin('foreign', '2026-01-04'), url: 'https://elsewhere.test/pin/' },
+    { ...pin('dated'), published: '2026-01-03', title: literalTitle, description: '<script>literal</script>' },
+    ...Array.from({ length: 9 }, (_, index) => pin('extra-' + index)),
+    { ...pin('lookalike'), url: board + '.evil/pin/' },
+    { ...pin('root only'), url: board },
+    { ...pin('javascript'), url: 'javascript:alert(1)' },
+    { url: 42 }, {}, null
+  ];
+  const rendered = await run({ pins });
+  assert.deepEqual(rendered.calls, [[board + '/_host/pins.json']], 'Plain fetch: no options, headers, credentials or version query');
+  const rows = groups(rendered.content).flatMap(group => group[1]);
+  const expected = pins.filter(value => value && typeof value.url === 'string' && value.url.startsWith(board + '/'));
+  assert.equal(rows.length, 11, 'Every valid pin renders, without the old eight-row cap');
+  assert.deepEqual(rows.map(row => row.link.href).sort(), expected.map(value => value.url).sort());
+  for (const row of rows) {
+    const source = expected.find(value => value.url === row.link.href);
+    assert.equal(row.link.title, source.description);
+    assert.equal(row.title, source.title);
+    assert.equal(row.link.querySelectorAll('*').length, row.link.children.length, 'Markup remains literal text');
+  }
+});
 
 for (const [label, options] of [
   ['HTTP 403', { status: 403 }], ['HTTP 500', { status: 500 }], ['HTTP 201', { status: 201 }],
@@ -147,12 +250,6 @@ for (const [label, options] of [
   assert.equal(result.hero.textContent, '', label);
   console.log('PASS: ' + label + ' preserves the fallback and empty hero');
 }
-for (const pins of [[], [pin('undated')], [{ ...pin('foreign', '2026-01-03'), url: 'https://elsewhere.test/' }]]) {
-  const result = await run({ pins });
-  assert.equal(result.content.children[0].tagName, 'ol');
-  assert.equal(result.hero.textContent, '');
-}
-console.log('PASS: empty, undated and all-filtered listings succeed with an empty hero');
 for (const kind of ['project', 'projects', 'resume', 'error']) {
   const result = await run({ kind });
   assert.equal(result.calls.length, 0);
@@ -172,3 +269,4 @@ for (const hash of ['#blog', '#/blog', '#/blog/', '#blog:', '#blog:anything', '#
 const projectLink = await run({ kind: 'project', codingHref: '#/projects/asha' });
 assert.equal(projectLink.building.children[0].href, '/projects/asha/');
 console.log('PASS: template redirects and app hash normalization send retired routes home and preserve project routes');
+if (failed) process.exitCode = 1;
