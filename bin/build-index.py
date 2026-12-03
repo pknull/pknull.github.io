@@ -344,7 +344,9 @@ def render_repo_row(repo):
     public = is_public(repo)
     title = f'<span class="repo-name">{html.escape(repo["name"])}</span>'
     if repo.get("description"):
-        title += f' <span class="repo-desc">{html.escape(repo["description"])}</span>'
+        # The page cuts a long one short; the title keeps all of it for a pointer.
+        said = html.escape(repo["description"])
+        title += f' <span class="repo-desc" title="{said}">{said}</span>'
     tags = []
     if repo.get("language"):
         tags.append(f'<span class="repo-lang">{html.escape(repo["language"])}</span>')
@@ -464,19 +466,20 @@ def render_home_page(repos, meta):
     )
     project_section = (
         '<section id="projects" class="home-projects" aria-labelledby="projects-h2">'
-        + section_heading("02", "projects", "Projects")
+        + section_heading("03", "projects", "Projects")
         + f'<p class="section-note">{PROJECTS_NOTE}</p>'
         + render_repo_list(repos)
         + "</section>"
     )
     corkboard = (
         f'<section id="corkboard" class="col-recent" aria-labelledby="corkboard-h2" data-board="{board}">'
-        + section_heading("03", "corkboard", "Corkboard", f'<a href="{board}">open the board</a>')
+        + section_heading("02", "corkboard", "Corkboard", f'<a href="{board}">open the board</a>')
         + f'<p class="section-note">{CORKBOARD_NOTE}</p>'
         + f'<div data-board-list><p>The list comes from <a href="{board}">the board</a>, which is open to visitors in the United States only.</p></div>'
         + "</section>"
     )
-    return about + project_section + corkboard
+    # Under About the two lists stand side by side, where the screen is wide enough.
+    return f'{about}<div class="home-split">{corkboard}{project_section}</div>'
 
 
 def resume_url() -> str:

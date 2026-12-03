@@ -400,6 +400,13 @@ class RepositoryListTests(unittest.TestCase):
             "2026.05.02 open-one Does <one> thing & no more Python (opens elsewhere, in a new tab)", anchor["name"])
         self.assertNotIn("<one>", row)
 
+    def test_a_description_with_quotes_stays_inside_its_title(self) -> None:
+        said = 'Says "hello" & <waves>'
+        row = self.rows({**self.PRIVATE, "description": said})["shut-one"]
+        [title] = re.findall(r'<span class="repo-desc" title="([^"]*)">', row)
+        self.assertEqual(said, html.unescape(title))
+        self.assertNotIn("<waves>", row)
+
     def test_an_entry_without_a_description_shows_none(self) -> None:
         for repo, said in ((self.PUBLIC, "2026.05.02 open-one"), (self.PRIVATE, "2026.06.01 shut-one private")):
             with self.subTest(visibility=repo["visibility"]):
@@ -638,10 +645,10 @@ class LandingPageTests(unittest.TestCase):
                     target = ROOT / path.lstrip("/")
                     self.assertTrue((target / "index.html" if target.is_dir() else target).is_file(), url)
 
-    def test_the_page_has_about_projects_and_corkboard_in_that_order(self) -> None:
-        self.assertEqual(["about", "projects", "corkboard"], re.findall(r'<section id="([^"]+)"', self.home))
-        self.assertEqual(["About", "Projects", "Corkboard"],
-                         re.findall(r'<h2 id="[^"]+-h2"><em>([^<]+)</em></h2>', self.home))
+    def test_the_page_has_about_corkboard_and_projects_in_that_order(self) -> None:
+        self.assertEqual(["about", "corkboard", "projects"], re.findall(r'<section id="([^"]+)"', self.home))
+        self.assertEqual([("01", "About"), ("02", "Corkboard"), ("03", "Projects")],
+                         re.findall(r'data-idx="(\d+)"><h2 id="[^"]+-h2"><em>([^<]+)</em></h2>', self.home))
         about = section(self.home, "about")
         for kept in ('id="hero-title"', 'id="hero-descriptor"', 'id="hero-last-entry"', 'class="hero-aside"',
                      'class="about-portrait"', 'class="about-bio"', 'class="link-grid"'):
@@ -655,11 +662,37 @@ class LandingPageTests(unittest.TestCase):
             nav = re.search(r'<nav class="nb-nav"[^>]*>.*?</nav>', markup, re.S)[0]
             entries = [(anchor["href"], anchor["name"].split(" (")[0]) for anchor in anchors(nav)]
             self.assertEqual([
-                (f"{prefix}#about", "About"), (f"{prefix}#projects", "Projects"),
-                (f"{prefix}#corkboard", "Corkboard"), (RESUME_PIN, "Résumé"),
+                (f"{prefix}#about", "About"), (f"{prefix}#corkboard", "Corkboard"),
+                (f"{prefix}#projects", "Projects"), (RESUME_PIN, "Résumé"),
             ], entries)
         for ident in ("about", "projects", "corkboard"):
             self.assertIn(f'id="{ident}"', self.home)
+
+    def test_corkboard_and_projects_share_one_band_under_about(self) -> None:
+        about = section(self.home, "about")
+        corkboard, projects = section(self.home, "corkboard"), section(self.home, "projects")
+        # The band holds the two sections and nothing else; About stays above it, full width.
+        self.assertIn(f'{about}<div class="home-split">{corkboard}{projects}</div>', self.home)
+        self.assertEqual(1, self.home.count('class="home-split"'))
+        self.assertIn("<div data-board-list>", corkboard)
+        rows = re.findall(r'<li class="repo-(?:public|private)">', projects)
+        self.assertEqual(len(committed_repos()), len(rows))
+        for hiding in ("show all", "<details", "<button", " hidden"):
+            with self.subTest(hiding=hiding):
+                self.assertNotIn(hiding, (corkboard + projects).lower())
+
+    def test_a_cut_description_is_whole_for_a_pointer_and_a_screen_reader(self) -> None:
+        described = [repo for repo in committed_repos() if repo["description"]]
+        self.assertTrue(described)
+        rows = repo_rows(self.home)
+        for repo in described:
+            with self.subTest(repository=repo["name"]):
+                [(attrs, text)] = re.findall(r'<span class="repo-desc"([^>]*)>([^<]*)</span>', rows[repo["name"]])
+                self.assertEqual(repo["description"], html.unescape(text))
+                title = re.search(r'\btitle="([^"]*)"', attrs)
+                self.assertIsNotNone(title, "no full text for a pointer")
+                self.assertEqual(repo["description"], html.unescape(title[1]))
+                self.assertNotIn("aria-hidden", attrs)
 
     def test_the_hero_has_no_buttons_of_its_own(self) -> None:
         for gone in ("hero-actions", "btn-pri", "btn-sec"):
@@ -795,7 +828,7 @@ class GeneratedSiteTests(unittest.TestCase):
         home = (ROOT / "index.html").read_text()
         body = section(home, "corkboard")
         self.assertEqual(BUILD.BOARD_URL, re.search(r'data-board="([^"]+)"', body)[1])
-        self.assertIn('data-idx="03"', body)
+        self.assertIn('data-idx="02"', body)
         self.assertIn("open the board", [anchor["name"].split(" (")[0] for anchor in anchors(body)])
         fallback = re.search(r"<div data-board-list>(.*?)</div>", body, re.S)[1]
         self.assertEqual("The list comes from the board, which is open to visitors in the United States only.",
