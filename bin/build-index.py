@@ -28,7 +28,7 @@ except ImportError:
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = ROOT / "templates"
 TEMPLATE_NAME = "base.html"
-PROJECTS_JSON = ROOT / "projects.json"
+REPOS_JSON = ROOT / "repos.json"
 SITEMAP_XML = ROOT / "sitemap.xml"
 IMAGE_VARIANTS_JSON = ROOT / "images" / "_variants.json"
 INDEX_HTML = ROOT / "index.html"
@@ -72,7 +72,7 @@ EDGE_ROTATION_PHRASES = (
     "an aged meat in the club",
 )
 
-# A project goes out to its repository; the data lists any other links too.
+# The only address a listed repository may open.
 REPOSITORY_PATTERN = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/?")
 ANCHOR_PATTERN = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.DOTALL)
 HREF_PATTERN = re.compile(r'\bhref="([^"]*)"')
@@ -82,7 +82,7 @@ OUTBOUND = (
     '<span class="sr-only"> (opens elsewhere, in a new tab)</span>'
 )
 
-PROJECTS_NOTE = "These open on GitHub, where the code lives."
+PROJECTS_NOTE = "Public ones open on GitHub, where the code lives; private ones are only named."
 CORKBOARD_NOTE = "These open on a board I host myself. It answers visitors in the United States only."
 
 
@@ -191,7 +191,7 @@ def iter_build_id_sources():
         ROOT / "css" / "shell.css",
         ROOT / "css" / "_fonts.css",
         ROOT / "meta.json",
-        PROJECTS_JSON,
+        REPOS_JSON,
         ROOT / "reading.json",
         ROOT / "gaming.json",
         ROOT / "coding.json",
@@ -215,25 +215,33 @@ def load_json(path: Path):
     return json.loads(path.read_text()) if path.exists() else {}
 
 
-def load_projects():
-    """The projects, in the order projects.json lists them."""
-    return load_json(PROJECTS_JSON) or []
+def load_repos():
+    """The account's repositories, as bin/sync-repos.py last wrote them."""
+    return (load_json(REPOS_JSON) or {}).get("repos") or []
 
 
-def project_destinations(project):
-    """A project's public repositories; failing those, its page on the board."""
-    links = project.get("links") or []
-    repositories = [link for link in links if REPOSITORY_PATTERN.fullmatch(link["href"])]
-    return repositories or [link for link in links if link["href"].startswith(BOARD_URL + "/")]
+def ordered_repos(repos):
+    """Newest push first; within a day the data file's order, which is by the hour."""
+    return sorted(repos, key=lambda repo: repo.get("pushed") or "", reverse=True)
+
+
+def is_public(repo):
+    return repo.get("visibility") == "public"
+
+
+def repo_address(repo):
+    """Where a repository opens: nowhere unless it is public."""
+    url = repo.get("url") or ""
+    return url if is_public(repo) and REPOSITORY_PATTERN.fullmatch(url) else ""
+
+
+def repo_marks(repo):
+    if not is_public(repo):
+        return []
+    return [word for word in ("fork", "archived") if repo.get(word)]
 
 
 LLMS_INVENTORY_PATTERN = re.compile(r"^## Inventory\b.*\Z", re.DOTALL | re.MULTILINE)
-# Captures the "## Notable Projects" section: from the heading through the next
-# top-level heading (or end-of-file). Replaced from `featured: true` projects.
-LLMS_NOTABLE_PATTERN = re.compile(
-    r"^## Notable Projects\b.*?(?=^## |\Z)",
-    re.DOTALL | re.MULTILINE,
-)
 ASCII_PUNCTUATION = {
     "—": "-",   # em dash
     "–": "-",   # en dash
@@ -252,52 +260,32 @@ def asciify_punctuation(text: str) -> str:
     return text
 
 
-def _render_notable_projects_block(projects) -> str:
-    featured = [p for p in projects if p.get("featured")]
-    lines = ["## Notable Projects", ""]
-    if not featured:
-        lines.append("> No projects flagged `featured: true`. Set it in projects.json to surface a project here.")
-    else:
-        for project in featured:
-            lede = asciify_punctuation(project.get("lede") or "")
-            suffix = f": {lede}" if lede else ""
-            lines.append(f"- {project['title']}{suffix}")
-    # Trailing blank line so the next `## ` section keeps its separator.
-    lines.extend(["", ""])
-    return "\n".join(lines)
-
-
-def project_tags(project) -> str:
-    return " / ".join(t for t in (project.get("kind"), project.get("state")) if t)
-
-
-def _render_llms_project(project) -> str:
-    destinations = project_destinations(project)
-    title = project["title"]
-    if len(destinations) == 1:
-        title = f"[{title}]({destinations[0]['href']})"
-    bits = [title, project_tags(project), asciify_punctuation(project.get("lede") or "")]
-    if len(destinations) > 1:
-        bits.append(" ".join(f"[{link['label']}]({link['href']})" for link in destinations))
+def _render_llms_repo(repo) -> str:
+    """One line for a repository; for a private one no description and no address."""
+    address = repo_address(repo)
+    pushed = repo.get("pushed")
+    bits = [
+        f"[{repo['name']}]({address})" if address else repo["name"],
+        None if is_public(repo) else "private",
+        repo.get("language"),
+        f"pushed {pushed}" if pushed else None,
+        *repo_marks(repo),
+        asciify_punctuation(repo.get("description") or "") if is_public(repo) else None,
+    ]
     return "- " + " - ".join(bit for bit in bits if bit)
 
 
-def build_llms_txt(projects):
+def build_llms_txt(repos):
     if not LLMS_TXT.exists():
         return
     current = LLMS_TXT.read_text()
     if not LLMS_INVENTORY_PATTERN.search(current):
         return
 
-    # Auto-replace "## Notable Projects" from the projects flagged featured.
-    notable_block = _render_notable_projects_block(projects)
-    if LLMS_NOTABLE_PATTERN.search(current):
-        current = LLMS_NOTABLE_PATTERN.sub(lambda _: notable_block, current)
-
     lines = [
         "## Inventory",
         "",
-        "> Auto-generated from the board URL and `projects.json` on every build. Edits below this point are overwritten.",
+        "> Auto-generated from the board URL and `repos.json` on every build. Edits below this point are overwritten.",
         "",
         f"- [Corkboard]({BOARD_URL}) - [JSON listing]({BOARD_URL}/_host/pins.json)",
         "",
@@ -308,7 +296,7 @@ def build_llms_txt(projects):
         "### Projects",
         "",
     ]
-    lines.extend(_render_llms_project(project) for project in projects)
+    lines.extend(_render_llms_repo(repo) for repo in ordered_repos(repos))
     lines.append("")
     replacement = "\n".join(lines)
     updated = LLMS_INVENTORY_PATTERN.sub(lambda _: replacement, current)
@@ -319,7 +307,7 @@ def expand_markdown_links(text: str) -> str:
     return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", text)
 
 
-def build_llms_full_txt(projects, *, meta=None):
+def build_llms_full_txt(repos, *, meta=None):
     """Single-file content dump for one-shot agent ingestion: all the page says."""
     today = current_utc_date().isoformat()
     sections = [
@@ -330,24 +318,16 @@ def build_llms_full_txt(projects, *, meta=None):
         "see https://pknull.ai/llms.txt for the structured index.",
         "\n## Site Overview\n",
         "PKNULL.AI is the personal site of Louis Grenzebach: one hand-built landing page "
-        "with an introduction, a list of projects and the contents of a self-hosted board.",
+        "with an introduction, a list of GitHub repositories and the contents of a self-hosted board.",
     ]
     if meta and meta.get("bio"):
         sections.append("")
         sections.extend(expand_markdown_links(line) for line in meta["bio"])
 
-    if projects:
+    if repos:
         sections.append("\n## Projects\n")
-        for project in projects:
-            sections.append(f"### {project['title']}\n")
-            if project_tags(project):
-                sections.append(f"Tags: {project_tags(project)}")
-            if project.get("languages"):
-                sections.append("Languages: " + ", ".join(project["languages"]))
-            sections.extend(f"Link: {link['href']}" for link in project_destinations(project))
-            if project.get("lede"):
-                sections.extend(["", project["lede"]])
-            sections.append("")
+        sections.append("The GitHub repositories, newest push first. Private ones are named only.\n")
+        sections.extend(_render_llms_repo(repo) for repo in ordered_repos(repos))
 
     sections.append("\n## Corkboard\n")
     sections.append(f"URL: {BOARD_URL}")
@@ -361,52 +341,36 @@ def build_llms_full_txt(projects, *, meta=None):
     write_if_changed(LLMS_FULL_TXT, content)
 
 
-def render_project_card(project):
-    kind = project.get("kind") or "coding"
-    state = project.get("state") or "active"
-    etym = project.get("etymology")
-    etym_html = ""
-    if etym and etym.get("word"):
-        etym_html = (
-            '<div class="proj-card-etym"><span class="proj-card-etym-word">{word}</span>{gloss}</div>'
-        ).format(
-            word=html.escape(etym["word"]),
-            gloss=f" — {html.escape(etym['gloss'])}" if etym.get("gloss") else "",
-        )
-    destinations = project_destinations(project)
-    title = html.escape(project["title"])
-    repositories = ""
-    if len(destinations) == 1:
-        title = f'<a href="{html.escape(destinations[0]["href"], quote=True)}">{title}</a>'
-    elif destinations:
-        repositories = '<ul class="proj-repos" aria-label="{name} repositories">{items}</ul>'.format(
-            name=html.escape(project["title"], quote=True),
-            items="".join(
-                f'<li><a href="{html.escape(link["href"], quote=True)}">{html.escape(link["label"])}</a></li>'
-                for link in destinations
-            ),
-        )
-    return (
-        '<li class="proj-card state-{state} kind-{kind}">'
-        '<h3 class="proj-card-name">{title}</h3>'
-        '<div class="proj-card-state">{kind} · {state}</div>'
-        "{languages}{lede}{etym}{repositories}"
-        "</li>"
-    ).format(
-        state=html.escape(state),
-        kind=html.escape(kind),
-        title=title,
-        languages=render_project_languages(project),
-        lede=f'<p class="proj-card-lede">{html.escape(project["lede"])}</p>' if project.get("lede") else "",
-        etym=etym_html,
-        repositories=repositories,
+def render_repo_row(repo):
+    """A row like the board's. A private repository gets no link and no description."""
+    public = is_public(repo)
+    title = f'<span class="repo-name">{html.escape(repo["name"])}</span>'
+    if public and repo.get("description"):
+        title += f' <span class="repo-desc">{html.escape(repo["description"])}</span>'
+    tags = []
+    if repo.get("language"):
+        tags.append(f'<span class="repo-lang">{html.escape(repo["language"])}</span>')
+    tags.extend(f'<span class="repo-mark">{word}</span>' for word in repo_marks(repo))
+    if not public:
+        tags.append('<span class="repo-private-word">private</span>')
+    cells = (
+        f'<span class="pl-date">{html.escape((repo.get("pushed") or "").replace("-", "."))}</span> '
+        f'<span class="pl-title">{title}</span> '
+        f'<span class="pl-tag">{" ".join(tags)}</span>'
     )
+    address = repo_address(repo)
+    if address:
+        row = f'<a class="repo-row" href="{html.escape(address, quote=True)}">{cells}</a>'
+    else:
+        row = f'<div class="repo-row">{cells}</div>'
+    return f'<li class="repo-{"public" if public else "private"}">{row}</li>'
 
 
-def render_project_list(projects):
-    if not projects:
-        return '<p class="empty">No projects yet.</p>'
-    return '<ol class="proj-list">' + "".join(render_project_card(project) for project in projects) + "</ol>"
+def render_repo_list(repos):
+    if not repos:
+        return '<p class="empty">The list of repositories is not here yet.</p>'
+    rows = "".join(render_repo_row(repo) for repo in ordered_repos(repos))
+    return f'<ol class="post-list tight repo-list">{rows}</ol>'
 
 
 def render_standing(standing):
@@ -468,18 +432,6 @@ def render_link_groups(links):
     ).format(groups="".join(groups))
 
 
-def render_project_languages(project):
-    languages = project.get("languages") or []
-    if not languages:
-        return ""
-    label = "Principal languages: " + ", ".join(languages)
-    items = "".join(
-        f'<span class="proj-language">{html.escape(language)}</span>'
-        for language in languages
-    )
-    return f'<div class="proj-languages" aria-label="{html.escape(label, quote=True)}">{items}</div>'
-
-
 def section_heading(index, ident, name, action=""):
     solo = "" if action else " col-hd--solo"
     return (
@@ -488,7 +440,7 @@ def section_heading(index, ident, name, action=""):
     )
 
 
-def render_home_page(projects, meta):
+def render_home_page(repos, meta):
     standing = (meta.get("standing") or [])[:6]
     hero_descriptors = html.escape(json.dumps(HERO_DESCRIPTORS), quote=True)
     board = html.escape(BOARD_URL, quote=True)
@@ -516,7 +468,7 @@ def render_home_page(projects, meta):
         '<section id="projects" class="home-projects" aria-labelledby="projects-h2">'
         + section_heading("02", "projects", "Projects")
         + f'<p class="section-note">{PROJECTS_NOTE}</p>'
-        + render_project_list(projects)
+        + render_repo_list(repos)
         + "</section>"
     )
     corkboard = (
@@ -647,14 +599,14 @@ def main():
     build_id = compute_build_id()
     template = make_environment().get_template(TEMPLATE_NAME)
 
-    projects = load_projects()
+    repos = load_repos()
     meta = load_json(ROOT / "meta.json")
 
     print("llms.txt:")
-    build_llms_txt(projects)
+    build_llms_txt(repos)
 
     print("llms-full.txt:")
-    build_llms_full_txt(projects, meta=meta)
+    build_llms_full_txt(repos, meta=meta)
 
     print("security.txt:")
     build_security_txt()
@@ -665,7 +617,7 @@ def main():
         INDEX_HTML,
         **page_context(
             build_id=build_id,
-            main_html=render_home_page(projects, meta),
+            main_html=render_home_page(repos, meta),
             page_kind="home",
             edge_label="PK / 00101 / EUG / " + EDGE_ROTATION_PHRASES[0].upper(),
             edge_labels=json.dumps(

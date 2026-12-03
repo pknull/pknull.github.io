@@ -2,9 +2,9 @@
 """Sync the leading GitHub repo to coding.json from unauthenticated commit search.
 
 Fetch the newest 100 commits by the meta.json user over seven days, weighting
-each with a two-day half-life. Link the leader to its repository on GitHub,
-under its project's title if projects.json lists it. Fetch or response parse
-errors leave coding.json untouched.
+each with a two-day half-life. Name the leader and link to its repository on
+GitHub; the search is unsigned, so only public repositories answer it. Fetch or
+response parse errors leave coding.json untouched.
 """
 import json
 import re
@@ -16,13 +16,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 META_JSON = ROOT / 'meta.json'
-PROJECTS_JSON = ROOT / 'projects.json'
 CODING_JSON = ROOT / 'coding.json'
 
 WINDOW_DAYS = 7
 HALF_LIFE_DAYS = 2
 GITHUB_USER_RE = re.compile(r'github\.com/([\w-]+)/?$')
-GITHUB_REPO_RE = re.compile(r'github\.com/([\w-]+)/([\w.-]+?)/?$')
 
 
 def find_github_user():
@@ -56,23 +54,6 @@ def fetch_commits(user):
         return json.loads(resp.read())
 
 
-def build_repo_to_project_map():
-    """Return dict: 'owner/repo' -> the title of the project that lists it."""
-    if not PROJECTS_JSON.exists():
-        return {}
-    projects = json.loads(PROJECTS_JSON.read_text())
-    mapping = {}
-    for p in projects:
-        title = p.get('title')
-        if not title:
-            continue
-        for link in p.get('links') or []:
-            m = GITHUB_REPO_RE.search(link.get('href', ''))
-            if m:
-                mapping[f'{m.group(1)}/{m.group(2)}'] = title
-    return mapping
-
-
 def pick_leader(items):
     """Rank by weighted commits, then latest commit, then ascending repo name."""
     now = datetime.now(timezone.utc)
@@ -95,7 +76,7 @@ def pick_leader(items):
     return max(sorted(scores), key=lambda name: (scores[name], latest[name]), default=None)
 
 
-def make_record(repo, project_map):
+def make_record(repo):
     if not repo:
         return {
             'label': None,
@@ -103,7 +84,7 @@ def make_record(repo, project_map):
             'syncedAt': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         }
     return {
-        'label': project_map.get(repo) or repo.split('/', 1)[-1],
+        'label': repo.split('/', 1)[-1],
         'href': f'https://github.com/{repo}',
         'syncedAt': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
     }
@@ -130,8 +111,7 @@ def main():
         return
 
     repo = pick_leader(response['items'])
-    project_map = build_repo_to_project_map()
-    record = make_record(repo, project_map)
+    record = make_record(repo)
     new_text = json.dumps(record, indent=2, ensure_ascii=False) + '\n'
 
     if CODING_JSON.exists():

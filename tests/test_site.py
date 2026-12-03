@@ -55,13 +55,10 @@ class SyncCodingTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         root = Path(directory.name)
         paths = patch.multiple(CODING, ROOT=root, META_JSON=root / "meta.json",
-                               PROJECTS_JSON=root / "projects.json", CODING_JSON=root / "coding.json")
+                               CODING_JSON=root / "coding.json")
         self.addCleanup(paths.stop)
         paths.start()
         CODING.META_JSON.write_text(json.dumps({"links": {"work": [{"href": "https://github.com/example"}]}}))
-        CODING.PROJECTS_JSON.write_text(json.dumps([
-            {"slug": "current", "title": "Current Project", "links": [{"href": "https://github.com/example/current"}]},
-        ]))
         self.original = b'{ "label": "Previous", "href": "/previous/", "syncedAt": "before" }\r\n'
         CODING.CODING_JSON.write_bytes(self.original)
 
@@ -204,25 +201,243 @@ class SyncCodingTests(unittest.TestCase):
         self.assertEqual("  ✓ coding.json written: —\n", stdout)
         self.assertEqual("", stderr)
 
-    def test_main_incomplete_results_keep_project_mapping(self) -> None:
+    def test_main_names_the_repository_and_links_to_it(self) -> None:
         stdout, stderr = self.run_main({"items": [self.commit("example/current")], "incomplete_results": True})
-        self.assertEqual({"label": "Current Project", "href": "https://github.com/example/current", "syncedAt": "2026-12-02T12:00:00Z"},
+        self.assertEqual({"label": "current", "href": "https://github.com/example/current", "syncedAt": "2026-12-02T12:00:00Z"},
                          json.loads(CODING.CODING_JSON.read_text()))
-        self.assertEqual("  ✓ coding.json written: Current Project\n", stdout)
+        self.assertEqual("  ✓ coding.json written: current\n", stdout)
         self.assertEqual("", stderr)
 
-    def test_main_unmapped_repo_links_to_github(self) -> None:
-        self.run_main({"items": [self.commit("example/unmapped")]})
-        self.assertEqual({"label": "unmapped", "href": "https://github.com/example/unmapped", "syncedAt": "2026-12-02T12:00:00Z"},
-                         json.loads(CODING.CODING_JSON.read_text()))
-
     def test_main_unchanged_record_ignores_synced_at(self) -> None:
-        original = b'{ "label": "Current Project", "href": "https://github.com/example/current", "syncedAt": "before" }\r\n'
+        original = b'{ "label": "current", "href": "https://github.com/example/current", "syncedAt": "before" }\r\n'
         CODING.CODING_JSON.write_bytes(original)
         stdout, stderr = self.run_main({"items": [self.commit("example/current")]})
         self.assertEqual(original, CODING.CODING_JSON.read_bytes())
-        self.assertEqual("  · coding.json unchanged (still: Current Project)\n", stdout)
+        self.assertEqual("  · coding.json unchanged (still: current)\n", stdout)
         self.assertEqual("", stderr)
+
+
+API_ANSWER = ROOT / "tests" / "fixtures" / "repos-api.json"
+PUBLIC_KEYS = {"name", "visibility", "language", "pushed", "description", "fork", "archived", "url"}
+PRIVATE_KEYS = {"name", "visibility", "language", "pushed"}
+SECRET = "UNPUBLISHABLE"
+
+
+class SyncReposTests(unittest.TestCase):
+    """bin/sync-repos.py against a made-up copy of GitHub's answer, never the account."""
+
+    def setUp(self) -> None:
+        self.script = load_script("sync-repos")
+        self.answer = json.loads(API_ANSWER.read_text())
+
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        paths = patch.multiple(self.script, ROOT=root, META_JSON=root / "meta.json", REPOS_JSON=root / "repos.json")
+        self.addCleanup(paths.stop)
+        paths.start()
+        self.script.META_JSON.write_text(json.dumps({"links": {"work": [{"href": "https://github.com/example"}]}}))
+
+        commands = patch.object(self.script.subprocess, "run", side_effect=self.gh)
+        self.addCleanup(commands.stop)
+        self.commands = commands.start()
+        self.login = "example"
+        self.pages = [self.answer]
+        self.error = None
+
+    def gh(self, command, **options):
+        if self.error:
+            raise self.error
+        if command[2] == "user":
+            body = {"login": self.login}
+        else:
+            number = int(parse_qs(urlsplit(command[2]).query)["page"][0])
+            body = self.pages[number - 1] if number <= len(self.pages) else []
+        return subprocess.CompletedProcess(command, 0, stdout=json.dumps(body), stderr="")
+
+    def run_main(self):
+        with (
+            patch("sys.stdout", new_callable=io.StringIO) as stdout,
+            patch("sys.stderr", new_callable=io.StringIO) as stderr,
+        ):
+            status = self.script.main()
+        return status, stdout.getvalue(), stderr.getvalue()
+
+    def written(self):
+        return {repo["name"]: repo for repo in json.loads(self.script.REPOS_JSON.read_text())["repos"]}
+
+    def test_a_public_repository_is_written_whole(self) -> None:
+        self.assertEqual(0, self.run_main()[0])
+        repos = self.written()
+        self.assertEqual({
+            "name": "alpha", "visibility": "public", "language": "Python", "pushed": "2026-05-02",
+            "description": "A public thing with a second line", "fork": False, "archived": False,
+            "url": "https://github.com/example/alpha",
+        }, repos["alpha"])
+        for name, repo in repos.items():
+            if repo["visibility"] == "public":
+                with self.subTest(name=name):
+                    self.assertEqual(PUBLIC_KEYS, set(repo))
+        self.assertEqual(("", None, True), (repos["charlie"]["description"], repos["charlie"]["language"], repos["charlie"]["fork"]))
+        self.assertTrue(repos["delta"]["archived"])
+        self.assertIsNone(repos["golf"]["pushed"])
+
+    def test_a_private_repository_is_written_as_name_language_and_date_only(self) -> None:
+        self.run_main()
+        repos = self.written()
+        self.assertEqual({"name": "bravo-hidden", "visibility": "private", "language": "Rust", "pushed": "2026-06-01"},
+                         repos["bravo-hidden"])
+        text = self.script.REPOS_JSON.read_text()
+        self.assertNotIn(SECRET, text)
+        self.assertNotIn("unpublishable", text)
+        self.assertNotIn("github.com/example/bravo-hidden", text)
+
+    def test_anything_not_plainly_public_is_treated_as_private(self) -> None:
+        unsure = {"name": "unsure", "owner": {"login": "example"}, "description": SECRET, "pushed_at": None}
+        for extra in ({"private": False, "visibility": "internal"}, {"private": True, "visibility": "public"},
+                      {"private": False}, {"visibility": "public"}, {}):
+            with self.subTest(extra=extra):
+                [record] = self.script.make_records([{**unsure, **extra}], "example")
+                self.assertEqual(PRIVATE_KEYS, set(record))
+                self.assertEqual("private", record["visibility"])
+
+    def test_only_the_accounts_own_repositories_newest_push_first(self) -> None:
+        self.run_main()
+        self.assertEqual(["delta", "bravo-hidden", "hotel", "alpha", "charlie", "echo-internal", "golf"],
+                         list(self.written()))
+
+    def test_it_asks_gh_for_every_page_and_never_for_a_token(self) -> None:
+        def item(number):
+            return {**self.answer[0], "name": f"r{number:03}"}
+
+        self.pages = [[item(n) for n in range(100)], [item(n) for n in range(100, 103)]]
+        self.run_main()
+        self.assertEqual(103, len(self.written()))
+        commands = [call.args[0] for call in self.commands.call_args_list]
+        self.assertEqual([["gh", "api", "user"]] + [
+            ["gh", "api", f"user/repos?affiliation=owner&visibility=all&per_page=100&page={page}"] for page in (1, 2)
+        ], commands)
+        source = (ROOT / "bin" / "sync-repos.py").read_text()
+        for reach in ("auth token", "GITHUB_TOKEN", "GH_TOKEN", "Authorization", "environ"):
+            self.assertNotIn(reach, source)
+
+    def assert_left_alone(self, reason):
+        before = b'{ "syncedAt": "before", "repos": [{"name": "kept", "visibility": "private"}] }\r\n'
+        self.script.REPOS_JSON.write_bytes(before)
+        status, stdout, stderr = self.run_main()
+        self.assertNotEqual(0, status)
+        self.assertEqual(before, self.script.REPOS_JSON.read_bytes())
+        self.assertEqual("", stdout)
+        self.assertIn("leaving repos.json untouched", stderr)
+        self.assertIn(reason, stderr)
+
+    def test_another_accounts_login_writes_nothing(self) -> None:
+        self.login = "someone-else"
+        self.assert_left_alone("someone-else")
+
+    def test_a_failing_gh_writes_nothing(self) -> None:
+        for error in (FileNotFoundError("gh"), subprocess.CalledProcessError(1, "gh"), subprocess.TimeoutExpired("gh", 60)):
+            with self.subTest(error=type(error).__name__):
+                self.error = error
+                self.assert_left_alone("gh")
+
+    def test_a_strange_answer_writes_nothing(self) -> None:
+        for page in ([], {"message": "no"}, [None], [{"owner": {"login": "example"}}],
+                     [{"owner": {"login": "example"}, "name": "../x", "private": False, "visibility": "public"}]):
+            with self.subTest(page=page):
+                self.pages = [page]
+                self.assert_left_alone("")
+
+    def test_a_login_that_sees_no_private_repositories_does_not_drop_them(self) -> None:
+        self.pages = [[self.answer[0]]]
+        self.assert_left_alone("private")
+
+    def test_an_unchanged_list_is_not_rewritten(self) -> None:
+        self.run_main()
+        data = json.loads(self.script.REPOS_JSON.read_text())
+        before = json.dumps({**data, "syncedAt": "before"}).encode()
+        self.script.REPOS_JSON.write_bytes(before)
+        status, stdout, _ = self.run_main()
+        self.assertEqual(0, status)
+        self.assertEqual(before, self.script.REPOS_JSON.read_bytes())
+        self.assertIn("repos.json unchanged", stdout)
+
+
+class RepositoryListTests(unittest.TestCase):
+    """How the page and the crawler files treat the list, on made-up records."""
+
+    PUBLIC = {"name": "open-one", "visibility": "public", "language": "Python", "pushed": "2026-05-02",
+              "description": "Does <one> thing & no more", "fork": False, "archived": False,
+              "url": "https://github.com/example/open-one"}
+    # A private record carrying more than it should: the build must not pass it on.
+    PRIVATE = {"name": "shut-one", "visibility": "private", "language": "Rust", "pushed": "2026-06-01",
+               "description": SECRET, "url": "https://github.com/example/shut-one", "fork": True, "archived": True}
+
+    def rows(self, *repos):
+        return repo_rows(BUILD.mark_outbound(
+            f'<section id="projects">{BUILD.render_repo_list(list(repos))}</section>'))
+
+    def test_a_private_entry_publishes_no_description_and_has_no_link(self) -> None:
+        row = self.rows(self.PRIVATE)["shut-one"]
+        self.assertEqual([], anchors(row))
+        self.assertNotIn(SECRET, row)
+        self.assertNotIn("github.com", row)
+        self.assertEqual("2026.06.01 shut-one Rust private", words(row))
+
+    def test_a_public_entry_links_out_under_the_outbound_rules(self) -> None:
+        row = self.rows(self.PUBLIC)["open-one"]
+        [anchor] = anchors(row)
+        self.assertEqual(self.PUBLIC["url"], anchor["href"])
+        self.assertEqual("_blank", anchor["attrs"].get("target"))
+        self.assertEqual("noopener", anchor["attrs"].get("rel"))
+        self.assertTrue(anchor["marked"])
+        self.assertEqual(
+            "2026.05.02 open-one Does <one> thing & no more Python (opens elsewhere, in a new tab)", anchor["name"])
+        self.assertNotIn("<one>", row)
+
+    def test_a_public_entry_without_a_description_shows_none(self) -> None:
+        row = self.rows({**self.PUBLIC, "description": "", "language": None})["open-one"]
+        self.assertNotIn("repo-desc", row)
+        self.assertNotIn("repo-lang", row)
+        self.assertEqual("2026.05.02 open-one", words(row))
+
+    def test_fork_and_archived_are_marked_where_they_apply(self) -> None:
+        for fork, archived in ((False, False), (True, False), (False, True), (True, True)):
+            with self.subTest(fork=fork, archived=archived):
+                row = self.rows({**self.PUBLIC, "fork": fork, "archived": archived})["open-one"]
+                self.assertEqual([word for word, applies in (("fork", fork), ("archived", archived)) if applies],
+                                 re.findall(r'<span class="repo-mark">([^<]+)</span>', row))
+        self.assertNotIn("repo-mark", self.rows(self.PRIVATE)["shut-one"])
+
+    def test_newest_push_comes_first_and_never_pushed_last(self) -> None:
+        def at(name, pushed):
+            return {**self.PUBLIC, "name": name, "pushed": pushed}
+
+        rows = self.rows(at("old", "2025-01-01"), at("never", None), at("new", "2026-06-01"),
+                         at("same-a", "2026-02-01"), at("same-b", "2026-02-01"))
+        # Within a day the data file's order, which is by the hour, stands.
+        self.assertEqual(["new", "same-a", "same-b", "old", "never"], list(rows))
+
+    def test_the_crawler_files_name_a_private_repository_and_nothing_more(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index, full = root / "llms.txt", root / "llms-full.txt"
+            index.write_text("# Site\n\n## Inventory\n")
+            with (
+                patch.multiple(BUILD, ROOT=root, LLMS_TXT=index, LLMS_FULL_TXT=full),
+                patch("sys.stdout", new_callable=io.StringIO),
+            ):
+                BUILD.build_llms_txt([self.PUBLIC, self.PRIVATE])
+                BUILD.build_llms_full_txt([self.PUBLIC, self.PRIVATE])
+            for target in (index, full):
+                with self.subTest(file=target.name):
+                    text = target.read_text()
+                    self.assertNotIn(SECRET, text)
+                    self.assertNotIn("github.com/example/shut-one", text)
+                    self.assertIn("\n- shut-one - private - Rust - pushed 2026-06-01\n", text)
+                    self.assertIn("\n- [open-one](https://github.com/example/open-one) - Python - pushed 2026-05-02 - "
+                                  "Does <one> thing & no more\n", text)
+                    self.assertLess(text.index("shut-one"), text.index("open-one"))
 
 
 class ReferenceParser(HTMLParser):
@@ -267,26 +482,12 @@ def local_target(page: Path, url: str) -> Path | None:
 BUILT_PAGES = ("index.html", "404.html")
 CRAWLER_FILES = ("sitemap.xml", "robots.txt", "humans.txt", "llms.txt", "llms-full.txt", ".well-known/security.txt")
 # Files the page's script reads, whose addresses it turns into links.
-DATA_FILES = ("meta.json", "coding.json", "gaming.json", "reading.json", "projects.json")
+DATA_FILES = ("meta.json", "coding.json", "gaming.json", "reading.json")
 LOCAL_ONLY = {".git", ".asha", ".claude", ".idea", "Memory", "Work", "node_modules", "__pycache__"}
 ELSEWHERE = "opens elsewhere"
 
-PROJECTS_NOTE = "These open on GitHub, where the code lives."
+PROJECTS_NOTE = "Public ones open on GitHub, where the code lives; private ones are only named."
 CORKBOARD_NOTE = "These open on a board I host myself. It answers visitors in the United States only."
-
-DESTINATIONS = {
-    "Asha": ["pknull/asha"],
-    "Thallus": ["pknull/egregore", "pknull/servitor", "pknull/familiar", "pknull/scry", "pknull/thallus-core"],
-    "The Hush": [],
-    "botcore": ["pknull/pk.botcore"],
-    "termart": ["pknull/termart"],
-    "CC-Helpers": ["pknull/ccsessionctl", "pknull/ccworkspace"],
-    "PKNULL.AI": ["pknull/pknull.github.io"],
-    "RPG Tools": ["pknull/rpg-dice", "pknull/rpg-flip", "pknull/rpg-card"],
-    "MC Datapacks": ["pknull/PKPack", "pknull/HideAndGoKill"],
-    "mplay": ["pknull/mplay"],
-}
-
 
 class AnchorParser(HTMLParser):
     """Every link with its attributes, its accessible name and whether it is marked."""
@@ -353,14 +554,21 @@ def section(markup: str, ident: str) -> str:
     raise AssertionError(f"section #{ident} is not closed")
 
 
-def project_cards(markup: str) -> dict[str, str]:
-    cards = re.findall(r'<li class="proj-card[ "].*?(?=<li class="proj-card[ "]|</ol>)', section(markup, "projects"), re.S)
+def repo_rows(markup: str) -> dict[str, str]:
     result = {}
-    for card in cards:
-        title = re.search(r"<h3[^>]*>(.*?)</h3>", card, re.S)[1]
-        title = re.sub(r'<span class="(?:out-mark|sr-only)"[^>]*>.*?</span>|<[^>]+>', "", title)
-        result[title.strip()] = card
+    for row in re.findall(r'<li class="repo-(?:public|private)">.*?</li>', section(markup, "projects"), re.S):
+        result[html.unescape(re.search(r'<span class="repo-name">([^<]+)</span>', row)[1])] = row
     return result
+
+
+def words(row: str) -> str:
+    """What a row says, without the outbound mark and its spoken note."""
+    bare = re.sub(r'<span class="(?:out-mark|sr-only)"[^>]*>[^<]*</span>', "", row)
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", bare)).split())
+
+
+def committed_repos() -> list[dict]:
+    return json.loads((ROOT / "repos.json").read_text())["repos"]
 
 
 class LandingPageTests(unittest.TestCase):
@@ -381,7 +589,7 @@ class LandingPageTests(unittest.TestCase):
 
     def test_only_the_allowed_pages_exist(self) -> None:
         self.assertEqual(set(BUILT_PAGES), self.site_files(".html", ".htm"))
-        self.assertEqual(set(), self.site_files(".md"))
+        self.assertEqual({"BUILDING.md"}, self.site_files(".md"))  # the repository's notes
         self.assertEqual(
             {"robots.txt", "humans.txt", "llms.txt", "llms-full.txt",
              "7e182561dc1badb418d28390590658bc.txt", ".well-known/security.txt"},
@@ -393,11 +601,15 @@ class LandingPageTests(unittest.TestCase):
         for name in ("projects", "maze", "test.md", "css/hljs-light.css", "css/hljs-dark.css",
                      "fonts/JetBrainsMonoMaze-Regular.woff2", ".github/workflows/maze-smoke.yml",
                      "tests/maze-generation.mjs", "tests/maze-smoke.mjs",
-                     "tests/shade-reentry.mjs", "tests/shade-transition.mjs"):
+                     "tests/shade-reentry.mjs", "tests/shade-transition.mjs", "projects.json"):
             with self.subTest(path=name):
                 self.assertFalse((ROOT / name).exists())
-        shipped = "".join((ROOT / name).read_text() for name in ("templates/base.html", "js/app.js", "css/shell.css"))
-        for leftover in ("highlight.min", "hljs", "mermaid", "code-toolbar", "routePathFromHash", "/maze", "/projects/"):
+        shipped = "".join((ROOT / name).read_text() for name in (
+            "templates/base.html", "js/app.js", "css/shell.css", "bin/build-index.py", "bin/sync-coding.py",
+            "index.html", "llms.txt", "humans.txt", ".github/workflows/build-index.yml"))
+        for leftover in ("highlight.min", "hljs", "mermaid", "code-toolbar", "routePathFromHash", "/maze", "/projects/",
+                         "projects.json", "proj-card", "proj-list", "proj-language", "proj-repos", "etymology",
+                         "Notable Projects", "--gb-blue"):
             with self.subTest(leftover=leftover):
                 self.assertNotIn(leftover, shipped)
 
@@ -474,33 +686,33 @@ class LandingPageTests(unittest.TestCase):
                     self.assertFalse(anchor["marked"])
                     self.assertNotIn(ELSEWHERE, anchor["name"])
 
-    def test_each_project_links_to_its_repositories_or_nowhere(self) -> None:
-        cards = project_cards(self.home)
-        self.assertEqual(list(DESTINATIONS), list(cards))
-        for title, repos in DESTINATIONS.items():
-            with self.subTest(project=title):
-                self.assertEqual([f"https://github.com/{repo}" for repo in repos],
-                                 [anchor["href"] for anchor in anchors(cards[title])])
+    def test_the_projects_are_the_repositories_newest_push_first(self) -> None:
+        repos = committed_repos()
+        rows = repo_rows(self.home)
+        self.assertEqual([repo["name"] for repo in repos], list(rows))
+        dates = [repo["pushed"] or "" for repo in repos]
+        self.assertEqual(sorted(dates, reverse=True), dates)
+        for repo in repos:
+            with self.subTest(repository=repo["name"]):
+                row = rows[repo["name"]]
+                said = [(repo["pushed"] or "").replace("-", "."), repo["name"]]
+                if repo["visibility"] == "public":
+                    said += [repo["description"], repo["language"],
+                             "fork" if repo["fork"] else "", "archived" if repo["archived"] else ""]
+                    self.assertEqual([repo["url"]], [anchor["href"] for anchor in anchors(row)])
+                    self.assertRegex(repo["url"], r"\Ahttps://github\.com/pknull/[\w.-]+\Z")
+                else:
+                    said += [repo["language"], "private"]
+                    self.assertEqual([], anchors(row))
+                self.assertEqual(" ".join(" ".join(filter(None, said)).split()), words(row))
 
-    def test_each_project_shows_what_the_data_says(self) -> None:
-        cards = project_cards(self.home)
-        for project in json.loads((ROOT / "projects.json").read_text()):
-            card = cards[project["title"]]
-            with self.subTest(project=project["title"]):
-                self.assertIn(f'{project["kind"]} · {project["state"]}', card)
-                self.assertIn(html.escape(project["lede"]), card)
-                for language in project["languages"]:
-                    self.assertIn(f'<span class="proj-language">{language}</span>', card)
-
-    def test_a_project_without_a_repository_links_to_its_board_page_if_it_names_one(self) -> None:
-        base = {"slug": "x", "title": "X", "kind": "writing", "state": "active", "languages": [], "lede": ""}
-        pin = {"label": "board", "href": f"{BUILD.BOARD_URL}/x/"}
-        repo = {"label": "github", "href": "https://github.com/example/x"}
-        other = {"label": "live", "href": "https://pknull.ai/"}
-        for links, expected in (([other, pin], [pin["href"]]), ([pin, repo], [repo["href"]]), ([other], []), ([], [])):
-            with self.subTest(links=links):
-                card = BUILD.render_project_card({**base, "links": links})
-                self.assertEqual(expected, [anchor["href"] for anchor in anchors(card)])
+    def test_the_committed_list_holds_nothing_more_about_a_private_repository(self) -> None:
+        repos = committed_repos()
+        self.assertTrue(repos)
+        for repo in repos:
+            with self.subTest(repository=repo["name"]):
+                self.assertIn(repo["visibility"], ("public", "private"))
+                self.assertEqual(PUBLIC_KEYS if repo["visibility"] == "public" else PRIVATE_KEYS, set(repo))
 
     def test_each_section_that_leaves_has_one_plain_notice_under_its_heading(self) -> None:
         for ident, note in (("projects", PROJECTS_NOTE), ("corkboard", CORKBOARD_NOTE)):
@@ -634,17 +846,30 @@ class GeneratedSiteTests(unittest.TestCase):
         full = (ROOT / "llms-full.txt").read_text()
         humans = (ROOT / "humans.txt").read_text()
         self.assertIn(f"- [Corkboard]({BUILD.BOARD_URL}) - [JSON listing]({BUILD.BOARD_URL}/_host/pins.json)", index)
+        written = index.split("## Inventory")[0] + full.split("## Projects")[0] + humans
         for removed in ("## Posts", "posts.json", "feed.xml", "index.md", "index.txt", "/<slug>", "maze",
-                        "highlight.js", "multipage"):
+                        "highlight.js", "multipage", "Notable Projects", "projects.json"):
             with self.subTest(removed=removed):
-                self.assertNotIn(removed, index + full + humans)
+                self.assertNotIn(removed, written)
+        for name, text in (("llms.txt", index), ("humans.txt", humans)):
+            with self.subTest(file=name):
+                self.assertIn("https://pknull.ai/repos.json", text)
+                self.assertIn("private", text)
         self.assertEqual(["Site Overview", "Projects", "Corkboard", "Résumé"], re.findall(r"^## (.+)$", full, re.M))
-        for title, repos in DESTINATIONS.items():
-            with self.subTest(project=title):
-                entry = re.search(rf"^### {re.escape(title)}\n(.*?)(?=^##|\Z)", full, re.M | re.S)[1]
-                self.assertEqual([f"https://github.com/{repo}" for repo in repos], re.findall(r"https://\S+", entry))
-                line = re.search(rf"^- (?:\[{re.escape(title)}\]\([^)]*\)|{re.escape(title)} ).*$", index.split("### Projects")[1], re.M)[0]
-                self.assertEqual([f"https://github.com/{repo}" for repo in repos], re.findall(r"https://[^\s)]+", line))
+        listed = {
+            "llms.txt": index.split("### Projects\n")[1],
+            "llms-full.txt": full.split("## Projects\n")[1].split("\n## ")[0],
+        }
+        for name, body in listed.items():
+            lines = [line for line in body.splitlines() if line.startswith("- ")]
+            self.assertEqual(len(committed_repos()), len(lines), name)
+            for repo, line in zip(committed_repos(), lines):
+                with self.subTest(file=name, repository=repo["name"]):
+                    if repo["visibility"] == "public":
+                        self.assertTrue(line.startswith(f"- [{repo['name']}]({repo['url']}) - "), line)
+                    else:
+                        parts = [repo["name"], "private", repo["language"], repo["pushed"] and f"pushed {repo['pushed']}"]
+                        self.assertEqual("- " + " - ".join(filter(None, parts)), line)
 
     def test_resume_page_is_gone(self) -> None:
         for name in ("resume", "resume.txt"):
@@ -727,16 +952,23 @@ class GeneratorEdgeCaseTests(unittest.TestCase):
         self.assertNotIn("temperature_unit=fahrenheit", app)
         self.assertIn("pk-weather-location-v1", app)
 
-    def test_projects_declare_and_render_principal_languages(self) -> None:
-        projects = BUILD.load_projects()
-        self.assertTrue(projects)
-        for project in projects:
-            with self.subTest(project=project["slug"]):
-                self.assertTrue(project["languages"])
-                rendered = BUILD.render_project_languages(project)
-                self.assertIn('class="proj-languages"', rendered)
-                for language in project["languages"]:
-                    self.assertIn(language, rendered)
+    def test_no_scheduled_job_writes_or_commits_the_repository_list(self) -> None:
+        """It needs the owner's own gh login, which no workflow has."""
+        for workflow in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            with self.subTest(workflow=workflow.name):
+                text = workflow.read_text()
+                self.assertNotIn("sync-repos", text)
+                for line in re.findall(r"^.*(?:git add|git commit|TRACKED=).*$", text, re.M):
+                    self.assertNotIn("repos.json", line)
+                    self.assertNotRegex(line, r"git add (?:-A|--all|\.)|git commit -a")
+        for name in ("build-index", "sync-coding", "sync-gaming", "sync-reading"):
+            with self.subTest(script=name):
+                self.assertNotRegex((ROOT / "bin" / f"{name}.py").read_text(), r"REPOS_JSON\.write")
+
+    def test_the_building_notes_say_the_list_is_synced_by_hand(self) -> None:
+        notes = " ".join((ROOT / "BUILDING.md").read_text().split())
+        for said in ("python3 bin/sync-repos.py", "by hand", "before a push", "private"):
+            self.assertIn(said, notes)
 
     def test_security_expiry_handles_leap_day(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -766,8 +998,8 @@ class GeneratorEdgeCaseTests(unittest.TestCase):
                 self.assertTrue((ROOT / name).exists())
         for removed in ("posts.json", "feed.xml", "/blog/", "post/", "import-board-posts", "projects/", "pyyaml"):
             self.assertNotIn(removed, workflow)
-        self.assertNotIn("projects.json", tracked, "projects.json is written by hand")
-        for source in ("llms.txt", "images/_variants.json", "projects.json"):
+        self.assertNotIn("repos.json", tracked, "repos.json is written by hand")
+        for source in ("llms.txt", "images/_variants.json", "repos.json"):
             self.assertIn(f"- '{source}'", workflow)
         for retired in ("resume/", "resume.txt"):
             self.assertNotIn(retired, workflow)

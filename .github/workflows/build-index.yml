@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'projects.json'
+      - 'repos.json'
       - 'bin/build-index.py'
       - 'tests/**'
       - 'templates/**'
