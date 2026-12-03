@@ -1,0 +1,124 @@
+[
+  {
+    "name": "alpha",
+    "full_name": "example/alpha",
+    "owner": {
+      "login": "example"
+    },
+    "private": false,
+    "visibility": "public",
+    "description": "A public thing\r\nwith a second line",
+    "language": "Python",
+    "fork": false,
+    "archived": false,
+    "pushed_at": "2026-05-02T09:00:00Z",
+    "html_url": "https://github.com/example/alpha",
+    "clone_url": "https://github.com/example/alpha.git"
+  },
+  {
+    "name": "bravo-hidden",
+    "full_name": "example/bravo-hidden",
+    "owner": {
+      "login": "example"
+    },
+    "private": true,
+    "visibility": "private",
+    "description": "UNPUBLISHABLE plan for bravo",
+    "language": "Rust",
+    "fork": true,
+    "archived": true,
+    "pushed_at": "2026-06-01T08:00:00Z",
+    "html_url": "https://github.com/example/bravo-hidden",
+    "homepage": "https://unpublishable.example.test/bravo"
+  },
+  {
+    "name": "charlie",
+    "full_name": "example/charlie",
+    "owner": {
+      "login": "example"
+    },
+    "private": false,
+    "visibility": "public",
+    "description": null,
+    "language": null,
+    "fork": true,
+    "archived": false,
+    "pushed_at": "2026-04-01T00:00:00Z",
+    "html_url": "https://github.com/example/charlie"
+  },
+  {
+    "name": "delta",
+    "full_name": "example/delta",
+    "owner": {
+      "login": "example"
+    },
+    "private": false,
+    "visibility": "public",
+    "description": "",
+    "language": "C",
+    "fork": false,
+    "archived": true,
+    "pushed_at": "2026-06-02T01:00:00Z",
+    "html_url": "https://github.com/example/delta"
+  },
+  {
+    "name": "echo-internal",
+    "full_name": "example/echo-internal",
+    "owner": {
+      "login": "example"
+    },
+    "private": false,
+    "visibility": "internal",
+    "description": "UNPUBLISHABLE notes for echo",
+    "language": "Shell",
+    "fork": false,
+    "archived": false,
+    "pushed_at": "2026-03-01T00:00:00Z",
+    "html_url": "https://github.com/example/echo-internal"
+  },
+  {
+    "name": "foxtrot",
+    "full_name": "someone-else/foxtrot",
+    "owner": {
+      "login": "someone-else"
+    },
+    "private": false,
+    "visibility": "public",
+    "description": "Belongs to somebody else",
+    "language": "Go",
+    "fork": false,
+    "archived": false,
+    "pushed_at": "2026-07-01T00:00:00Z",
+    "html_url": "https://github.com/someone-else/foxtrot"
+  },
+  {
+    "name": "golf",
+    "full_name": "example/golf",
+    "owner": {
+      "login": "example"
+    },
+    "private": false,
+    "visibility": "public",
+    "description": "Never pushed",
+    "language": null,
+    "fork": false,
+    "archived": false,
+    "pushed_at": null,
+    "html_url": "https://github.com/example/golf"
+  },
+  {
+    "name": "hotel",
+    "full_name": "example/hotel",
+    "owner": {
+      "login": "example"
+    },
+    "private": false,
+    "visibility": "public",
+    "description": "Later the same day as alpha",
+    "language": "Python",
+    "fork": false,
+    "archived": false,
+    "pushed_at": "2026-05-02T17:00:00Z",
+    "html_url": "https://github.com/example/hotel"
+  }
+]
