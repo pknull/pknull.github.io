@@ -9,26 +9,26 @@ LinkedIn: https://www.linkedin.com/in/louisg
 
 /* SITE */
 
+Shape: one page (About, Projects, Corkboard); everything else lives elsewhere
 Standards: HTML5, CSS3, vanilla JavaScript
-Build: hand-rolled Python static-site generator (bin/build-index.py)
+Build: hand-rolled Python build step (bin/build-index.py)
 Source: https://github.com/pknull/pknull.github.io
 Hosting: GitHub Pages
 Fonts: Source Serif 4, IBM Plex Sans (Google Fonts, self-hosted)
-Syntax highlighting: highlight.js
 
 /* CONTENT */
 
-License: All content © Louis Grenzebach. Code samples MIT unless noted.
+License: All content © Louis Grenzebach.
 
 /* MACHINE-READABLE COMPANIONS */
 
 This site is dual-encoded for humans and machines. See:
   https://pknull.ai/llms.txt        — content map for LLM agents
   https://pknull.ai/llms-full.txt   — single-fetch inlined-content mirror
-  https://pknull.ai/sitemap.xml     — full URL list
+  https://pknull.ai/sitemap.xml     — the one address
+  https://pknull.ai/projects.json   — machine-readable project list
   https://board.pknull.duckdns.org — Corkboard
-  https://pknull.ai/projects.json   — machine-readable project index
 
-Every published project has sibling Markdown (/index.md) and plain-text
-(/index.txt) at the same path. The résumé is a pin on the board:
+Projects are listed on the home page and link out to GitHub. The résumé is a
+pin on the board:
 https://board.pknull.duckdns.org/resume/

@@ -1,22 +1,19 @@
 # PKNULL.AI
 
-> Personal site for Louis Grenzebach: software engineering, project notes, personal writing, and a workshop index for active codebases.
+> Personal site of Louis Grenzebach: one landing page about PK, with the projects on GitHub and the writing on a self-hosted board.
 
 ## Overview
 
-PKNULL.AI is a hand-built static site generated from Markdown, JSON, HTML, CSS, JavaScript, and a small Python build step.
+PKNULL.AI is a single hand-built page in three parts: About, Projects and Corkboard. It is generated from JSON, HTML, CSS, JavaScript and a small Python build step.
 
-The site has two main content streams:
+Everything else lives elsewhere: the code on GitHub, the pages and posts on the board.
 
-- pins hosted on the board, listed on the home page
-- project pages under `/projects/` and `/projects/<slug>/`
-
-The tone is personal but technical. It mixes notebook-style writing, software project overviews, architecture notes, and status-like fragments about current work.
+The tone is personal but technical.
 
 ## Primary URLs
 
 - Home: https://pknull.ai/
-- Projects index: https://pknull.ai/projects/
+- Corkboard: https://board.pknull.duckdns.org
 - Résumé: https://board.pknull.duckdns.org/resume/
 - Full-content mirror: https://pknull.ai/llms-full.txt
 - Sitemap: https://pknull.ai/sitemap.xml
@@ -28,44 +25,31 @@ The tone is personal but technical. It mixes notebook-style writing, software pr
 - Asha: A multi-harness AI workflow system: persistent identity, compact explicit memory, and domain-specific plugins for Claude Code, OpenAI Codex, GitHub Copilot CLI, and OpenCode.
 - Thallus: Umbrella repo for local-first AI agent infrastructure: Egregore, Familiar, Servitor, Scry, and thallus-core coordinated by a shared architecture contract.
 - The Hush: A cosmic horror novel in long-form revision. Reality stays mundane; the protagonist's experience of it does not.
-- PKNULL.AI: The site itself: a hand-built workshop index and front door to the board, generated as a static multipage site from Markdown, JSON, and a small Python build step.
+- PKNULL.AI: The site itself: one hand-built landing page about PK, with doors out to the code on GitHub and to the board, generated from JSON by a small Python build step.
 
 ## Content Guidance
 
-- Prefer the project pages for stable descriptions of active codebases.
-- Follow the board URLs for dated viewpoints, journal entries, and personal commentary.
-- The home page is a summary surface, not the full source of truth.
+- The home page is the whole site: an introduction and a set of doors, not the full source of truth.
+- Follow the GitHub links for descriptions of the codebases.
+- Follow the board URLs for dated viewpoints, journal entries and personal commentary. The board is reachable from the United States only.
 
 ## Technical Notes
 
-- The site now publishes real static routes rather than a hash-routed SPA.
-- Generated pages are canonical for public consumption.
+- The site is one page, plus a not-found page.
 - The codebase lives at: https://github.com/pknull/pknull.github.io
 
 ## Machine-Readable Companions
 
-Project pages have Markdown and plain-text companions:
-
-- Project: https://pknull.ai/projects/<slug>/index.md +  https://pknull.ai/projects/<slug>/index.txt
-
-The `.md` sources preserve markdown syntax and YAML frontmatter (Content-Type: text/markdown). The `.txt` mirrors strip markdown chrome and surface link URLs inline (Content-Type: text/plain) for crawlers that reject text/markdown.
-
-Draft markers (`<!-- STUB -->`, `<!-- SCRATCH -->`, etc.) are stripped at build time from both.
-
-For one-shot ingestion, fetch https://pknull.ai/llms-full.txt — it inlines every project. The résumé (https://board.pknull.duckdns.org/resume/) and other pin content are hosted on the board.
-
-Index/listing pages (home, projects index) do not have `.md` or `.txt` companions. Use the indexes below to discover all available pages, or grab `llms-full.txt` for inlined content.
+For one-shot ingestion, fetch https://pknull.ai/llms-full.txt, which inlines the introduction and the project list. The résumé (https://board.pknull.duckdns.org/resume/) and other pin content are hosted on the board.
 
 ## JSON Indexes
-
-Machine-readable lists of all published content:
 
 - Projects: https://pknull.ai/projects.json
 - Sitemap: https://pknull.ai/sitemap.xml
 
 ## Inventory
 
-> Auto-generated from the board URL and `projects/` on every build. Edits below this point are overwritten.
+> Auto-generated from the board URL and `projects.json` on every build. Edits below this point are overwritten.
 
 - [Corkboard](https://board.pknull.duckdns.org) - [JSON listing](https://board.pknull.duckdns.org/_host/pins.json)
 
@@ -73,16 +57,15 @@ Machine-readable lists of all published content:
 
 - [Résumé](https://board.pknull.duckdns.org/resume/) - a pin on the board
 
-
 ### Projects
 
-- [Asha](https://pknull.ai/projects/asha/index.md) - coding / active - A multi-harness AI workflow system: persistent identity, compact explicit memory, and domain-specific plugins for Claude Code, OpenAI Codex, GitHub Copilot CLI, and OpenCode.
-- [Thallus](https://pknull.ai/projects/thallus/index.md) - coding / active - Umbrella repo for local-first AI agent infrastructure: Egregore, Familiar, Servitor, Scry, and thallus-core coordinated by a shared architecture contract.
-- [The Hush](https://pknull.ai/projects/hush/index.md) - writing / active - A cosmic horror novel in long-form revision. Reality stays mundane; the protagonist's experience of it does not.
-- [botcore](https://pknull.ai/projects/botcore/index.md) - coding / active - Python bot framework with Claude SDK integration. Discord sessions, command registry, conversation state across messages.
-- [termart](https://pknull.ai/projects/termart/index.md) - coding / active - Generative art for the terminal. Bonsai trees, animated visualizations, ratatui in Rust.
-- [CC-Helpers](https://pknull.ai/projects/cc-helpers/index.md) - coding / active - Two small tools for managing Claude Code sessions: a TUI session manager and a virtual-office visualizer.
-- [PKNULL.AI](https://pknull.ai/projects/pknull-ai/index.md) - coding / active - The site itself: a hand-built workshop index and front door to the board, generated as a static multipage site from Markdown, JSON, and a small Python build step.
-- [RPG Tools](https://pknull.ai/projects/rpg-tools/index.md) - coding / inactive - Three small Python libraries for tabletop RPG bots: dice expressions, weighted random selection, card draws.
-- [MC Datapacks](https://pknull.ai/projects/minecraft/index.md) - coding / active - Two datapacks for Minecraft 1.21: quality-of-life crafting recipes, and a hunter-vs-hunted PvP minigame.
-- [mplay](https://pknull.ai/projects/mplay/index.md) - coding / archived - TUI MPRIS music client. Rust + ratatui.
+- [Asha](https://github.com/pknull/asha) - coding / active - A multi-harness AI workflow system: persistent identity, compact explicit memory, and domain-specific plugins for Claude Code, OpenAI Codex, GitHub Copilot CLI, and OpenCode.
+- Thallus - coding / active - Umbrella repo for local-first AI agent infrastructure: Egregore, Familiar, Servitor, Scry, and thallus-core coordinated by a shared architecture contract. - [egregore](https://github.com/pknull/egregore) [servitor](https://github.com/pknull/servitor) [familiar](https://github.com/pknull/familiar) [scry](https://github.com/pknull/scry) [thallus-core](https://github.com/pknull/thallus-core)
+- The Hush - writing / active - A cosmic horror novel in long-form revision. Reality stays mundane; the protagonist's experience of it does not.
+- [botcore](https://github.com/pknull/pk.botcore) - coding / active - Python bot framework with Claude SDK integration. Discord sessions, command registry, conversation state across messages.
+- [termart](https://github.com/pknull/termart) - coding / active - Generative art for the terminal. Bonsai trees, animated visualizations, ratatui in Rust.
+- CC-Helpers - coding / active - Two small tools for managing Claude Code sessions: a TUI session manager and a virtual-office visualizer. - [ccsessionctl](https://github.com/pknull/ccsessionctl) [ccworkspace](https://github.com/pknull/ccworkspace)
+- [PKNULL.AI](https://github.com/pknull/pknull.github.io) - coding / active - The site itself: one hand-built landing page about PK, with doors out to the code on GitHub and to the board, generated from JSON by a small Python build step.
+- RPG Tools - coding / inactive - Three small Python libraries for tabletop RPG bots: dice expressions, weighted random selection, card draws. - [rpg-dice](https://github.com/pknull/rpg-dice) [rpg-flip](https://github.com/pknull/rpg-flip) [rpg-card](https://github.com/pknull/rpg-card)
+- MC Datapacks - coding / active - Two datapacks for Minecraft 1.21: quality-of-life crafting recipes, and a hunter-vs-hunted PvP minigame. - [PKPack](https://github.com/pknull/PKPack) [HideAndGoKill](https://github.com/pknull/HideAndGoKill)
+- [mplay](https://github.com/pknull/mplay) - coding / archived - TUI MPRIS music client. Rust + ratatui.

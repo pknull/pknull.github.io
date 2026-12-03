@@ -1,498 +1,112 @@
 # PKNULL.AI — Full Content Mirror
-> Single-file inlined-content mirror for agent crawlers. Generated 2026-12-02. Canonical HTML at https://pknull.ai/.
-> Project sources also available at /projects/<slug>/index.md (markdown) and /projects/<slug>/index.txt (plain text). Pins are hosted on the board; see https://pknull.ai/llms.txt for the structured index.
+> Single-file inlined-content mirror for agent crawlers. Generated 2026-12-03. Canonical HTML at https://pknull.ai/.
+> The site is one page. Projects live on GitHub and pins on the board; see https://pknull.ai/llms.txt for the structured index.
 
 ## Site Overview
 
-PKNULL.AI is the personal site of Louis Grenzebach: software engineering, project notes, personal writing, and a workshop index for active codebases. Hand-built static site, generated from Markdown plus a small Python build step.
+PKNULL.AI is the personal site of Louis Grenzebach: one hand-built landing page with an introduction, a list of projects and the contents of a self-hosted board.
 
 Studies martial arts at Leung Martial Arts (https://leungmartialarts.com/), previously at 9 Dragons Kung Fu (https://9dragonskungfu.com/).
 Interest in worldbuilding led to a cosmic weird west setting that I run a BRUGE (https://www.chaosium.com/basic-roleplaying/) campaign from. Also doing light writing on a book and game from this world.
 A private pilot.
 Originally from Phoenix, Arizona (https://maps.google.com/?q=Phoenix,+Arizona).
 
-## Résumé
-
-URL: https://board.pknull.duckdns.org/resume/
-
 ## Projects
 
 ### Asha
 
-URL: https://pknull.ai/projects/asha/
 Tags: coding / active
-
-Asha
-https://pknull.ai/projects/asha/
-coding / active
 Languages: Python, Shell
+Link: https://github.com/pknull/asha
 
 A multi-harness AI workflow system: persistent identity, compact explicit memory, and domain-specific plugins for Claude Code, OpenAI Codex, GitHub Copilot CLI, and OpenCode.
 
-Origin
-
-Asha started as a persona and memory layer: a handful of files that gave Claude persistent identity, voice constraints, and session continuity. Soul files, voice files, keeper context, a Memory scaffold. It worked, and then it kept collecting the workflows I actually wanted around it.
-
-The current repo is no longer just a persona wrapper. It is a plugin suite plus installer layer: shared identity content, explicit session persistence, domain plugins, wrappers, hooks, and a harness-aware install model that targets Claude Code, OpenAI Codex, GitHub Copilot CLI, and OpenCode. All of it lives at pknull/asha (https://github.com/pknull/asha).
-
-Current Shape
-
-The source corpus is shared, but each harness gets the primitive it actually supports rather than a Claude-shaped approximation:
-
-Layer
-What it owns
-
-identity/
-Shared persona and operational-instruction source
-
-harnesses/
-Capability contract plus native installers for all four CLIs
-
-bin/
-The asha dispatcher, launch wrappers, doctor, and drift checks
-
-plugins/
-Session, code, panel, writing, RP, image, admin, security, and support workflows
-
-docs/
-Harness enforcement, memory architecture, and design records
-
-Claude keeps native slash commands and Markdown agents. Codex gets command workflows as skills and agents as TOML. Copilot gets skills and .agent.md files. OpenCode gets native command and agent Markdown plus a generated integration plugin. One body of intent, four actual seams. It is more work than pretending they are interchangeable, albeit considerably less haunted.
-
-Core Layers
-
-Asha still has the two layers it began with, but the memory side is much smaller now.
-
-Identity Layer (~/.asha/ and generated instructions):
-
-File
-Purpose
-
-soul.md
-Identity, values, nature
-
-voice.md
-Tone, phrase constraints, expression patterns
-
-keeper.md
-User calibration and preferences
-
-generated instructions
-Merged identity, operation rules, and active learnings for the selected harness
-
-Session Layer (Memory/ plus bounded private recovery):
-
-File / Tool
-Purpose
-
-Memory/activeContext.md
-Current Objective, State, Next, and Blockers; capped at 4 KiB
-
-Memory/decisions.md
-Current binding decisions, not a decision log
-
-Work/session-state/
-Ignored per-session recovery hints; capped at 2 KiB and retained for seven days
-
-~/.asha/learnings/
-Candidate, active, and retired cross-project operating rules
-
-/session:save
-The only semantic publisher; validates the pair, then commits and pushes unless told otherwise
-
-There is no Asha transcript archive in that list. The harness may keep its own transcript, but Asha no longer parses, normalizes, copies, or summarizes it. Git already owns project history, so Memory only has to describe what is true now and what should happen next.
-
-The persona side is also harness-native. Claude uses --append-system-prompt-file; Codex uses model_instructions_file; Copilot uses COPILOT_CUSTOM_INSTRUCTIONS_DIRS; OpenCode uses OPENCODE_CONFIG_CONTENT.instructions. The wrappers assemble the same identity and operational layer for each one.
-
-Session Flow
-
-Initialize once -- create the two Memory files, a stable project identity, and narrow ignores for recovery state.
-
-Orient -- SessionStart reads the last explicit publication coherently and injects it as verify-first background state. Active global learnings load; candidate and retired records do not.
-
-Work -- prompt and tool callbacks replace one small private recovery snapshot containing touched paths, the last mechanical action, and a blocker hint. No semantic inference happens here.
-
-Save deliberately -- /session:save authors and validates the compact pair under a lock with rollback journaling. It commits and pushes by default; --no-push or --scope none narrow that behavior.
-
-Start again -- the next session gets the current handoff, not an accumulated account of everything that happened. If a session died, the recovery hint is surfaced as unpublished and verify-first.
-
-Claude wires that cycle through native commands and lifecycle hooks. Codex renders the commands as skills and uses TOML hooks where its hook surface exists; it has no supported SessionEnd event, so the next start performs the sweep. Copilot uses generated skills plus asha-recovery.json, including additionalContext at SessionStart. OpenCode uses native generated commands and plugins/asha.js; its dispose callback seals recovery but never saves Memory. Different machinery, same authority boundary.
-
-Workspaces such as Thallus and life keep a separate publication at the workspace root. A root session receives that workspace handoff once. A session launched from a declared child gets both the child's project handoff and the workspace handoff, because repository state and cross-repository coordination are different things rather than copies of the same memory.
-
-Cross-project learnings have their own small lifecycle. New rules begin as candidates. Three distinct sessions across two projects can activate one, and only active records enter startup instructions. Contradicted rules return to candidate; retired rules stay on disk rather than disappearing.
-
-Plugin Domains
-
-The repo's center of gravity lives in its plugin domains:
-
-Domain
-What it does now
-
-asha
-Identity bootstrap and persona layer
-
-session
-Memory v2, bounded recovery, learning lifecycle, loop control, and workspace management
-
-code
-Code review, orchestration, TDD, and the guarded issue loop
-
-panel-system
-Multi-perspective analysis and decision panels
-
-write
-Fiction workflows, prose analysis, revision, and continuity
-
-rp
-Interactive roleplay with continuity gates and canon ratification
-
-image
-Image prompting and ComfyUI-oriented workflows
-
-admin
-Todoist, search, calculation, wiki, and mail integrations
-
-security
-Application security review guidance
-
-The through-line remains the same: durable identity, enough continuity to resume cleanly, and specialized workflow surfaces without requiring a marketplace runtime to mediate installation.
-
-What It Is Now
-
-Asha is not just a chatbot persona and not just a memory framework anymore. It is a harness-aware operating layer for agent work: identity, compact session continuity, pluginized workflows, install tooling, wrappers, policy adapters, and drift-checking around the whole setup.
-
-Each session still starts fresh. The machinery is there to make that useful rather than pretend otherwise: establish which instructions apply, read a small verified handoff, do the work, and publish only the state worth carrying across the threshold.
-
-Recent: Memory v2 (August 2026)
-
-The previous session system kept accumulating ways to remember. It captured or parsed host transcripts, synthesized event streams, maintained operational catalogues, injected retrieval nudges, and auto-saved on lifecycle events. Each part had a reason to exist. Together they had begun to resemble a second harness living inside the first one.
-
-Memory v2 cuts across that architecture rather than compacting it again. The semantic surface is now two files: a four-section active handoff and a current-decision file. They change only through explicit /session:save. Hooks retain a separate 2 KiB recovery hint so a crash does not erase every mechanical clue, but that file is ignored, expires after seven days, and is never promoted to truth without verification. Clean exit only seals it.
-
-The distinction is the useful part. Published Memory is deliberate meaning. Recovery is bounded residue. Git is history. Harness transcripts belong to the harness. Global operating rules pass through candidate, active, and retired states instead of being mixed into project notes. Once those jobs stopped sharing a container, quite a lot of machinery became unnecessary.
-
-All four harnesses use the same validators and state managers, whilst mounting them differently at their real command and hook surfaces. The result is less automatic than the old system, deliberately. A lifecycle event is a poor editor.
-
-Source
-
-pknull/asha (https://github.com/pknull/asha) -- MIT License
-
 ### Thallus
 
-URL: https://pknull.ai/projects/thallus/
 Tags: coding / active
-
-Thallus
-https://pknull.ai/projects/thallus/
-coding / active
 Languages: Rust, TypeScript
+Link: https://github.com/pknull/egregore
+Link: https://github.com/pknull/servitor
+Link: https://github.com/pknull/familiar
+Link: https://github.com/pknull/scry
+Link: https://github.com/pknull/thallus-core
 
 Umbrella repo for local-first AI agent infrastructure: Egregore, Familiar, Servitor, Scry, and thallus-core coordinated by a shared architecture contract.
 
-What It Is
-
-Thallus is an umbrella repo and documentation spine for a local-first AI system built out of distinct components with explicit role boundaries. The current codebase treats the root repo as the coordinating layer for five pieces: Egregore, Familiar, Servitor, Scry, and thallus-core.
-
-The name still fits. A thallus is an undifferentiated body: no single trunk, no privileged center, growth everywhere at once. That maps cleanly onto the repo's current architecture contract, where each component has one nature and one job rather than trying to collapse everything into one binary.
-
-Source of Truth
-
-The current repo is unusually explicit about documentation authority:
-
-runtime code defines what the software does today
-
-docs/architecture/contracts.md defines component-role ownership
-
-docs/architecture/component-model.md defines the nature of each component
-
-public docs under docs/ are expected to align to those contracts
-
-older Work/* material is decision history, not normative architecture
-
-That matters because the repo is no longer just a loose collection of related experiments. It has an explicit component contract and treats that contract as the arbiter when older notes disagree.
-
-Component Model
-
-The current architecture uses a simple nature/role split:
-
-Component
-Nature
-Role
-Status
-
-Egregore (https://github.com/pknull/egregore)
-Pipe
-Signed append-only feeds with gossip replication
-v2.0 stable
-
-Familiar (https://github.com/pknull/familiar)
-Mind
-User-facing planner and companion
-v0.5 active
-
-Servitor (https://github.com/pknull/servitor)
-Hands
-Headless executor for pre-planned work
-v0.3 active
-
-Scry (https://github.com/pknull/scry)
-Eyes
-Tauri operator console for observability and admin actions
-v0.2 active
-
-thallus-core (https://github.com/pknull/thallus-core)
-Skeleton
-Shared identity, MCP, and provider library
-v0.3 active
-
-Architecture
-
-    graph TD
-        K["HUMAN (Keeper)"]
-        F["Familiar (mind)"]
-        S["Scry (eyes)"]
-        V["Servitor (hands)"]
-        E["EGREGORE (pipe)Signed messages · Gossip replication · Ed25519"]
-        N["Other Nodes"]
-
-        K -- converses --> F
-        K -- observes --> S
-        F -- publishes --> E
-        S -- reads --> E
-        V -- claims & executes --> E
-        E -- replicates --> N
-
-How It Works
-
-The current contract is clearer than the older "all agents do everything" shape:
-
-Familiar handles conversation, planning, and delegation
-
-Servitor executes structured work headlessly and enforces scope
-
-Scry observes the system and exposes explicit operator-driven admin actions
-
-Egregore carries signed messages, replication, storage, and query
-
-thallus-core provides shared primitives used by the active components
-
-The important part is what each piece does not own:
-
-Egregore is not a planner or executor
-
-Familiar is not the feed substrate
-
-Servitor is not the chat surface
-
-Scry is not an autonomous actor
-
-thallus-core is not an application layer in its own right
-
-Design Principles
-
-Local-first -- operators keep the data and execution surfaces on their own infrastructure.
-
-Cryptographic identity -- the active architecture uses Ed25519 (https://ed25519.cr.yp.to/) node identity for signed feed authorship.
-
-Auditable -- append-only feeds, signed publication, and explicit execution boundaries make the system inspectable after the fact.
-
-Separation of concerns -- mind, hands, eyes, pipe, and skeleton remain distinct on purpose.
-
-Protocol over platform -- the architecture centers on components you run, not a hosted control plane you depend on.
-
-Composable deployment -- the docs now explicitly cover single-node, LAN mesh, static peers, relay bridge, VPN overlay, and related topologies.
-
-Status
-
-Active development. The umbrella repo now acts as both coordinator and documentation root, while each major component still has its own repository and release cadence. Egregore is the most mature piece, Familiar and Servitor are the active operational layers, Scry is the operator surface, and the deployment / architecture docs are now a first-class part of the codebase rather than an afterthought.
-
 ### The Hush
 
-URL: https://pknull.ai/projects/hush/
 Tags: writing / active
-
-The Hush
-https://pknull.ai/projects/hush/
-writing / active
 Languages: English
 
 A cosmic horror novel in long-form revision. Reality stays mundane; the protagonist's experience of it does not.
 
-It begins with the dreams: a cabin, a chalk circle, a woman who is and is not Iris. It continues with the laudanum he takes for sleeplessness, and the sleeplessness he takes the laudanum for. By the time he reaches Harvard there is something patient living just beneath the architecture of his thoughts, quieting each alarm before he can register it. He studies the symbols because they interest him. He traces them because his hand already knows them. The journal fills with entries he doesn't remember writing.
-
-The Hush moves in two directions at once — east and west, waking and dreaming, man and vessel — until the distance between them closes, and what looks like arrival turns out to be completion of something that was already, always, underway. The horror is not in what comes for Aldric. It is in how thoroughly, and how willingly, he opens.
-
-Currently in revision.
-
 ### botcore
 
-URL: https://pknull.ai/projects/botcore/
 Tags: coding / active
-
-botcore
-https://pknull.ai/projects/botcore/
-coding / active
 Languages: Python
+Link: https://github.com/pknull/pk.botcore
 
 Python bot framework with Claude SDK integration. Discord sessions, command registry, conversation state across messages.
 
-A Python framework for building bots backed by Claude. Discord-first via discord.py, with a session model that carries conversation state across messages and a command registry that exposes tool functions directly to the model.
-
-The goal was to flatten the path from "I want a bot that does X" to "the bot does X" — to about an evening of work. Sessions persist between restarts, commands are decorated functions, and the Claude SDK integration handles tool-use loops without you needing to wire each turn yourself.
-
-Used as the substrate for several private bots. The repo is the framework; the bots are downstream.
-
 ### termart
 
-URL: https://pknull.ai/projects/termart/
 Tags: coding / active
-
-termart
-https://pknull.ai/projects/termart/
-coding / active
 Languages: Rust
+Link: https://github.com/pknull/termart
 
 Generative art for the terminal. Bonsai trees, animated visualizations, ratatui in Rust.
 
-Generative art that lives in your terminal. The first piece is a bonsai tree: it sprouts from a seed, branches according to noise functions tempered by a few horticultural rules, leafs out, and eventually drops its leaves. Each one is different.
-
-Built in Rust on top of ratatui, so it runs anywhere you have an SSH session and a Unicode-capable font. No external runtime, no GPU, no dependencies you didn't already have.
-
-I started it because I wanted a screensaver for tmux sessions. It became a small studio for figuring out how to make procedural growth feel intentional rather than random — which patterns trigger the eye to read "alive" and which read "noise."
-
 ### CC-Helpers
 
-URL: https://pknull.ai/projects/cc-helpers/
 Tags: coding / active
-
-CC-Helpers
-https://pknull.ai/projects/cc-helpers/
-coding / active
 Languages: GDScript, Rust
+Link: https://github.com/pknull/ccsessionctl
+Link: https://github.com/pknull/ccworkspace
 
 Two small tools for managing Claude Code sessions: a TUI session manager and a virtual-office visualizer.
 
-Two small tools for working with Claude Code at the command line.
-
-ccsessionctl is a TUI for managing active sessions. List them, switch between them, prune the dead ones, see at a glance which working directory each is anchored to. Rust + ratatui. Lives in the gap between claude and a tmux pane manager.
-
-ccworkspace is the same problem viewed sideways: a desktop companion that visualizes your Claude Code, Codex CLI, and Clawdbot sessions as a virtual office. Agents sit at desks. Work-in-progress shows on their screens. It is partly a toy, partly a working surface, partly an experiment in whether spatial metaphors help me track concurrent work better than a flat list does. Built in Godot.
-
 ### PKNULL.AI
 
-URL: https://pknull.ai/projects/pknull-ai/
 Tags: coding / active
-
-PKNULL.AI
-https://pknull.ai/projects/pknull-ai/
-coding / active
 Languages: HTML, JavaScript, Python, CSS
+Link: https://github.com/pknull/pknull.github.io
 
-The site itself: a hand-built workshop index and front door to the board, generated as a static multipage site from Markdown, JSON, and a small Python build step.
-
-What It Is
-
-This site is a real codebase, not just a pile of posts in a CMS. It is the public-facing index for everything else here: the board's pins, project pages, the home page, and the small bits of status/marginalia that make it feel alive.
-
-The content lives in Markdown and JSON. The pages are generated into static HTML. The result is intentionally simple: no framework build chain, no admin backend, no database, no platform dependency beyond static hosting and the board the home page reads its list from.
-
-Current Shape
-
-The current version is a generated static site with a small handwritten toolchain:
-
-Piece
-Role
-
-Corkboard listing
-Pins fetched by the home page from the board
-
-projects/*.md
-Project pages and workshop cards
-
-meta.json / reading.json
-Home-page and now-strip data
-
-templates/base.html
-Shared page shell
-
-bin/build-index.py
-Builds projects.json, route pages, and sitemap
-
-js/app.js
-Client-side enhancements only: mode toggle, consent, now-strip, code tools, mermaid, board listing
-
-css/shell.css
-Site layout and visual language
-
-The older hash-routed SPA version is gone. It now emits real pages for /, /projects/, /projects/<slug>/, and /404.html, with legacy hash URLs redirected forward.
-
-Why It Looks Like This
-
-I wanted the site to stay inspectable and easy to rewrite by hand. That meant keeping the stack narrow: plain HTML, CSS, JavaScript, Markdown, and a Python builder instead of introducing a larger framework just to publish project notes and an index of the writing.
-
-That also keeps the site close to the shape of the writing. Posts are files on the board. Projects are files here. The build step assembles the projects into a public artifact, but the source of truth is still readable without a browser.
-
-Status
-
-Active and under regular revision. It doubles as both the publication surface and a running experiment in what a personal site should feel like when it is treated as a maintained software project rather than a theme selection.
+The site itself: one hand-built landing page about PK, with doors out to the code on GitHub and to the board, generated from JSON by a small Python build step.
 
 ### RPG Tools
 
-URL: https://pknull.ai/projects/rpg-tools/
 Tags: coding / inactive
-
-RPG Tools
-https://pknull.ai/projects/rpg-tools/
-coding / inactive
 Languages: Python
+Link: https://github.com/pknull/rpg-dice
+Link: https://github.com/pknull/rpg-flip
+Link: https://github.com/pknull/rpg-card
 
 Three small Python libraries for tabletop RPG bots: dice expressions, weighted random selection, card draws.
 
-Three small Python libraries that came out of building chat bots for tabletop games.
-
-rpg-dice rolls dice. The standard expression syntax — 2d6+3, exploding sixes, drop-lowest, keep-highest — plus a handful of less common modes I wanted for specific systems. Pure stdlib, no dependencies, easy to drop into anything.
-
-rpg-flip is the chance-and-coin layer: weighted random selections, multi-tier pulls, the structure you want when "roll a random monster" needs to feel like a monster manual rather than random.choice. Useful for procedural content beyond TTRPGs.
-
-rpg-card randomizes card-driven systems — tarot, oracle decks, system-specific draw tables. Same shape as the others: small, focused, stays out of your way.
-
-The three together cover most of the random-generation needs of a small RPG bot. Nothing here is clever; that's the point.
-
 ### MC Datapacks
 
-URL: https://pknull.ai/projects/minecraft/
 Tags: coding / active
-
-MC Datapacks
-https://pknull.ai/projects/minecraft/
-coding / active
 Languages: mcfunction, Python
+Link: https://github.com/pknull/PKPack
+Link: https://github.com/pknull/HideAndGoKill
 
 Two datapacks for Minecraft 1.21: quality-of-life crafting recipes, and a hunter-vs-hunted PvP minigame.
 
-Two datapacks for Minecraft 1.21 servers.
-
-PKPack is the quality-of-life pack — extra crafting recipes for dyeing, material conversion, and a few of the conveniences that should arguably be vanilla. Drop it in world/datapacks/ and /reload.
-
-HideAndGoKill is a hunter-versus-hunted PvP minigame. One side hides; the other hunts. Includes scoreboards, role assignment, a respawn queue, and the bookkeeping to run a clean round on a public server without a moderator on duty. Built in mcfunction with command-block scaffolding for the parts that don't fit cleanly into the data-pack model.
-
-Both are public; both work on a stock 1.21 server with no Forge/Fabric.
-
 ### mplay
 
-URL: https://pknull.ai/projects/mplay/
 Tags: coding / archived
-
-mplay
-https://pknull.ai/projects/mplay/
-coding / archived
 Languages: Rust
+Link: https://github.com/pknull/mplay
 
 TUI MPRIS music client. Rust + ratatui.
 
-A TUI MPRIS music client. Browse playlists, control playback, see what's playing — all in the terminal. Rust + ratatui, talking D-Bus to whatever MPRIS-compatible player you have running.
 
-I built it because I wanted album-art-free, mouse-free, daemon-free music control during long focus sessions. It worked well for a couple of years.
+## Corkboard
 
-Archived. The source is public; I'm no longer adding to it.
+URL: https://board.pknull.duckdns.org
+JSON listing: https://board.pknull.duckdns.org/_host/pins.json
+Pages and posts, on a self-hosted board reachable from the United States only.
+
+## Résumé
+
+URL: https://board.pknull.duckdns.org/resume/
