@@ -4,7 +4,7 @@
 
 ## Site Overview
 
-PKNULL.AI is the personal site of Louis Grenzebach: one hand-built landing page with an introduction, a list of projects and the contents of a self-hosted board.
+PKNULL.AI is the personal site of Louis Grenzebach: one hand-built landing page with an introduction, a list of GitHub repositories and the contents of a self-hosted board.
 
 Studies martial arts at Leung Martial Arts (https://leungmartialarts.com/), previously at 9 Dragons Kung Fu (https://9dragonskungfu.com/).
 Interest in worldbuilding led to a cosmic weird west setting that I run a BRUGE (https://www.chaosium.com/basic-roleplaying/) campaign from. Also doing light writing on a book and game from this world.
@@ -13,93 +13,41 @@ Originally from Phoenix, Arizona (https://maps.google.com/?q=Phoenix,+Arizona).
 
 ## Projects
 
-### Asha
+The GitHub repositories, newest push first. Private ones are named only.
 
-Tags: coding / active
-Languages: Python, Shell
-Link: https://github.com/pknull/asha
-
-A multi-harness AI workflow system: persistent identity, compact explicit memory, and domain-specific plugins for Claude Code, OpenAI Codex, GitHub Copilot CLI, and OpenCode.
-
-### Thallus
-
-Tags: coding / active
-Languages: Rust, TypeScript
-Link: https://github.com/pknull/egregore
-Link: https://github.com/pknull/servitor
-Link: https://github.com/pknull/familiar
-Link: https://github.com/pknull/scry
-Link: https://github.com/pknull/thallus-core
-
-Umbrella repo for local-first AI agent infrastructure: Egregore, Familiar, Servitor, Scry, and thallus-core coordinated by a shared architecture contract.
-
-### The Hush
-
-Tags: writing / active
-Languages: English
-
-A cosmic horror novel in long-form revision. Reality stays mundane; the protagonist's experience of it does not.
-
-### botcore
-
-Tags: coding / active
-Languages: Python
-Link: https://github.com/pknull/pk.botcore
-
-Python bot framework with Claude SDK integration. Discord sessions, command registry, conversation state across messages.
-
-### termart
-
-Tags: coding / active
-Languages: Rust
-Link: https://github.com/pknull/termart
-
-Generative art for the terminal. Bonsai trees, animated visualizations, ratatui in Rust.
-
-### CC-Helpers
-
-Tags: coding / active
-Languages: GDScript, Rust
-Link: https://github.com/pknull/ccsessionctl
-Link: https://github.com/pknull/ccworkspace
-
-Two small tools for managing Claude Code sessions: a TUI session manager and a virtual-office visualizer.
-
-### PKNULL.AI
-
-Tags: coding / active
-Languages: HTML, JavaScript, Python, CSS
-Link: https://github.com/pknull/pknull.github.io
-
-The site itself: one hand-built landing page about PK, with doors out to the code on GitHub and to the board, generated from JSON by a small Python build step.
-
-### RPG Tools
-
-Tags: coding / inactive
-Languages: Python
-Link: https://github.com/pknull/rpg-dice
-Link: https://github.com/pknull/rpg-flip
-Link: https://github.com/pknull/rpg-card
-
-Three small Python libraries for tabletop RPG bots: dice expressions, weighted random selection, card draws.
-
-### MC Datapacks
-
-Tags: coding / active
-Languages: mcfunction, Python
-Link: https://github.com/pknull/PKPack
-Link: https://github.com/pknull/HideAndGoKill
-
-Two datapacks for Minecraft 1.21: quality-of-life crafting recipes, and a hunter-vs-hunted PvP minigame.
-
-### mplay
-
-Tags: coding / archived
-Languages: Rust
-Link: https://github.com/pknull/mplay
-
-TUI MPRIS music client. Rust + ratatui.
-
+- [asha](https://github.com/pknull/asha) - Python - pushed 2026-12-03
+- [pknull.github.io](https://github.com/pknull/pknull.github.io) - JavaScript - pushed 2026-12-02 - PK's personal site
+- [corkboard](https://github.com/pknull/corkboard) - Python - pushed 2026-12-02 - A small host for many single-folder web pages (pins): sign-up sheets, polls, pages behind a code.
+- pk.zalgo - private - Python - pushed 2026-12-01
+- [vim-hints](https://github.com/pknull/vim-hints) - Vim Script - pushed 2026-11-26 - Configurable command-prefix and operator hints using Vim native popups
+- [simple-markdown](https://github.com/pknull/simple-markdown) - Vim Script - pushed 2026-11-26 - fork - Additions to Vim's bundled Markdown support: link following, table of contents, heading tools. Trimmed from preservim/vim-markdown.
+- [termart](https://github.com/pknull/termart) - Rust - pushed 2026-11-25 - Terminal-based generative art: bonsai trees and animated visualizations
+- AAS - private - HTML - pushed 2026-11-23
+- thorne - private - Python - pushed 2026-11-22
+- st - private - C - pushed 2026-11-03
+- Thallus - private - Shell - pushed 2026-11-03
+- triptych - private - pushed 2026-11-02
+- pk.asha - private - Python - pushed 2026-11-02
+- [egregore](https://github.com/pknull/egregore) - Rust - pushed 2026-10-28 - Signed append-only feeds with gossip replication and relay store-and-forward
+- [familiar](https://github.com/pknull/familiar) - Rust - pushed 2026-10-28 - Personal companion - conversational interface to the Thallus network
+- [scry](https://github.com/pknull/scry) - TypeScript - pushed 2026-10-28 - Desktop admin dashboard for Egregore (Tauri 2.x + React)
+- [servitor](https://github.com/pknull/servitor) - Rust - pushed 2026-10-28 - Network task executor with MCP tools and LLM reasoning for Thallus
+- [thallus-core](https://github.com/pknull/thallus-core) - Rust - pushed 2026-10-28 - Shared library - identity, MCP client, LLM providers for Thallus ecosystem
+- [PKPack](https://github.com/pknull/PKPack) - Python - pushed 2026-10-17 - Minecraft 1.21 data pack with quality-of-life crafting recipes for dyeing, material conversion, and more
+- [rpg-card](https://github.com/pknull/rpg-card) - Python - pushed 2026-10-10 - Card randomizer for rpg systems
+- [rpg-dice](https://github.com/pknull/rpg-dice) - Python - pushed 2026-10-09 - A simple RPG dice roller
+- [sts2-inscryption](https://github.com/pknull/sts2-inscryption) - C# - pushed 2026-10-07 - Luke Carder: a fan-made Inscryption character mod for Slay the Spire 2 (BaseLib)
+- [pk.botcore](https://github.com/pknull/pk.botcore) - Python - pushed 2026-09-27 - Python bot framework with Claude SDK integration, Discord.py sessions, and command registry
+- wordle - private - Python - pushed 2026-09-16
+- obsbot-cli - private - C++ - pushed 2026-09-16
+- [rpg-flip](https://github.com/pknull/rpg-flip) - Python - pushed 2026-09-16 - Python random selection library for RPG bots and chance-based game mechanics
+- [ccworkspace](https://github.com/pknull/ccworkspace) - GDScript - pushed 2026-09-16 - Desktop companion that visualizes Claude Code, Codex CLI, and Clawdbot sessions as a virtual office
+- [ccsessionctl](https://github.com/pknull/ccsessionctl) - Rust - pushed 2026-09-16 - archived - TUI for managing Claude Code CLI sessions
+- letterbox - private - JavaScript - pushed 2026-09-15
+- [barutils](https://github.com/pknull/barutils) - Rust - pushed 2026-08-14 - Lightweight Rust status-bar utilities for i3blocks, Polybar, and Waybar
+- [HideAndGoKill](https://github.com/pknull/HideAndGoKill) - mcfunction - pushed 2026-07-28 - Hide and Go Kill - A hunter vs hunted PvP minigame datapack for Minecraft
+- [mplay](https://github.com/pknull/mplay) - Rust - pushed 2026-01-17 - archived - TUI-based MPRIS music client
+- book_script - private - Python - pushed 2026-01-17
 
 ## Corkboard
 

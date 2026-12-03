@@ -26,9 +26,9 @@ This site is dual-encoded for humans and machines. See:
   https://pknull.ai/llms.txt        — content map for LLM agents
   https://pknull.ai/llms-full.txt   — single-fetch inlined-content mirror
   https://pknull.ai/sitemap.xml     — the one address
-  https://pknull.ai/projects.json   — machine-readable project list
+  https://pknull.ai/repos.json      — machine-readable repository list
   https://board.pknull.duckdns.org — Corkboard
 
-Projects are listed on the home page and link out to GitHub. The résumé is a
-pin on the board:
+The home page lists the GitHub repositories: public ones link out, private
+ones are only named. The résumé is a pin on the board:
 https://board.pknull.duckdns.org/resume/
