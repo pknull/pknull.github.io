@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-03T02:20:18Z",
+  "syncedAt": "2026-12-03T02:23:54Z",
   "repos": [
     {
       "name": "asha",
@@ -35,7 +35,10 @@
       "name": "pk.zalgo",
       "visibility": "private",
       "language": "Python",
-      "pushed": "2026-12-01"
+      "pushed": "2026-12-01",
+      "description": "Kik, python, and shadowrun. Living the outdated meme.",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "vim-hints",
@@ -71,37 +74,55 @@
       "name": "AAS",
       "visibility": "private",
       "language": "HTML",
-      "pushed": "2026-11-23"
+      "pushed": "2026-11-23",
+      "description": "Worldbuilding",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "thorne",
       "visibility": "private",
       "language": "Python",
-      "pushed": "2026-11-22"
+      "pushed": "2026-11-22",
+      "description": "",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "st",
       "visibility": "private",
       "language": "C",
-      "pushed": "2026-11-03"
+      "pushed": "2026-11-03",
+      "description": "suckless st with my patches (ligatures, alpha, gruvbox); upstream is git.suckless.org/st",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "Thallus",
       "visibility": "private",
       "language": "Shell",
-      "pushed": "2026-11-03"
+      "pushed": "2026-11-03",
+      "description": "",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "triptych",
       "visibility": "private",
       "language": null,
-      "pushed": "2026-11-02"
+      "pushed": "2026-11-02",
+      "description": "",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "pk.asha",
       "visibility": "private",
       "language": "Python",
-      "pushed": "2026-11-02"
+      "pushed": "2026-11-02",
+      "description": "",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "egregore",
@@ -207,13 +228,19 @@
       "name": "wordle",
       "visibility": "private",
       "language": "Python",
-      "pushed": "2026-09-16"
+      "pushed": "2026-09-16",
+      "description": "wordle solver",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "obsbot-cli",
       "visibility": "private",
       "language": "C++",
-      "pushed": "2026-09-16"
+      "pushed": "2026-09-16",
+      "description": "Standalone CLI for the OBSBOT Tiny 2",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "rpg-flip",
@@ -249,7 +276,10 @@
       "name": "letterbox",
       "visibility": "private",
       "language": "JavaScript",
-      "pushed": "2026-09-15"
+      "pushed": "2026-09-15",
+      "description": "Browser extension: streaming availability lookup on Letterboxd",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "barutils",
@@ -285,7 +315,10 @@
       "name": "book_script",
       "visibility": "private",
       "language": "Python",
-      "pushed": "2026-01-17"
+      "pushed": "2026-01-17",
+      "description": "",
+      "fork": false,
+      "archived": false
     }
   ]
 }

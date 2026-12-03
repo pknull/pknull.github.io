@@ -23,7 +23,7 @@ The tone is personal but technical.
 ## Content Guidance
 
 - The home page is the whole site: an introduction and a set of doors, not the full source of truth.
-- The Projects section is the list of PK's GitHub repositories. Public ones link to GitHub; private ones are named only, with no description and no link.
+- The Projects section is the list of PK's GitHub repositories. Public ones link to GitHub; private ones are listed the same way, marked private, with no link.
 - Follow the board URLs for dated viewpoints, journal entries and personal commentary. The board is reachable from the United States only.
 
 ## Technical Notes
@@ -55,13 +55,13 @@ For one-shot ingestion, fetch https://pknull.ai/llms-full.txt, which inlines the
 - [asha](https://github.com/pknull/asha) - Python - pushed 2026-12-03
 - [pknull.github.io](https://github.com/pknull/pknull.github.io) - JavaScript - pushed 2026-12-02 - PK's personal site
 - [corkboard](https://github.com/pknull/corkboard) - Python - pushed 2026-12-02 - A small host for many single-folder web pages (pins): sign-up sheets, polls, pages behind a code.
-- pk.zalgo - private - Python - pushed 2026-12-01
+- pk.zalgo - private - Python - pushed 2026-12-01 - Kik, python, and shadowrun. Living the outdated meme.
 - [vim-hints](https://github.com/pknull/vim-hints) - Vim Script - pushed 2026-11-26 - Configurable command-prefix and operator hints using Vim native popups
 - [simple-markdown](https://github.com/pknull/simple-markdown) - Vim Script - pushed 2026-11-26 - fork - Additions to Vim's bundled Markdown support: link following, table of contents, heading tools. Trimmed from preservim/vim-markdown.
 - [termart](https://github.com/pknull/termart) - Rust - pushed 2026-11-25 - Terminal-based generative art: bonsai trees and animated visualizations
-- AAS - private - HTML - pushed 2026-11-23
+- AAS - private - HTML - pushed 2026-11-23 - Worldbuilding
 - thorne - private - Python - pushed 2026-11-22
-- st - private - C - pushed 2026-11-03
+- st - private - C - pushed 2026-11-03 - suckless st with my patches (ligatures, alpha, gruvbox); upstream is git.suckless.org/st
 - Thallus - private - Shell - pushed 2026-11-03
 - triptych - private - pushed 2026-11-02
 - pk.asha - private - Python - pushed 2026-11-02
@@ -75,12 +75,12 @@ For one-shot ingestion, fetch https://pknull.ai/llms-full.txt, which inlines the
 - [rpg-dice](https://github.com/pknull/rpg-dice) - Python - pushed 2026-10-09 - A simple RPG dice roller
 - [sts2-inscryption](https://github.com/pknull/sts2-inscryption) - C# - pushed 2026-10-07 - Luke Carder: a fan-made Inscryption character mod for Slay the Spire 2 (BaseLib)
 - [pk.botcore](https://github.com/pknull/pk.botcore) - Python - pushed 2026-09-27 - Python bot framework with Claude SDK integration, Discord.py sessions, and command registry
-- wordle - private - Python - pushed 2026-09-16
-- obsbot-cli - private - C++ - pushed 2026-09-16
+- wordle - private - Python - pushed 2026-09-16 - wordle solver
+- obsbot-cli - private - C++ - pushed 2026-09-16 - Standalone CLI for the OBSBOT Tiny 2
 - [rpg-flip](https://github.com/pknull/rpg-flip) - Python - pushed 2026-09-16 - Python random selection library for RPG bots and chance-based game mechanics
 - [ccworkspace](https://github.com/pknull/ccworkspace) - GDScript - pushed 2026-09-16 - Desktop companion that visualizes Claude Code, Codex CLI, and Clawdbot sessions as a virtual office
 - [ccsessionctl](https://github.com/pknull/ccsessionctl) - Rust - pushed 2026-09-16 - archived - TUI for managing Claude Code CLI sessions
-- letterbox - private - JavaScript - pushed 2026-09-15
+- letterbox - private - JavaScript - pushed 2026-09-15 - Browser extension: streaming availability lookup on Letterboxd
 - [barutils](https://github.com/pknull/barutils) - Rust - pushed 2026-08-14 - Lightweight Rust status-bar utilities for i3blocks, Polybar, and Waybar
 - [HideAndGoKill](https://github.com/pknull/HideAndGoKill) - mcfunction - pushed 2026-07-28 - Hide and Go Kill - A hunter vs hunted PvP minigame datapack for Minecraft
 - [mplay](https://github.com/pknull/mplay) - Rust - pushed 2026-01-17 - archived - TUI-based MPRIS music client
