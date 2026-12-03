@@ -407,8 +407,8 @@ img{ max-width: 100%; height: auto; }
 .col-hd a:hover{ color: var(--accent); }
 
 /* ── Home: the three sections ───────────────────────────────── */
-.home-split, .home-split > section + section{ margin-top: clamp(52px, 6vw, 72px); }
-/* Side by side under About. Both columns share the rows for heading, notice and
+.home-split, .home-split > section + section, .home-about{ margin-top: clamp(52px, 6vw, 72px); }
+/* Side by side under the hero. Both columns share the rows for heading, notice and
    list, so the lists start level however the notices wrap. */
 @media (min-width: 821px){
   .home-split{

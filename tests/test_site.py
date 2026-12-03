@@ -645,15 +645,15 @@ class LandingPageTests(unittest.TestCase):
                     target = ROOT / path.lstrip("/")
                     self.assertTrue((target / "index.html" if target.is_dir() else target).is_file(), url)
 
-    def test_the_page_has_about_corkboard_and_projects_in_that_order(self) -> None:
-        self.assertEqual(["about", "corkboard", "projects"], re.findall(r'<section id="([^"]+)"', self.home))
-        self.assertEqual([("01", "About"), ("02", "Corkboard"), ("03", "Projects")],
+    def test_the_page_has_corkboard_projects_and_about_in_that_order(self) -> None:
+        self.assertEqual(["corkboard", "projects", "about"], re.findall(r'<section id="([^"]+)"', self.home))
+        self.assertEqual([("01", "Corkboard"), ("02", "Projects"), ("03", "About")],
                          re.findall(r'data-idx="(\d+)"><h2 id="[^"]+-h2"><em>([^<]+)</em></h2>', self.home))
         about = section(self.home, "about")
-        for kept in ('id="hero-title"', 'id="hero-descriptor"', 'id="hero-last-entry"', 'class="hero-aside"',
-                     'class="about-portrait"', 'class="about-bio"', 'class="link-grid"'):
+        for kept in ('class="about-portrait"', 'class="about-bio"', 'class="link-grid"'):
             self.assertIn(kept, about)
-        for kept in ('id="now-val-now"', 'id="now-val-reading"', 'id="now-val-gaming"', 'id="now-val-building"',
+        for kept in ('id="hero-title"', 'id="hero-descriptor"', 'id="hero-last-entry"', 'class="hero-aside"',
+                     'id="now-val-now"', 'id="now-val-reading"', 'id="now-val-gaming"', 'id="now-val-building"',
                      'id="mode-toggle"', "data-edge-labels="):
             self.assertIn(kept, self.home)
 
@@ -662,17 +662,22 @@ class LandingPageTests(unittest.TestCase):
             nav = re.search(r'<nav class="nb-nav"[^>]*>.*?</nav>', markup, re.S)[0]
             entries = [(anchor["href"], anchor["name"].split(" (")[0]) for anchor in anchors(nav)]
             self.assertEqual([
-                (f"{prefix}#about", "About"), (f"{prefix}#corkboard", "Corkboard"),
-                (f"{prefix}#projects", "Projects"), (RESUME_PIN, "Résumé"),
+                (f"{prefix}#corkboard", "Corkboard"), (f"{prefix}#projects", "Projects"),
+                (f"{prefix}#about", "About"), (RESUME_PIN, "Résumé"),
             ], entries)
+        # A jump lands on the section's own heading: the hero is no part of About.
         for ident in ("about", "projects", "corkboard"):
-            self.assertIn(f'id="{ident}"', self.home)
+            self.assertRegex(section(self.home, ident),
+                             rf'^<section id="{ident}"[^>]*><div class="col-hd [^>]*><h2 id="{ident}-h2">')
 
-    def test_corkboard_and_projects_share_one_band_under_about(self) -> None:
+    def test_corkboard_and_projects_share_one_band_between_the_hero_and_about(self) -> None:
         about = section(self.home, "about")
         corkboard, projects = section(self.home, "corkboard"), section(self.home, "projects")
-        # The band holds the two sections and nothing else; About stays above it, full width.
-        self.assertIn(f'{about}<div class="home-split">{corkboard}{projects}</div>', self.home)
+        # The hero opens the page, the band holds the two lists and nothing else,
+        # and About closes it outside the band, full width.
+        self.assertRegex(self.home, r'<main [^>]*>\s*<section class="hero"')
+        self.assertIn(f'</aside></section><div class="home-split">{corkboard}{projects}</div>{about}', self.home)
+        self.assertRegex(self.home, rf'{re.escape(about)}\s*</main>')
         self.assertEqual(1, self.home.count('class="home-split"'))
         self.assertIn("<div data-board-list>", corkboard)
         rows = re.findall(r'<li class="repo-(?:public|private)">', projects)
@@ -828,7 +833,7 @@ class GeneratedSiteTests(unittest.TestCase):
         home = (ROOT / "index.html").read_text()
         body = section(home, "corkboard")
         self.assertEqual(BUILD.BOARD_URL, re.search(r'data-board="([^"]+)"', body)[1])
-        self.assertIn('data-idx="02"', body)
+        self.assertIn('data-idx="01"', body)
         self.assertIn("open the board", [anchor["name"].split(" (")[0] for anchor in anchors(body)])
         fallback = re.search(r"<div data-board-list>(.*?)</div>", body, re.S)[1]
         self.assertEqual("The list comes from the board, which is open to visitors in the United States only.",
@@ -886,6 +891,8 @@ class GeneratedSiteTests(unittest.TestCase):
         full = (ROOT / "llms-full.txt").read_text()
         humans = (ROOT / "humans.txt").read_text()
         self.assertIn(f"- [Corkboard]({BUILD.BOARD_URL}) - [JSON listing]({BUILD.BOARD_URL}/_host/pins.json)", index)
+        self.assertIn("in three parts: Corkboard, Projects and About.", index)
+        self.assertIn("Shape: one page (Corkboard, Projects, About);", humans)
         written = index.split("## Inventory")[0] + full.split("## Projects")[0] + humans
         for removed in ("## Posts", "posts.json", "feed.xml", "index.md", "index.txt", "/<slug>", "maze",
                         "highlight.js", "multipage", "Notable Projects", "projects.json"):

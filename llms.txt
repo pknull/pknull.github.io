@@ -4,7 +4,7 @@
 
 ## Overview
 
-PKNULL.AI is a single hand-built page in three parts: About, Corkboard and Projects. It is generated from JSON, HTML, CSS, JavaScript and a small Python build step.
+PKNULL.AI is a single hand-built page in three parts: Corkboard, Projects and About. It is generated from JSON, HTML, CSS, JavaScript and a small Python build step.
 
 Everything else lives elsewhere: the code on GitHub, the pages and posts on the board.
 

@@ -9,7 +9,7 @@ LinkedIn: https://www.linkedin.com/in/louisg
 
 /* SITE */
 
-Shape: one page (About, Corkboard, Projects); everything else lives elsewhere
+Shape: one page (Corkboard, Projects, About); everything else lives elsewhere
 Standards: HTML5, CSS3, vanilla JavaScript
 Build: hand-rolled Python build step (bin/build-index.py)
 Source: https://github.com/pknull/pknull.github.io

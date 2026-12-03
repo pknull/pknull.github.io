@@ -458,28 +458,28 @@ def render_home_page(repos, meta):
     )
     about = (
         '<section id="about" class="home-about" aria-labelledby="about-h2">'
-        + hero
-        + section_heading("01", "about", "About")
+        + section_heading("03", "about", "About")
         + render_about(meta)
         + render_link_groups(meta.get("links"))
         + "</section>"
     )
     project_section = (
         '<section id="projects" class="home-projects" aria-labelledby="projects-h2">'
-        + section_heading("03", "projects", "Projects")
+        + section_heading("02", "projects", "Projects")
         + f'<p class="section-note">{PROJECTS_NOTE}</p>'
         + render_repo_list(repos)
         + "</section>"
     )
     corkboard = (
         f'<section id="corkboard" class="col-recent" aria-labelledby="corkboard-h2" data-board="{board}">'
-        + section_heading("02", "corkboard", "Corkboard", f'<a href="{board}">open the board</a>')
+        + section_heading("01", "corkboard", "Corkboard", f'<a href="{board}">open the board</a>')
         + f'<p class="section-note">{CORKBOARD_NOTE}</p>'
         + f'<div data-board-list><p>The list comes from <a href="{board}">the board</a>, which is open to visitors in the United States only.</p></div>'
         + "</section>"
     )
-    # Under About the two lists stand side by side, where the screen is wide enough.
-    return f'{about}<div class="home-split">{corkboard}{project_section}</div>'
+    # Under the hero the two lists stand side by side, where the screen is wide
+    # enough; About closes the page beneath them.
+    return f'{hero}<div class="home-split">{corkboard}{project_section}</div>{about}'
 
 
 def resume_url() -> str:
