@@ -23,13 +23,13 @@
     },
     "private": true,
     "visibility": "private",
-    "description": "UNPUBLISHABLE plan for bravo",
+    "description": "A private plan for bravo",
     "language": "Rust",
     "fork": true,
     "archived": true,
     "pushed_at": "2026-06-01T08:00:00Z",
     "html_url": "https://github.com/example/bravo-hidden",
-    "homepage": "https://unpublishable.example.test/bravo"
+    "homepage": "https://contents.example.test/bravo"
   },
   {
     "name": "charlie",
@@ -69,7 +69,7 @@
     },
     "private": false,
     "visibility": "internal",
-    "description": "UNPUBLISHABLE notes for echo",
+    "description": "Internal notes for echo",
     "language": "Shell",
     "fork": false,
     "archived": false,

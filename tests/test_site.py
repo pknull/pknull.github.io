@@ -218,9 +218,9 @@ class SyncCodingTests(unittest.TestCase):
 
 
 API_ANSWER = ROOT / "tests" / "fixtures" / "repos-api.json"
-PUBLIC_KEYS = {"name", "visibility", "language", "pushed", "description", "fork", "archived", "url"}
-PRIVATE_KEYS = {"name", "visibility", "language", "pushed"}
-SECRET = "UNPUBLISHABLE"
+# Both kinds are listed alike; only a public one has an address.
+PRIVATE_KEYS = {"name", "visibility", "language", "pushed", "description", "fork", "archived"}
+PUBLIC_KEYS = PRIVATE_KEYS | {"url"}
 
 
 class SyncReposTests(unittest.TestCase):
@@ -282,24 +282,27 @@ class SyncReposTests(unittest.TestCase):
         self.assertTrue(repos["delta"]["archived"])
         self.assertIsNone(repos["golf"]["pushed"])
 
-    def test_a_private_repository_is_written_as_name_language_and_date_only(self) -> None:
+    def test_a_private_repository_is_written_as_the_same_listing_without_an_address(self) -> None:
         self.run_main()
         repos = self.written()
-        self.assertEqual({"name": "bravo-hidden", "visibility": "private", "language": "Rust", "pushed": "2026-06-01"},
-                         repos["bravo-hidden"])
+        self.assertEqual({
+            "name": "bravo-hidden", "visibility": "private", "language": "Rust", "pushed": "2026-06-01",
+            "description": "A private plan for bravo", "fork": True, "archived": True,
+        }, repos["bravo-hidden"])
         text = self.script.REPOS_JSON.read_text()
-        self.assertNotIn(SECRET, text)
-        self.assertNotIn("unpublishable", text)
+        # Nothing that leads to the contents: neither its address nor its homepage.
         self.assertNotIn("github.com/example/bravo-hidden", text)
+        self.assertNotIn("contents.example.test", text)
 
     def test_anything_not_plainly_public_is_treated_as_private(self) -> None:
-        unsure = {"name": "unsure", "owner": {"login": "example"}, "description": SECRET, "pushed_at": None}
+        unsure = {"name": "unsure", "owner": {"login": "example"}, "description": "Unsure", "pushed_at": None,
+                  "html_url": "https://github.com/example/unsure"}
         for extra in ({"private": False, "visibility": "internal"}, {"private": True, "visibility": "public"},
                       {"private": False}, {"visibility": "public"}, {}):
             with self.subTest(extra=extra):
                 [record] = self.script.make_records([{**unsure, **extra}], "example")
                 self.assertEqual(PRIVATE_KEYS, set(record))
-                self.assertEqual("private", record["visibility"])
+                self.assertEqual(("private", "Unsure"), (record["visibility"], record["description"]))
 
     def test_only_the_accounts_own_repositories_newest_push_first(self) -> None:
         self.run_main()
@@ -369,20 +372,22 @@ class RepositoryListTests(unittest.TestCase):
     PUBLIC = {"name": "open-one", "visibility": "public", "language": "Python", "pushed": "2026-05-02",
               "description": "Does <one> thing & no more", "fork": False, "archived": False,
               "url": "https://github.com/example/open-one"}
-    # A private record carrying more than it should: the build must not pass it on.
+    # A private record carrying an address it should not: the build must not open it.
     PRIVATE = {"name": "shut-one", "visibility": "private", "language": "Rust", "pushed": "2026-06-01",
-               "description": SECRET, "url": "https://github.com/example/shut-one", "fork": True, "archived": True}
+               "description": "Keeps <two> things", "url": "https://github.com/example/shut-one",
+               "fork": False, "archived": False}
 
     def rows(self, *repos):
         return repo_rows(BUILD.mark_outbound(
             f'<section id="projects">{BUILD.render_repo_list(list(repos))}</section>'))
 
-    def test_a_private_entry_publishes_no_description_and_has_no_link(self) -> None:
+    def test_a_private_entry_shows_its_short_listing_and_has_no_link(self) -> None:
         row = self.rows(self.PRIVATE)["shut-one"]
+        self.assertEqual("2026.06.01 shut-one Keeps <two> things Rust private", words(row))
+        self.assertNotIn("<two>", row)
         self.assertEqual([], anchors(row))
-        self.assertNotIn(SECRET, row)
-        self.assertNotIn("github.com", row)
-        self.assertEqual("2026.06.01 shut-one Rust private", words(row))
+        for absent in ("github.com", "out-mark", ELSEWHERE):
+            self.assertNotIn(absent, row)
 
     def test_a_public_entry_links_out_under_the_outbound_rules(self) -> None:
         row = self.rows(self.PUBLIC)["open-one"]
@@ -395,19 +400,21 @@ class RepositoryListTests(unittest.TestCase):
             "2026.05.02 open-one Does <one> thing & no more Python (opens elsewhere, in a new tab)", anchor["name"])
         self.assertNotIn("<one>", row)
 
-    def test_a_public_entry_without_a_description_shows_none(self) -> None:
-        row = self.rows({**self.PUBLIC, "description": "", "language": None})["open-one"]
-        self.assertNotIn("repo-desc", row)
-        self.assertNotIn("repo-lang", row)
-        self.assertEqual("2026.05.02 open-one", words(row))
+    def test_an_entry_without_a_description_shows_none(self) -> None:
+        for repo, said in ((self.PUBLIC, "2026.05.02 open-one"), (self.PRIVATE, "2026.06.01 shut-one private")):
+            with self.subTest(visibility=repo["visibility"]):
+                row = self.rows({**repo, "description": "", "language": None})[repo["name"]]
+                self.assertNotIn("repo-desc", row)
+                self.assertNotIn("repo-lang", row)
+                self.assertEqual(said, words(row))
 
     def test_fork_and_archived_are_marked_where_they_apply(self) -> None:
-        for fork, archived in ((False, False), (True, False), (False, True), (True, True)):
-            with self.subTest(fork=fork, archived=archived):
-                row = self.rows({**self.PUBLIC, "fork": fork, "archived": archived})["open-one"]
-                self.assertEqual([word for word, applies in (("fork", fork), ("archived", archived)) if applies],
-                                 re.findall(r'<span class="repo-mark">([^<]+)</span>', row))
-        self.assertNotIn("repo-mark", self.rows(self.PRIVATE)["shut-one"])
+        for repo in (self.PUBLIC, self.PRIVATE):
+            for fork, archived in ((False, False), (True, False), (False, True), (True, True)):
+                with self.subTest(visibility=repo["visibility"], fork=fork, archived=archived):
+                    row = self.rows({**repo, "fork": fork, "archived": archived})[repo["name"]]
+                    self.assertEqual([word for word, applies in (("fork", fork), ("archived", archived)) if applies],
+                                     re.findall(r'<span class="repo-mark">([^<]+)</span>', row))
 
     def test_newest_push_comes_first_and_never_pushed_last(self) -> None:
         def at(name, pushed):
@@ -418,7 +425,7 @@ class RepositoryListTests(unittest.TestCase):
         # Within a day the data file's order, which is by the hour, stands.
         self.assertEqual(["new", "same-a", "same-b", "old", "never"], list(rows))
 
-    def test_the_crawler_files_name_a_private_repository_and_nothing_more(self) -> None:
+    def test_the_crawler_files_list_a_private_repository_without_an_address(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             index, full = root / "llms.txt", root / "llms-full.txt"
@@ -427,14 +434,15 @@ class RepositoryListTests(unittest.TestCase):
                 patch.multiple(BUILD, ROOT=root, LLMS_TXT=index, LLMS_FULL_TXT=full),
                 patch("sys.stdout", new_callable=io.StringIO),
             ):
-                BUILD.build_llms_txt([self.PUBLIC, self.PRIVATE])
-                BUILD.build_llms_full_txt([self.PUBLIC, self.PRIVATE])
+                listed = [self.PUBLIC, {**self.PRIVATE, "fork": True, "archived": True}]
+                BUILD.build_llms_txt(listed)
+                BUILD.build_llms_full_txt(listed)
             for target in (index, full):
                 with self.subTest(file=target.name):
                     text = target.read_text()
-                    self.assertNotIn(SECRET, text)
                     self.assertNotIn("github.com/example/shut-one", text)
-                    self.assertIn("\n- shut-one - private - Rust - pushed 2026-06-01\n", text)
+                    self.assertIn("\n- shut-one - private - Rust - pushed 2026-06-01 - fork - archived - "
+                                  "Keeps <two> things\n", text)
                     self.assertIn("\n- [open-one](https://github.com/example/open-one) - Python - pushed 2026-05-02 - "
                                   "Does <one> thing & no more\n", text)
                     self.assertLess(text.index("shut-one"), text.index("open-one"))
@@ -486,7 +494,7 @@ DATA_FILES = ("meta.json", "coding.json", "gaming.json", "reading.json")
 LOCAL_ONLY = {".git", ".asha", ".claude", ".idea", "Memory", "Work", "node_modules", "__pycache__"}
 ELSEWHERE = "opens elsewhere"
 
-PROJECTS_NOTE = "Public ones open on GitHub, where the code lives; private ones are only named."
+PROJECTS_NOTE = "Public ones open on GitHub, where the code lives; private ones have no link."
 CORKBOARD_NOTE = "These open on a board I host myself. It answers visitors in the United States only."
 
 class AnchorParser(HTMLParser):
@@ -695,18 +703,17 @@ class LandingPageTests(unittest.TestCase):
         for repo in repos:
             with self.subTest(repository=repo["name"]):
                 row = rows[repo["name"]]
-                said = [(repo["pushed"] or "").replace("-", "."), repo["name"]]
+                said = [(repo["pushed"] or "").replace("-", "."), repo["name"], repo["description"], repo["language"],
+                        "fork" if repo["fork"] else "", "archived" if repo["archived"] else ""]
                 if repo["visibility"] == "public":
-                    said += [repo["description"], repo["language"],
-                             "fork" if repo["fork"] else "", "archived" if repo["archived"] else ""]
                     self.assertEqual([repo["url"]], [anchor["href"] for anchor in anchors(row)])
                     self.assertRegex(repo["url"], r"\Ahttps://github\.com/pknull/[\w.-]+\Z")
                 else:
-                    said += [repo["language"], "private"]
+                    said.append("private")
                     self.assertEqual([], anchors(row))
                 self.assertEqual(" ".join(" ".join(filter(None, said)).split()), words(row))
 
-    def test_the_committed_list_holds_nothing_more_about_a_private_repository(self) -> None:
+    def test_the_committed_list_gives_no_private_repository_an_address(self) -> None:
         repos = committed_repos()
         self.assertTrue(repos)
         for repo in repos:
@@ -855,6 +862,9 @@ class GeneratedSiteTests(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertIn("https://pknull.ai/repos.json", text)
                 self.assertIn("private", text)
+        for withheld in ("named only", "only named", "no description"):
+            with self.subTest(claim=withheld):
+                self.assertNotIn(withheld, " ".join((written + full.split("## Projects")[1].split("\n- ")[0]).split()))
         self.assertEqual(["Site Overview", "Projects", "Corkboard", "Résumé"], re.findall(r"^## (.+)$", full, re.M))
         listed = {
             "llms.txt": index.split("### Projects\n")[1],
@@ -868,7 +878,9 @@ class GeneratedSiteTests(unittest.TestCase):
                     if repo["visibility"] == "public":
                         self.assertTrue(line.startswith(f"- [{repo['name']}]({repo['url']}) - "), line)
                     else:
-                        parts = [repo["name"], "private", repo["language"], repo["pushed"] and f"pushed {repo['pushed']}"]
+                        parts = [repo["name"], "private", repo["language"], repo["pushed"] and f"pushed {repo['pushed']}",
+                                 repo["fork"] and "fork", repo["archived"] and "archived",
+                                 BUILD.asciify_punctuation(repo["description"])]
                         self.assertEqual("- " + " - ".join(filter(None, parts)), line)
 
     def test_resume_page_is_gone(self) -> None:
@@ -967,8 +979,9 @@ class GeneratorEdgeCaseTests(unittest.TestCase):
 
     def test_the_building_notes_say_the_list_is_synced_by_hand(self) -> None:
         notes = " ".join((ROOT / "BUILDING.md").read_text().split())
-        for said in ("python3 bin/sync-repos.py", "by hand", "before a push", "private"):
+        for said in ("python3 bin/sync-repos.py", "by hand", "before a push", "private", "description"):
             self.assertIn(said, notes)
+        self.assertNotIn("nothing else", notes)
 
     def test_security_expiry_handles_leap_day(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

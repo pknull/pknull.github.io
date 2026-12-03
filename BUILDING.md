@@ -13,9 +13,9 @@ site's GitHub user, since only that login can see the private repositories:
     python3 bin/build-index.py
     python3 -m unittest discover -s tests
 
-Read the changes to `repos.json` before a push. It is public: every name in it
-will be. For a private repository the script writes the name, main language and
-date of the last push, and nothing else.
+Read the changes to `repos.json` before a push. It is public: every name and
+description in it will be, private repositories' included. Each repository gets
+the same short listing; a private one is marked and has no address.
 
 No scheduled job runs `bin/sync-repos.py`. The hourly jobs sync reading, gaming
 and the "building" entry, and leave `repos.json` alone.

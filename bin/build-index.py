@@ -82,7 +82,7 @@ OUTBOUND = (
     '<span class="sr-only"> (opens elsewhere, in a new tab)</span>'
 )
 
-PROJECTS_NOTE = "Public ones open on GitHub, where the code lives; private ones are only named."
+PROJECTS_NOTE = "Public ones open on GitHub, where the code lives; private ones have no link."
 CORKBOARD_NOTE = "These open on a board I host myself. It answers visitors in the United States only."
 
 
@@ -236,8 +236,6 @@ def repo_address(repo):
 
 
 def repo_marks(repo):
-    if not is_public(repo):
-        return []
     return [word for word in ("fork", "archived") if repo.get(word)]
 
 
@@ -261,7 +259,7 @@ def asciify_punctuation(text: str) -> str:
 
 
 def _render_llms_repo(repo) -> str:
-    """One line for a repository; for a private one no description and no address."""
+    """One line for a repository; for a private one no address."""
     address = repo_address(repo)
     pushed = repo.get("pushed")
     bits = [
@@ -270,7 +268,7 @@ def _render_llms_repo(repo) -> str:
         repo.get("language"),
         f"pushed {pushed}" if pushed else None,
         *repo_marks(repo),
-        asciify_punctuation(repo.get("description") or "") if is_public(repo) else None,
+        asciify_punctuation(repo.get("description") or ""),
     ]
     return "- " + " - ".join(bit for bit in bits if bit)
 
@@ -326,7 +324,7 @@ def build_llms_full_txt(repos, *, meta=None):
 
     if repos:
         sections.append("\n## Projects\n")
-        sections.append("The GitHub repositories, newest push first. Private ones are named only.\n")
+        sections.append("The GitHub repositories, newest push first. Private ones are listed without a link.\n")
         sections.extend(_render_llms_repo(repo) for repo in ordered_repos(repos))
 
     sections.append("\n## Corkboard\n")
@@ -342,10 +340,10 @@ def build_llms_full_txt(repos, *, meta=None):
 
 
 def render_repo_row(repo):
-    """A row like the board's. A private repository gets no link and no description."""
+    """A row like the board's. A private repository says so and gets no link."""
     public = is_public(repo)
     title = f'<span class="repo-name">{html.escape(repo["name"])}</span>'
-    if public and repo.get("description"):
+    if repo.get("description"):
         title += f' <span class="repo-desc">{html.escape(repo["description"])}</span>'
     tags = []
     if repo.get("language"):

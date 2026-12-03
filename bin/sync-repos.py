@@ -4,10 +4,11 @@
 Run by hand, on a machine where `gh` is logged in as the meta.json GitHub user:
 only that login can see the private repositories. No scheduled job runs this.
 
-repos.json is published, so the rule about private repositories is applied
-here: for anything not plainly public only the name, the main language and the
-date of the last push are written, never the description or an address. The
-`gh` command does its own signing in; this script handles no credential.
+repos.json is published. Every repository gets the same short listing: name,
+description, main language, date of the last push, and whether it is a fork or
+archived. Only a plainly public one also gets its address; nothing that leads
+into a private one is written. The `gh` command does its own signing in; this
+script handles no credential.
 
 On any failure or doubtful answer repos.json is left as it was.
 """
@@ -70,16 +71,13 @@ def make_record(item, owner):
         'visibility': 'private',
         'language': item.get('language'),
         'pushed': datetime.fromisoformat(pushed.replace('Z', '+00:00')).date().isoformat() if pushed else None,
+        'description': ' '.join((item.get('description') or '').split()),
+        'fork': bool(item.get('fork')),
+        'archived': bool(item.get('archived')),
     }
     # Public only when GitHub says so both ways; "internal" and silence are not.
     if item.get('private') is False and item.get('visibility') == 'public':
-        record.update(
-            visibility='public',
-            description=' '.join((item.get('description') or '').split()),
-            fork=bool(item.get('fork')),
-            archived=bool(item.get('archived')),
-            url=f'https://github.com/{owner}/{name}',
-        )
+        record.update(visibility='public', url=f'https://github.com/{owner}/{name}')
     return record
 
 
