@@ -15,7 +15,6 @@
         "href": "https://github.com/pknull/asha"
       }
     ],
-    "body": "projects/asha.md",
     "featured": true,
     "etymology": {
       "word": "Asha",
@@ -54,7 +53,6 @@
         "href": "https://github.com/pknull/thallus-core"
       }
     ],
-    "body": "projects/thallus.md",
     "featured": true,
     "etymology": {
       "word": "thallus",
@@ -71,7 +69,6 @@
     ],
     "lede": "A cosmic horror novel in long-form revision. Reality stays mundane; the protagonist's experience of it does not.",
     "links": [],
-    "body": "projects/hush.md",
     "featured": true,
     "etymology": {
       "word": "Hush",
@@ -93,7 +90,6 @@
         "href": "https://github.com/pknull/pk.botcore"
       }
     ],
-    "body": "projects/botcore.md",
     "featured": false,
     "etymology": {
       "word": "bot + core",
@@ -115,7 +111,6 @@
         "href": "https://github.com/pknull/termart"
       }
     ],
-    "body": "projects/termart.md",
     "featured": false,
     "etymology": {
       "word": "terminal + art",
@@ -142,7 +137,6 @@
         "href": "https://github.com/pknull/ccworkspace"
       }
     ],
-    "body": "projects/cc-helpers.md",
     "featured": false,
     "etymology": {
       "word": "cc",
@@ -160,7 +154,7 @@
       "Python",
       "CSS"
     ],
-    "lede": "The site itself: a hand-built workshop index and front door to the board, generated as a static multipage site from Markdown, JSON, and a small Python build step.",
+    "lede": "The site itself: one hand-built landing page about PK, with doors out to the code on GitHub and to the board, generated from JSON by a small Python build step.",
     "links": [
       {
         "label": "github",
@@ -171,7 +165,6 @@
         "href": "https://pknull.ai/"
       }
     ],
-    "body": "projects/pknull-ai.md",
     "featured": true,
     "etymology": {
       "word": "null",
@@ -201,7 +194,6 @@
         "href": "https://github.com/pknull/rpg-card"
       }
     ],
-    "body": "projects/rpg-tools.md",
     "featured": false,
     "etymology": {
       "word": "RPG",
@@ -228,7 +220,6 @@
         "href": "https://github.com/pknull/HideAndGoKill"
       }
     ],
-    "body": "projects/minecraft.md",
     "featured": false,
     "etymology": {
       "word": "mine + craft",
@@ -250,7 +241,6 @@
         "href": "https://github.com/pknull/mplay"
       }
     ],
-    "body": "projects/mplay.md",
     "featured": false,
     "etymology": {
       "word": "m + play",

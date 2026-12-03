@@ -24,15 +24,9 @@
 
   var MODES = ['auto', 'light', 'dark'];
   var modeToggleBtn = document.getElementById('mode-toggle');
-  var hljsTheme = document.getElementById('hljs-theme');
   var prefersDarkMq = window.matchMedia('(prefers-color-scheme: dark)');
   var currentMode = getStoredMode();
   var CACHE_VERSION = (document.querySelector('meta[name="build-id"]') || {}).content || 'dev';
-  var HLJS_THEMES = {
-    dark: { href: '/css/hljs-dark.css' },
-    light: { href: '/css/hljs-light.css' }
-  };
-  var mermaidLoaded = false;
 
   function getStoredMode() {
     var value = localStorage.getItem('pk-mode');
@@ -44,33 +38,6 @@
     return mode;
   }
 
-  function isDarkResolved() {
-    return document.documentElement.getAttribute('data-mode') === 'dark';
-  }
-
-  function setHighlightTheme(isDark) {
-    if (!hljsTheme) return;
-    hljsTheme.disabled = false;
-    hljsTheme.href = (isDark ? HLJS_THEMES.dark.href : HLJS_THEMES.light.href) + '?v=' + CACHE_VERSION;
-  }
-
-  function updateMermaidTheme(isDark) {
-    if (!mermaidLoaded || !window.mermaid) return;
-    mermaid.initialize({ startOnLoad: false, theme: isDark ? 'dark' : 'default' });
-    var diagrams = document.querySelectorAll('.mermaid');
-    if (!diagrams.length) return;
-    diagrams.forEach(function(el) {
-      var src = el.getAttribute('data-mermaid-source');
-      if (!src) return;
-      var fresh = document.createElement('div');
-      fresh.className = 'mermaid';
-      fresh.setAttribute('data-mermaid-source', src);
-      fresh.textContent = src;
-      el.replaceWith(fresh);
-    });
-    mermaid.run({ nodes: document.querySelectorAll('.mermaid') });
-  }
-
   function applyMode(mode) {
     var resolved = resolveMode(mode);
     if (resolved === 'dark') {
@@ -78,12 +45,10 @@
     } else {
       document.documentElement.removeAttribute('data-mode');
     }
-    setHighlightTheme(resolved === 'dark');
     if (modeToggleBtn) {
       modeToggleBtn.textContent = mode.toUpperCase();
       modeToggleBtn.setAttribute('aria-label', 'Color mode: ' + mode + '. Click to cycle.');
     }
-    updateMermaidTheme(resolved === 'dark');
   }
 
   applyMode(currentMode);
@@ -164,147 +129,30 @@
     };
   }
 
-  function copyToClipboard(text, onSuccess, onError) {
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(onSuccess).catch(function() {
-        fallbackCopy(text, onSuccess, onError);
-      });
-      return;
-    }
-    fallbackCopy(text, onSuccess, onError);
+  // The mark and the spoken note every link off the site carries. The build
+  // gives the same pair to the links it writes.
+  var OUTBOUND_MARK = '\u2197\uFE0E';
+  var OUTBOUND_NOTE = ' (opens elsewhere, in a new tab)';
+
+  function textSpan(className, text) {
+    var span = document.createElement('span');
+    span.className = className;
+    span.textContent = text;
+    return span;
   }
 
-  function fallbackCopy(text, onSuccess, onError) {
-    var textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    textarea.style.pointerEvents = 'none';
-    document.body.appendChild(textarea);
-    textarea.select();
-    try {
-      var success = document.execCommand('copy');
-      if (success) onSuccess(); else onError();
-    } catch (e) {
-      onError();
-    }
-    document.body.removeChild(textarea);
+  function isOutbound(href) {
+    return typeof href === 'string' && /^https?:\/\//i.test(href);
   }
 
-  function addCodeCopyButtons(scope) {
-    var root = scope || document;
-    root.querySelectorAll('pre > code').forEach(function(code) {
-      var pre = code.parentElement;
-      if (pre.querySelector('.code-toolbar')) return;
-
-      var toolbar = document.createElement('div');
-      toolbar.className = 'code-toolbar';
-
-      var copyBtn = document.createElement('button');
-      copyBtn.className = 'code-copy';
-      copyBtn.textContent = 'copy';
-      copyBtn.setAttribute('aria-label', 'Copy code to clipboard');
-      copyBtn.onclick = function() {
-        copyToClipboard(
-          code.textContent,
-          function() {
-            copyBtn.textContent = 'copied';
-            copyBtn.classList.add('copied');
-            setTimeout(function() {
-              copyBtn.textContent = 'copy';
-              copyBtn.classList.remove('copied');
-            }, 1500);
-          },
-          function() {
-            copyBtn.textContent = 'failed';
-            showToast('Failed to copy to clipboard', 'error');
-            setTimeout(function() {
-              copyBtn.textContent = 'copy';
-            }, 1500);
-          }
-        );
-      };
-
-      var expandBtn = document.createElement('button');
-      expandBtn.className = 'code-expand';
-      expandBtn.textContent = 'expand';
-      expandBtn.setAttribute('aria-label', 'Toggle full width');
-      expandBtn.onclick = function() {
-        pre.classList.toggle('expanded');
-        expandBtn.textContent = pre.classList.contains('expanded') ? 'collapse' : 'expand';
-      };
-
-      toolbar.appendChild(copyBtn);
-      toolbar.appendChild(expandBtn);
-      pre.appendChild(toolbar);
-    });
-  }
-
-  function setLazyImages(scope) {
-    var root = scope || document;
-    root.querySelectorAll('img').forEach(function(img) {
-      if (!img.hasAttribute('loading')) img.loading = 'lazy';
-    });
-  }
-
-  function markExternalLinks(scope) {
-    var root = scope || document;
-    var here = window.location.hostname;
-    root.querySelectorAll('a[href]').forEach(function(a) {
-      var href = a.getAttribute('href');
-      if (!href) return;
-      if (a.hasAttribute('target')) return;
-      var lower = href.toLowerCase();
-      if (lower[0] === '#' || lower[0] === '/' || lower.indexOf('javascript:') === 0) return;
-      var external = false;
-      if (lower.indexOf('mailto:') === 0 || lower.indexOf('tel:') === 0 || lower.indexOf('sms:') === 0) {
-        return;
-      } else if (/^https?:\/\//i.test(href)) {
-        try {
-          external = new URL(href).hostname !== here;
-        } catch (e) {
-          external = true;
-        }
-      }
-      if (!external) return;
-      a.target = '_blank';
-      var rel = (a.getAttribute('rel') || '').split(/\s+/).filter(Boolean);
-      if (rel.indexOf('noopener') === -1) rel.push('noopener');
-      if (rel.indexOf('noreferrer') === -1) rel.push('noreferrer');
-      a.setAttribute('rel', rel.join(' '));
-    });
-  }
-
-  function loadMermaid(callback) {
-    if (mermaidLoaded) {
-      callback();
-      return;
-    }
-    var script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
-    script.onload = function() {
-      mermaidLoaded = true;
-      mermaid.initialize({ startOnLoad: false, theme: isDarkResolved() ? 'dark' : 'default' });
-      callback();
-    };
-    document.head.appendChild(script);
-  }
-
-  function processMermaidBlocks(scope) {
-    var root = scope || document;
-    var blocks = root.querySelectorAll('code.language-mermaid');
-    if (!blocks.length) return;
-    blocks.forEach(function(block) {
-      var pre = block.parentElement;
-      var div = document.createElement('div');
-      div.className = 'mermaid';
-      div.setAttribute('data-mermaid-source', block.textContent);
-      div.textContent = block.textContent;
-      pre.replaceWith(div);
-    });
-    loadMermaid(function() {
-      mermaid.run({ nodes: root.querySelectorAll('.mermaid') });
-    });
+  // `noopener` only: the board uses the referrer for its own link back.
+  function openElsewhere(link, markHost) {
+    link.target = '_blank';
+    link.rel = 'noopener';
+    var mark = textSpan('out-mark', OUTBOUND_MARK);
+    mark.setAttribute('aria-hidden', 'true');
+    (markHost || link).appendChild(mark);
+    link.appendChild(textSpan('sr-only', OUTBOUND_NOTE));
   }
 
   var fetchCache = {};
@@ -355,17 +203,14 @@
       var link = document.createElement('a');
       link.href = pin.url;
       link.title = typeof pin.description === 'string' ? pin.description : '';
-      var cells = entry.published ? [['pl-date', entry.published.replace(/-/g, '.')]] : [];
-      cells.push(['pl-title', entry.title]);
-      cells.push(['pl-tag', pin.access === 'public' ? '→'
+      if (entry.published) link.appendChild(textSpan('pl-date', entry.published.replace(/-/g, '.')));
+      link.appendChild(textSpan('pl-title', entry.title));
+      // A page anyone can open carries the outbound mark alone.
+      var tag = textSpan('pl-tag', pin.access === 'public' ? ''
         : pin.access === 'code' ? 'code needed'
-        : pin.access === 'people' ? 'sign-in needed' : 'private']);
-      cells.forEach(function(cell) {
-        var span = document.createElement('span');
-        span.className = cell[0];
-        span.textContent = cell[1];
-        link.appendChild(span);
-      });
+        : pin.access === 'people' ? 'sign-in needed' : 'private');
+      link.appendChild(tag);
+      openElsewhere(link, tag);
       row.appendChild(link);
       list.appendChild(row);
     });
@@ -408,36 +253,10 @@
         content.replaceChildren.apply(content, boardGroup('Pages', pages).concat(boardGroup('Posts', posts)));
         var lastEntry = document.getElementById('hero-last-entry');
         if (lastEntry) lastEntry.textContent = age ? ' · LAST ENTRY ' + age.toUpperCase() : '';
-        markExternalLinks(content);
       })
       .catch(function() {
         // Keep the static explanation when the board cannot supply its list.
       });
-  }
-
-  function pathFromHash(hashValue) {
-    if (!hashValue || hashValue === '#' || hashValue === '#/') return '/';
-    if (hashValue.indexOf('#/') === 0) {
-      var raw = hashValue.slice(2).replace(/^\/+|\/+$/g, '');
-      if (!raw) return '/';
-      if (raw === 'blog' || raw.indexOf('blog:') === 0 || raw.indexOf('post/') === 0) return '/';
-      if (raw === 'projects') return '/projects/';
-      if (raw.indexOf('projects/') === 0) return '/projects/' + raw.slice(9).replace(/\/+$/g, '') + '/';
-      return null;
-    }
-    var rawLegacy = hashValue.replace(/^#/, '');
-    if (!rawLegacy || rawLegacy === 'main') return null;
-    if (rawLegacy === 'blog' || rawLegacy.indexOf('blog:') === 0 || rawLegacy.indexOf('post/') === 0) return '/';
-    if (rawLegacy === 'meta') return '/';
-    if (rawLegacy === 'asha') return '/projects/asha/';
-    if (rawLegacy === 'thallus') return '/projects/thallus/';
-    return null;
-  }
-
-  function normalizeInternalHref(href) {
-    if (!href) return href;
-    if (href.charAt(0) === '#') return pathFromHash(href) || href;
-    return href;
   }
 
   var WMO_LABELS = {
@@ -668,6 +487,25 @@
     });
   }
 
+  // One status entry: a link out when the data names an address elsewhere,
+  // plain words otherwise, so an old record cannot point at a page that is gone.
+  function paintNowItem(element, words, href) {
+    var outbound = isOutbound(href);
+    var signature = words.textContent + '|' + (outbound ? href : '');
+    if (element.dataset.sig === signature) return;
+    element.innerHTML = '';
+    if (outbound) {
+      var link = document.createElement('a');
+      link.href = href;
+      link.appendChild(words);
+      openElsewhere(link);
+      element.appendChild(link);
+    } else {
+      element.appendChild(words);
+    }
+    element.dataset.sig = signature;
+  }
+
   function renderNowStrip(meta, reading, gaming, coding) {
     var nowEl = document.getElementById('now-val-now');
     var readingEl = document.getElementById('now-val-reading');
@@ -681,67 +519,27 @@
 
       if (readingEl) {
         var title = (reading && reading.title) || now.reading || '';
-        var url = reading && reading.url;
         if (title) {
-          var readingSig = 'r|' + title + '|' + (url || '');
-          if (readingEl.dataset.sig !== readingSig) {
-            readingEl.innerHTML = '';
-            var em = document.createElement('em');
-            em.textContent = title;
-            if (url) {
-              var link = document.createElement('a');
-              link.href = normalizeInternalHref(url);
-              link.target = '_blank';
-              link.rel = 'noopener noreferrer';
-              link.appendChild(em);
-              readingEl.appendChild(link);
-            } else {
-              readingEl.appendChild(em);
-            }
-            readingEl.dataset.sig = readingSig;
-          }
+          var book = document.createElement('em');
+          book.className = 'now-text';
+          book.textContent = title;
+          paintNowItem(readingEl, book, reading && reading.url);
         }
       }
 
       if (gamingEl) {
         var gamingLabel = (gaming && gaming.label) || (now.gaming && now.gaming.label) || '';
-        var gamingRawHref = (gaming && gaming.href) || (now.gaming && now.gaming.href) || '';
         if (gamingLabel) {
-          var gamingHref = normalizeInternalHref(gamingRawHref || '#');
-          var gamingSig = 'g|' + gamingLabel + '|' + gamingHref;
-          if (gamingEl.dataset.sig !== gamingSig) {
-            var gamingLink = document.createElement('a');
-            gamingLink.href = gamingHref;
-            if (/^https?:\/\//i.test(gamingHref)) {
-              gamingLink.target = '_blank';
-              gamingLink.rel = 'noopener noreferrer';
-            }
-            gamingLink.textContent = gamingLabel;
-            gamingEl.innerHTML = '';
-            gamingEl.appendChild(gamingLink);
-            gamingEl.dataset.sig = gamingSig;
-          }
+          paintNowItem(gamingEl, textSpan('now-text', gamingLabel),
+            (gaming && gaming.href) || (now.gaming && now.gaming.href));
         }
       }
 
       if (buildingEl) {
         var buildingLabel = (coding && coding.label) || (now.building && now.building.label) || '';
-        var buildingRawHref = (coding && coding.href) || (now.building && now.building.href) || '';
         if (buildingLabel) {
-          var buildingHref = normalizeInternalHref(buildingRawHref || '#');
-          var buildingSig = 'b|' + buildingLabel + '|' + buildingHref;
-          if (buildingEl.dataset.sig !== buildingSig) {
-            var buildingLink = document.createElement('a');
-            buildingLink.href = buildingHref;
-            if (/^https?:\/\//i.test(buildingHref)) {
-              buildingLink.target = '_blank';
-              buildingLink.rel = 'noopener noreferrer';
-            }
-            buildingLink.textContent = buildingLabel;
-            buildingEl.innerHTML = '';
-            buildingEl.appendChild(buildingLink);
-            buildingEl.dataset.sig = buildingSig;
-          }
+          paintNowItem(buildingEl, textSpan('now-text', buildingLabel),
+            (coding && coding.href) || (now.building && now.building.href));
         }
       }
 
@@ -924,13 +722,6 @@
   seedNowStrip();
 
   document.addEventListener('DOMContentLoaded', function() {
-    var mainEl = document.getElementById('main');
-
-    setLazyImages(document);
-    markExternalLinks(document);
-    processMermaidBlocks(mainEl || document);
-    if (window.hljs) hljs.highlightAll();
-    addCodeCopyButtons(mainEl || document);
     initNowStrip();
     initHeroRotations();
     initBoard();

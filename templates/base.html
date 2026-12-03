@@ -22,33 +22,6 @@
   </script>
 
   <script>
-    (function() {
-      function routePathFromHash(hash) {
-        if (!hash || hash === '#' || hash === '#main') return null;
-        if (hash.indexOf('#/') === 0) {
-          var raw = hash.slice(2).replace(/^\/+|\/+$/g, '');
-          if (!raw) return '/';
-          if (raw === 'blog' || raw.indexOf('blog:') === 0 || raw.indexOf('post/') === 0) return '/';
-          if (raw === 'projects') return '/projects/';
-          if (raw.indexOf('projects/') === 0) return '/projects/' + raw.slice(9).replace(/\/+$/, '') + '/';
-          return null;
-        }
-
-        var rawLegacy = hash.slice(1);
-        if (!rawLegacy || rawLegacy === 'main') return null;
-        if (rawLegacy === 'blog' || rawLegacy.indexOf('blog:') === 0 || rawLegacy.indexOf('post/') === 0) return '/';
-        if (rawLegacy === 'meta') return '/';
-        if (rawLegacy === 'asha') return '/projects/asha/';
-        if (rawLegacy === 'thallus') return '/projects/thallus/';
-        return null;
-      }
-
-      var path = routePathFromHash(window.location.hash);
-      if (path) window.location.replace(path + window.location.search);
-    })();
-  </script>
-
-  <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     var gaLoaded = false;
@@ -79,7 +52,7 @@
 
   <meta property="og:title" content="{{ full_title }}">
   <meta property="og:description" content="{{ description }}">
-  <meta property="og:type" content="{{ og_type }}">
+  <meta property="og:type" content="website">
   <meta property="og:url" content="{{ canonical }}">
   <meta property="og:image" content="{{ og_image }}">
   {% if og_image_width and og_image_height %}<meta property="og:image:width" content="{{ og_image_width }}">
@@ -102,8 +75,6 @@
   <link rel="stylesheet" href="/css/_fonts.css?v={{ build_id }}">
   <link rel="stylesheet" href="/css/shell.css?v={{ build_id }}">
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
-  <link id="hljs-theme" rel="stylesheet" href="/css/hljs-light.css?v={{ build_id }}" disabled>
-  <script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous"></script>
   <noscript><style>.now-strip,.consent-banner{display:none!important}</style></noscript>
   {{ json_ld | safe }}
 </head>
@@ -163,18 +134,18 @@
       <span class="brand-domain">.ai</span>
     </a>
     <nav class="nb-nav" aria-label="Main">
-      <a href="/" data-route="home"{% if nav == 'home' %} class="on" aria-current="page"{% endif %}>Home</a>
-      <a href="{{ board_url }}" data-route="board">Board</a>
-      <a href="/projects/" data-route="projects"{% if nav == 'projects' %} class="on" aria-current="page"{% endif %}>Projects</a>
+      <a href="{{ anchor_base }}#about" data-route="about">About</a>
+      <a href="{{ anchor_base }}#projects" data-route="projects">Projects</a>
+      <a href="{{ anchor_base }}#corkboard" data-route="corkboard">Corkboard</a>
       <a href="{{ resume_url }}" data-route="resume">Résumé</a>
     </nav>
     <div class="nb-meta">
-      {% if markdown_url %}<a class="raw-md" href="{{ markdown_url }}" rel="alternate" type="text/markdown" aria-label="View this page as Markdown">MACHINE</a>{% endif %}
+      <a class="raw-md" href="/llms.txt" rel="alternate" type="text/markdown" aria-label="View this site as Markdown">MACHINE</a>
       <button id="mode-toggle" class="mode-toggle" type="button" aria-label="Cycle color mode">AUTO</button>
     </div>
   </header>
 
-  <main id="main" class="{{ main_class }}" tabindex="-1" data-page-kind="{{ page_kind }}"{% if edge_label %} data-edge-label="{{ edge_label }}" data-edge-labels="{{ edge_labels }}"{% endif %}>
+  <main id="main" class="main" tabindex="-1" data-page-kind="{{ page_kind }}"{% if edge_label %} data-edge-label="{{ edge_label }}" data-edge-labels="{{ edge_labels }}"{% endif %}>
     {{ main_html | safe }}
   </main>
 
@@ -194,7 +165,7 @@
       <div class="footer-icons">
         <img loading="lazy" src="/images/pk-glyph.svg" alt="" width="32" height="32">
         <img loading="lazy" src="/images/null.svg" alt="" width="32" height="32">
-        <a href="/maze/" aria-label="Enter the Dreadful Engine"><img loading="lazy" src="/images/aas-sigil.svg" alt="" width="32" height="32"></a>
+        <img loading="lazy" src="/images/aas-sigil.svg" alt="" width="32" height="32">
         <img loading="lazy" src="/images/pookimon.svg" alt="" width="32" height="32">
       </div>
     </div>

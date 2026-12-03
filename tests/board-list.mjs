@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
-const template = readFileSync(new URL('../templates/base.html', import.meta.url), 'utf8');
 const board = 'https://example.test/board';
 const fallbackText = 'The list comes from the board, which is open to visitors in the United States only.';
 
@@ -30,6 +29,8 @@ class Element {
   }
   appendChild(child) { this.children.push(child); return child; }
   replaceChildren(...children) { this.children = children; }
+  // The visible words: its own text followed by that of anything not hidden from sight.
+  get words() { return this.textContent + this.children.filter(child => !['out-mark', 'sr-only'].includes(child.className)).map(child => child.words).join(''); }
   querySelectorAll(selector) {
     const descendants = this.children.flatMap(child => [child, ...child.querySelectorAll('*')]);
     if (selector === '*') return descendants;
@@ -44,7 +45,7 @@ class Element {
 
 const noon = '2026-01-04T12:00:00';
 
-async function run({ pins = [], status = 200, payload, networkError, badJSON, kind = 'home', codingHref, now = noon } = {}) {
+async function run({ pins = [], status = 200, payload, networkError, badJSON, kind = 'home', data, now = noon } = {}) {
   const frozenTime = new Date(now).getTime();
   class FixedDate extends Date { static now() { return frozenTime; } }
   const section = new Element('section', { 'data-board': board });
@@ -55,10 +56,15 @@ async function run({ pins = [], status = 200, payload, networkError, badJSON, ki
   section.appendChild(content);
   const hero = new Element('span');
   const main = new Element('main', { 'data-page-kind': kind });
-  const building = new Element('span');
-  building.allowClear = true;
+  const strip = {};
   const ids = { main, 'hero-last-entry': hero };
-  if (codingHref) ids['now-val-building'] = building;
+  if (data) {
+    for (const key of ['reading', 'gaming', 'building']) {
+      strip[key] = new Element('span');
+      strip[key].allowClear = true;
+      ids['now-val-' + key] = strip[key];
+    }
+  }
   const document = new Element('document');
   document.documentElement = new Element('html');
   document.createElement = tag => new Element(tag);
@@ -83,8 +89,8 @@ async function run({ pins = [], status = 200, payload, networkError, badJSON, ki
       calls.push(args);
       const url = args[0];
       if (url.startsWith('/')) {
-        assert.ok(codingHref, 'Only the home board should fetch in this fixture');
-        return { ok: true, json: async () => url.startsWith('/coding.json') ? { label: 'Building', href: codingHref } : {} };
+        assert.ok(data, 'Only the home board should fetch in this fixture');
+        return { ok: true, json: async () => data[url.slice(1, url.indexOf('.json'))] || {} };
       }
       if (networkError) throw new Error('offline');
       return { status, json: async () => {
@@ -95,7 +101,7 @@ async function run({ pins = [], status = 200, payload, networkError, badJSON, ki
   });
   listeners.DOMContentLoaded();
   await new Promise(resolve => setImmediate(resolve));
-  return { content, fallback, hero, calls, building };
+  return { content, fallback, hero, calls, strip };
 }
 
 const pin = (name, published = null, access = 'public') => ({
@@ -115,7 +121,7 @@ function groups(content) {
       const [link] = row.children;
       assert.equal(link.tagName, 'a');
       const cell = name => link.children.find(child => child.className === name);
-      return { link, date: cell('pl-date'), title: cell('pl-title').textContent, tag: cell('pl-tag').textContent };
+      return { link, date: cell('pl-date'), title: cell('pl-title').words, tag: cell('pl-tag').words };
     })]);
   }
   return found;
@@ -162,17 +168,17 @@ await rule('a restricted page sits among the others and is marked with what open
   ] });
   const [pages, posts] = groups(content);
   assert.deepEqual(pages[1].map(row => [row.title, row.tag]), [
-    ['Alpha', '→'], ['Bravo', 'code needed'], ['Charlie', 'sign-in needed'], ['Delta', '→'], ['Echo', 'private']
+    ['Alpha', ''], ['Bravo', 'code needed'], ['Charlie', 'sign-in needed'], ['Delta', ''], ['Echo', 'private']
   ]);
-  assert.deepEqual(posts[1].map(row => [row.title, row.tag]), [['locked post', 'code needed'], ['open post', '→']]);
+  assert.deepEqual(posts[1].map(row => [row.title, row.tag]), [['locked post', 'code needed'], ['open post', '']]);
 });
 
 await rule('a page shows no date and a post shows its date', async () => {
   const { content } = await run({ pins: [pin('a page'), pin('a post', '2026-01-03')] });
   const [pages, posts] = groups(content);
-  assert.deepEqual(pages[1][0].link.children.map(child => child.className), ['pl-title', 'pl-tag']);
+  assert.deepEqual(pages[1][0].link.children.map(child => child.className), ['pl-title', 'pl-tag', 'sr-only']);
   assert.equal(pages[1][0].date, undefined);
-  assert.deepEqual(posts[1][0].link.children.map(child => child.className), ['pl-date', 'pl-title', 'pl-tag']);
+  assert.deepEqual(posts[1][0].link.children.map(child => child.className), ['pl-date', 'pl-title', 'pl-tag', 'sr-only']);
   assert.equal(posts[1][0].date.textContent, '2026.01.03');
 });
 
@@ -235,7 +241,58 @@ await rule('only addresses on the board are listed, as literal text, from one pl
     const source = expected.find(value => value.url === row.link.href);
     assert.equal(row.link.title, source.description);
     assert.equal(row.title, source.title);
-    assert.equal(row.link.querySelectorAll('*').length, row.link.children.length, 'Markup remains literal text');
+    assert.ok(row.link.querySelectorAll('*').every(child => child.tagName === 'span'), 'Markup remains literal text');
+  }
+});
+
+// A link that leaves the site: new tab, no opener, a hidden mark and a spoken note.
+function assertOutbound(link, label) {
+  assert.equal(link.target, '_blank', label);
+  assert.equal(link.rel, 'noopener', label);
+  const all = link.querySelectorAll('*');
+  const marks = all.filter(child => child.className === 'out-mark');
+  assert.equal(marks.length, 1, label + ': one outbound mark');
+  assert.equal(marks[0].getAttribute('aria-hidden'), 'true', label);
+  assert.ok(marks[0].textContent.startsWith('↗'), label);
+  const notes = all.filter(child => child.className === 'sr-only');
+  assert.deepEqual(notes.map(note => note.textContent), [' (opens elsewhere, in a new tab)'], label);
+}
+
+await rule('every row of the board opens in a new tab, marked, and keeps its referrer', async () => {
+  const { content } = await run({ pins: [pin('a page'), pin('locked', null, 'code'), pin('a post', '2026-01-03')] });
+  const rows = groups(content).flatMap(group => group[1]);
+  assert.equal(rows.length, 3);
+  for (const row of rows) assertOutbound(row.link, row.title);
+});
+
+await rule('the status strip links out the same way', async () => {
+  const { strip } = await run({ data: {
+    reading: { title: 'A Book', url: 'https://books.test/1' },
+    gaming: { label: 'A Game', href: 'https://games.test/2' },
+    coding: { label: 'A Project', href: 'https://code.test/owner/repo' }
+  } });
+  for (const [key, href, words] of [
+    ['reading', 'https://books.test/1', 'A Book'], ['gaming', 'https://games.test/2', 'A Game'],
+    ['building', 'https://code.test/owner/repo', 'A Project']
+  ]) {
+    const [link] = strip[key].children;
+    assert.equal(link.tagName, 'a', key);
+    assert.equal(link.href, href, key);
+    assert.equal(link.words, words, key);
+    assertOutbound(link, key);
+  }
+});
+
+await rule('an address on this site in the status data is shown as words, never linked', async () => {
+  // A record synced before the project pages were removed can still name one.
+  for (const href of ['/projects/asha/', '#/projects/asha', '#blog', 'javascript:alert(1)', '', null]) {
+    const { strip } = await run({ data: {
+      reading: { title: 'A Book', url: href }, gaming: { label: 'A Game', href }, coding: { label: 'Asha', href }
+    } });
+    for (const [key, words] of [['reading', 'A Book'], ['gaming', 'A Game'], ['building', 'Asha']]) {
+      assert.deepEqual(strip[key].querySelectorAll('a[href]'), [], key + ' ' + href);
+      assert.equal(strip[key].words, words, key + ' ' + href);
+    }
   }
 });
 
@@ -250,23 +307,8 @@ for (const [label, options] of [
   assert.equal(result.hero.textContent, '', label);
   console.log('PASS: ' + label + ' preserves the fallback and empty hero');
 }
-for (const kind of ['project', 'projects', 'error']) {
-  const result = await run({ kind });
-  assert.equal(result.calls.length, 0);
-  assert.deepEqual(result.content.children, [result.fallback]);
-}
-console.log('PASS: no board fetch on other page kinds');
-
-const redirectScript = [...template.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-  .map(match => match[1]).find(script => script.includes('routePathFromHash'));
-for (const hash of ['#blog', '#/blog', '#/blog/', '#blog:', '#blog:anything', '#/blog:anything', '#post/anything', '#/post/anything/']) {
-  let destination;
-  vm.runInNewContext(redirectScript, { window: { location: { hash, search: '?kept=1', replace: path => { destination = path; } } } });
-  assert.equal(destination, '/?kept=1', hash);
-  const result = await run({ kind: 'project', codingHref: hash });
-  assert.equal(result.building.children[0].href, '/', hash);
-}
-const projectLink = await run({ kind: 'project', codingHref: '#/projects/asha' });
-assert.equal(projectLink.building.children[0].href, '/projects/asha/');
-console.log('PASS: template redirects and app hash normalization send retired routes home and preserve project routes');
+const lost = await run({ kind: 'error' });
+assert.equal(lost.calls.length, 0);
+assert.deepEqual(lost.content.children, [lost.fallback]);
+console.log('PASS: no board fetch on the not-found page');
 if (failed) process.exitCode = 1;

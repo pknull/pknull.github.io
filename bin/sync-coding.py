@@ -2,8 +2,9 @@
 """Sync the leading GitHub repo to coding.json from unauthenticated commit search.
 
 Fetch the newest 100 commits by the meta.json user over seven days, weighting
-each with a two-day half-life. Link the leader through projects.json if mapped,
-otherwise to GitHub. Fetch or response parse errors leave coding.json untouched.
+each with a two-day half-life. Link the leader to its repository on GitHub,
+under its project's title if projects.json lists it. Fetch or response parse
+errors leave coding.json untouched.
 """
 import json
 import re
@@ -56,21 +57,19 @@ def fetch_commits(user):
 
 
 def build_repo_to_project_map():
-    """Return dict: 'owner/repo' -> {'slug': str, 'title': str}."""
+    """Return dict: 'owner/repo' -> the title of the project that lists it."""
     if not PROJECTS_JSON.exists():
         return {}
     projects = json.loads(PROJECTS_JSON.read_text())
     mapping = {}
     for p in projects:
-        slug = p.get('slug')
-        title = p.get('title') or slug
-        if not slug:
+        title = p.get('title')
+        if not title:
             continue
         for link in p.get('links') or []:
-            href = link.get('href', '')
-            m = GITHUB_REPO_RE.search(href)
+            m = GITHUB_REPO_RE.search(link.get('href', ''))
             if m:
-                mapping[f'{m.group(1)}/{m.group(2)}'] = {'slug': slug, 'title': title}
+                mapping[f'{m.group(1)}/{m.group(2)}'] = title
     return mapping
 
 
@@ -103,16 +102,9 @@ def make_record(repo, project_map):
             'href': None,
             'syncedAt': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         }
-    project = project_map.get(repo)
-    if project:
-        label = project['title']
-        href = f'/projects/{project["slug"]}/'
-    else:
-        label = repo.split('/', 1)[-1]
-        href = f'https://github.com/{repo}'
     return {
-        'label': label,
-        'href': href,
+        'label': project_map.get(repo) or repo.split('/', 1)[-1],
+        'href': f'https://github.com/{repo}',
         'syncedAt': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
     }
 

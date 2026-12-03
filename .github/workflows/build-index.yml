@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'projects/**'
+      - 'projects.json'
       - 'bin/build-index.py'
       - 'tests/**'
       - 'templates/**'
@@ -39,7 +39,7 @@ jobs:
           python-version: '3.x'
 
       - name: Install dependencies
-        run: pip install pyyaml markdown jinja2 pillow
+        run: pip install markdown jinja2 pillow
 
       - name: Rebuild site outputs
         run: python3 bin/build-index.py
@@ -50,7 +50,7 @@ jobs:
       - name: Commit and push if changed
         id: commit
         run: |
-          TRACKED=".well-known/security.txt projects.json index.html projects/ 404.html sitemap.xml llms.txt llms-full.txt"
+          TRACKED=".well-known/security.txt index.html 404.html sitemap.xml llms.txt llms-full.txt"
           if git diff --quiet -- $TRACKED; then
             echo "site outputs already up to date — nothing to commit"
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -80,7 +80,6 @@ jobs:
             keyLocation: $kloc,
             urlList: [
               "https://pknull.ai/",
-              "https://pknull.ai/projects/",
               "https://pknull.ai/sitemap.xml",
               "https://pknull.ai/llms.txt",
               "https://pknull.ai/llms-full.txt"
