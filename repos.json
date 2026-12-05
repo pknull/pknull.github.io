@@ -1,0 +1,324 @@
+{
+  "syncedAt": "2026-12-05T22:50:52Z",
+  "repos": [
+    {
+      "name": "pknull.github.io",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-05",
+      "description": "PK's personal site",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/pknull.github.io"
+    },
+    {
+      "name": "asha",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-05",
+      "description": "",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/asha"
+    },
+    {
+      "name": "thorne",
+      "visibility": "private",
+      "language": "Python",
+      "pushed": "2026-12-04",
+      "description": "",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "Thallus",
+      "visibility": "private",
+      "language": "Shell",
+      "pushed": "2026-12-04",
+      "description": "",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "AAS",
+      "visibility": "private",
+      "language": "HTML",
+      "pushed": "2026-12-04",
+      "description": "Worldbuilding",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "triptych",
+      "visibility": "private",
+      "language": null,
+      "pushed": "2026-12-04",
+      "description": "",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "pk.zalgo",
+      "visibility": "private",
+      "language": "Python",
+      "pushed": "2026-12-04",
+      "description": "Kik, python, and shadowrun. Living the outdated meme.",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "pk.asha",
+      "visibility": "private",
+      "language": "Python",
+      "pushed": "2026-12-04",
+      "description": "",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "wordle",
+      "visibility": "private",
+      "language": "Python",
+      "pushed": "2026-12-04",
+      "description": "wordle solver",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "obsbot-cli",
+      "visibility": "private",
+      "language": "C++",
+      "pushed": "2026-12-04",
+      "description": "Standalone CLI for the OBSBOT Tiny 2",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "pk.botcore",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-04",
+      "description": "Python bot framework with Claude SDK integration, Discord.py sessions, and command registry",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/pk.botcore"
+    },
+    {
+      "name": "termart",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-12-04",
+      "description": "Terminal-based generative art: bonsai trees and animated visualizations",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/termart"
+    },
+    {
+      "name": "ccworkspace",
+      "visibility": "public",
+      "language": "GDScript",
+      "pushed": "2026-12-04",
+      "description": "Desktop companion that visualizes Claude Code, Codex CLI, and Clawdbot sessions as a virtual office",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/ccworkspace"
+    },
+    {
+      "name": "rpg-flip",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-04",
+      "description": "Python random selection library for RPG bots and chance-based game mechanics",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/rpg-flip"
+    },
+    {
+      "name": "rpg-dice",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-04",
+      "description": "A simple RPG dice roller",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/rpg-dice"
+    },
+    {
+      "name": "rpg-card",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-04",
+      "description": "Card randomizer for rpg systems",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/rpg-card"
+    },
+    {
+      "name": "corkboard",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-03",
+      "description": "A small host for many single-folder web pages (pins): sign-up sheets, polls, pages behind a code.",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/corkboard"
+    },
+    {
+      "name": "vim-hints",
+      "visibility": "public",
+      "language": "Vim Script",
+      "pushed": "2026-11-26",
+      "description": "Configurable command-prefix and operator hints using Vim native popups",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/vim-hints"
+    },
+    {
+      "name": "simple-markdown",
+      "visibility": "public",
+      "language": "Vim Script",
+      "pushed": "2026-11-26",
+      "description": "Additions to Vim's bundled Markdown support: link following, table of contents, heading tools. Trimmed from preservim/vim-markdown.",
+      "fork": true,
+      "archived": false,
+      "url": "https://github.com/pknull/simple-markdown"
+    },
+    {
+      "name": "st",
+      "visibility": "private",
+      "language": "C",
+      "pushed": "2026-11-03",
+      "description": "suckless st with my patches (ligatures, alpha, gruvbox); upstream is git.suckless.org/st",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "egregore",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-10-28",
+      "description": "Signed append-only feeds with gossip replication and relay store-and-forward",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/egregore"
+    },
+    {
+      "name": "familiar",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-10-28",
+      "description": "Personal companion — conversational interface to the Thallus network",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/familiar"
+    },
+    {
+      "name": "scry",
+      "visibility": "public",
+      "language": "TypeScript",
+      "pushed": "2026-10-28",
+      "description": "Desktop admin dashboard for Egregore (Tauri 2.x + React)",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/scry"
+    },
+    {
+      "name": "servitor",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-10-28",
+      "description": "Network task executor with MCP tools and LLM reasoning for Thallus",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/servitor"
+    },
+    {
+      "name": "thallus-core",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-10-28",
+      "description": "Shared library — identity, MCP client, LLM providers for Thallus ecosystem",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/thallus-core"
+    },
+    {
+      "name": "PKPack",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-10-17",
+      "description": "Minecraft 1.21 data pack with quality-of-life crafting recipes for dyeing, material conversion, and more",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/PKPack"
+    },
+    {
+      "name": "sts2-inscryption",
+      "visibility": "public",
+      "language": "C#",
+      "pushed": "2026-10-07",
+      "description": "Luke Carder: a fan-made Inscryption character mod for Slay the Spire 2 (BaseLib)",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/sts2-inscryption"
+    },
+    {
+      "name": "ccsessionctl",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-09-16",
+      "description": "TUI for managing Claude Code CLI sessions",
+      "fork": false,
+      "archived": true,
+      "url": "https://github.com/pknull/ccsessionctl"
+    },
+    {
+      "name": "letterbox",
+      "visibility": "private",
+      "language": "JavaScript",
+      "pushed": "2026-09-15",
+      "description": "Browser extension: streaming availability lookup on Letterboxd",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "barutils",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-08-14",
+      "description": "Lightweight Rust status-bar utilities for i3blocks, Polybar, and Waybar",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/barutils"
+    },
+    {
+      "name": "HideAndGoKill",
+      "visibility": "public",
+      "language": "mcfunction",
+      "pushed": "2026-07-28",
+      "description": "Hide and Go Kill - A hunter vs hunted PvP minigame datapack for Minecraft",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/HideAndGoKill"
+    },
+    {
+      "name": "mplay",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-01-17",
+      "description": "TUI-based MPRIS music client",
+      "fork": false,
+      "archived": true,
+      "url": "https://github.com/pknull/mplay"
+    },
+    {
+      "name": "book_script",
+      "visibility": "private",
+      "language": "Python",
+      "pushed": "2026-01-17",
+      "description": "",
+      "fork": false,
+      "archived": false
+    }
+  ]
+}
