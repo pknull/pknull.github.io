@@ -255,12 +255,12 @@ class SyncReposTests(unittest.TestCase):
             body = self.pages[number - 1] if number <= len(self.pages) else []
         return subprocess.CompletedProcess(command, 0, stdout=json.dumps(body), stderr="")
 
-    def run_main(self):
+    def run_main(self, *args):
         with (
             patch("sys.stdout", new_callable=io.StringIO) as stdout,
             patch("sys.stderr", new_callable=io.StringIO) as stderr,
         ):
-            status = self.script.main()
+            status = self.script.main(args)
         return status, stdout.getvalue(), stderr.getvalue()
 
     def written(self):
@@ -317,8 +317,9 @@ class SyncReposTests(unittest.TestCase):
         self.run_main()
         self.assertEqual(103, len(self.written()))
         commands = [call.args[0] for call in self.commands.call_args_list]
-        self.assertEqual([["gh", "api", "user"]] + [
-            ["gh", "api", f"user/repos?affiliation=owner&visibility=all&per_page=100&page={page}"] for page in (1, 2)
+        self.assertEqual([["gh", "api", "user", "--hostname", "github.com"]] + [
+            ["gh", "api", f"user/repos?affiliation=owner&visibility=all&per_page=100&page={page}", "--hostname", "github.com"]
+            for page in (1, 2)
         ], commands)
         source = (ROOT / "bin" / "sync-repos.py").read_text()
         for reach in ("auth token", "GITHUB_TOKEN", "GH_TOKEN", "Authorization", "environ"):
@@ -364,6 +365,29 @@ class SyncReposTests(unittest.TestCase):
         self.assertEqual(0, status)
         self.assertEqual(before, self.script.REPOS_JSON.read_bytes())
         self.assertIn("repos.json unchanged", stdout)
+
+    def test_feed_refreshes_the_list_without_publishing_new_private_metadata(self) -> None:
+        approved = b'{"repos":[{"name":"bravo-hidden","visibility":"private","description":"Reviewed text"}]}'
+        self.script.REPOS_JSON.write_bytes(approved)
+        feed = self.script.ROOT / "feed.json"
+        self.assertEqual(0, self.run_main("--feed-output", str(feed))[0])
+        self.assertEqual(approved, self.script.REPOS_JSON.read_bytes())
+        records = {item["name"]: item for item in json.loads(feed.read_text())["repos"]}
+        self.assertEqual("2026-06-01", records["bravo-hidden"]["pushed"])
+        self.assertEqual("Reviewed text", records["bravo-hidden"]["description"])
+        self.assertEqual(PRIVATE_KEYS, set(records["bravo-hidden"]))
+        self.assertEqual("https://github.com/example/alpha", records["alpha"]["url"])
+        self.assertNotIn("echo-internal", records)
+        before = feed.read_bytes()
+        self.pages = [[self.answer[0]]]
+        self.assertNotEqual(0, self.run_main("--feed-output", str(feed))[0])
+        self.assertEqual(before, feed.read_bytes())
+
+    def test_live_output_cannot_overwrite_the_reviewed_snapshot(self) -> None:
+        self.script.REPOS_JSON.write_text('{"repos":[]}')
+        with self.assertRaises(SystemExit), patch("sys.stderr", new_callable=io.StringIO):
+            self.run_main("--feed-output", str(self.script.REPOS_JSON))
+        self.assertEqual('{"repos":[]}', self.script.REPOS_JSON.read_text())
 
 
 class RepositoryListTests(unittest.TestCase):
@@ -1005,10 +1029,15 @@ class GeneratorEdgeCaseTests(unittest.TestCase):
         self.assertIn("pk-weather-location-v1", app)
 
     def test_no_scheduled_job_writes_or_commits_the_repository_list(self) -> None:
-        """It needs the owner's own gh login, which no workflow has."""
+        """Scheduled jobs leave the reviewed snapshot on main to the owner."""
         for workflow in sorted((ROOT / ".github/workflows").glob("*.yml")):
             with self.subTest(workflow=workflow.name):
                 text = workflow.read_text()
+                if workflow.name == "sync-projects-feed.yml":
+                    self.assertIn('bin/sync-repos.py --feed-output "$FEED_DIR/repos.json"', text)
+                    self.assertIn('"$feed_commit:refs/heads/projects-feed"', text)
+                    self.assertIn('git -C "$FEED_DIR" add -- repos.json', text)
+                    continue
                 self.assertNotIn("sync-repos", text)
                 for line in re.findall(r"^.*(?:git add|git commit|TRACKED=).*$", text, re.M):
                     self.assertNotIn("repos.json", line)

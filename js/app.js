@@ -88,10 +88,14 @@
   function hideConsentBanner() {
     if (!consentBanner) return;
     consentBanner.hidden = true;
-    consentBanner.setAttribute('aria-hidden', 'true');
-    if (previousActiveElement && previousActiveElement.focus) {
+    if (previousActiveElement && previousActiveElement !== document.body) {
       previousActiveElement.focus();
     }
+    if (document.activeElement === document.body || consentBanner.contains(document.activeElement)) {
+      var skipLink = document.querySelector('.skip-link');
+      if (skipLink) skipLink.focus();
+    }
+    consentBanner.setAttribute('aria-hidden', 'true');
   }
 
   if (consentBanner && consentAccept && consentDecline) {
@@ -256,6 +260,66 @@
       })
       .catch(function() {
         // Keep the static explanation when the board cannot supply its list.
+      });
+  }
+
+  function projectRow(repo) {
+    if (!repo || typeof repo.name !== 'string' || !/^[A-Za-z0-9_.-]+$/.test(repo.name) || /^\.+$/.test(repo.name) ||
+        (repo.visibility !== 'public' && repo.visibility !== 'private')) return null;
+    var isPublic = repo.visibility === 'public';
+    var address = isPublic && typeof repo.url === 'string' && /^https:\/\/github\.com\/[A-Za-z0-9-]+\/([A-Za-z0-9_.-]+)$/.exec(repo.url);
+    if (isPublic && (!address || address[1] !== repo.name)) return null;
+
+    var item = document.createElement('li');
+    item.className = isPublic ? 'repo-public' : 'repo-private';
+    var row = document.createElement(isPublic ? 'a' : 'div');
+    row.className = 'repo-row';
+    if (isPublic) row.href = repo.url;
+    var date = typeof repo.pushed === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(repo.pushed) ? repo.pushed.replace(/-/g, '.') : '';
+    row.appendChild(textSpan('pl-date', date));
+
+    var title = textSpan('pl-title', '');
+    title.appendChild(textSpan('repo-name', repo.name));
+    if (typeof repo.description === 'string' && repo.description) {
+      var description = textSpan('repo-desc', repo.description);
+      description.title = repo.description;
+      title.append(' ', description);
+    }
+    row.appendChild(title);
+
+    var tags = textSpan('pl-tag', '');
+    if (typeof repo.language === 'string' && repo.language) tags.appendChild(textSpan('repo-lang', repo.language));
+    if (repo.fork === true) tags.append(' ', textSpan('repo-mark', 'fork'));
+    if (repo.archived === true) tags.append(' ', textSpan('repo-mark', 'archived'));
+    if (!isPublic) tags.append(' ', textSpan('repo-private-word', 'private'));
+    row.appendChild(tags);
+    if (isPublic) openElsewhere(row);
+    item.appendChild(row);
+    return item;
+  }
+
+  function initProjects() {
+    var section = document.getElementById('projects');
+    var feed = section && section.getAttribute('data-projects-feed');
+    var content = section && section.querySelector('[data-projects-list]');
+    if (!feed || !content) return;
+
+    fetch(feed, { cache: 'no-cache', credentials: 'omit' })
+      .then(function(response) {
+        if (!response.ok) throw new Error('projects-unavailable');
+        return response.json();
+      })
+      .then(function(data) {
+        if (!data || !Array.isArray(data.repos) || !data.repos.length || content.contains(document.activeElement)) return;
+        var list = document.createElement('ol');
+        list.className = 'post-list tight repo-list';
+        var rows = data.repos.map(projectRow);
+        if (rows.some(function(row) { return !row; })) return;
+        rows.forEach(function(row) { list.appendChild(row); });
+        content.replaceChildren(list);
+      })
+      .catch(function() {
+        // Keep the built list when the live feed cannot be read.
       });
   }
 
@@ -618,7 +682,7 @@
     return model === model.toLowerCase() ? character.toLowerCase() : character;
   }
 
-  function scrambleValue(previousText, nextText, render, onComplete) {
+  function scrambleValue(previousText, nextText, reducedMotion, render, onComplete) {
     var length = Math.max(previousText.length, nextText.length);
     var sharedLength = 0;
     var frame = 0;
@@ -628,6 +692,11 @@
     }
 
     function renderFrame() {
+      if (reducedMotion.matches) {
+        render(nextText);
+        onComplete();
+        return;
+      }
       var output = '';
       var settled = true;
 
@@ -665,7 +734,7 @@
 
       render(output);
       if (settled) {
-        if (onComplete) onComplete();
+        onComplete();
         return;
       }
       frame += 1;
@@ -681,13 +750,13 @@
     var descriptors = readRotationItems(descriptorEl, 'data-descriptors');
     var edgeLabels = readRotationItems(mainEl, 'data-edge-labels');
     if (descriptors.length < 2 && edgeLabels.length < 2) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     var descriptorIndex = 0;
     var edgeIndex = 0;
     var changing = false;
     window.setInterval(function() {
-      if (document.hidden || changing) return;
+      if (reducedMotion.matches || document.hidden || changing) return;
       changing = true;
       var descriptorWillChange = descriptors.length > 1 && descriptorEl;
       var edgeWillChange = edgeLabels.length > 1 && mainEl;
@@ -702,6 +771,7 @@
         scrambleValue(
           descriptorEl.textContent,
           descriptors[descriptorIndex],
+          reducedMotion,
           function(value) { descriptorEl.textContent = value; },
           finishChange
         );
@@ -711,6 +781,7 @@
         scrambleValue(
           mainEl.getAttribute('data-edge-label') || '',
           edgeLabels[edgeIndex],
+          reducedMotion,
           function(value) { mainEl.setAttribute('data-edge-label', value); },
           finishChange
         );
@@ -725,5 +796,6 @@
     initNowStrip();
     initHeroRotations();
     initBoard();
+    initProjects();
   });
 })();

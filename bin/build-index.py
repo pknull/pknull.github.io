@@ -42,6 +42,7 @@ SITE_DESCRIPTION = "Engineer, worldbuilder, late-night writer. About PK, with th
 SITE_ROOT = "https://pknull.ai/"
 OWN_HOSTS = {"pknull.ai", "www.pknull.ai"}
 BOARD_URL = "https://board.pknull.duckdns.org"
+PROJECTS_FEED = "https://raw.githubusercontent.com/pknull/pknull.github.io/projects-feed/repos.json"
 DEFAULT_OG_IMAGE = "https://pknull.ai/images/meta_headshot-1440.webp"
 DEFAULT_OG_IMAGE_WIDTH = 809
 DEFAULT_OG_IMAGE_HEIGHT = 1079
@@ -464,10 +465,10 @@ def render_home_page(repos, meta):
         + "</section>"
     )
     project_section = (
-        '<section id="projects" class="home-projects" aria-labelledby="projects-h2">'
+        f'<section id="projects" class="home-projects" aria-labelledby="projects-h2" data-projects-feed="{PROJECTS_FEED}">'
         + section_heading("02", "projects", "Projects")
         + f'<p class="section-note">{PROJECTS_NOTE}</p>'
-        + render_repo_list(repos)
+        + f'<div data-projects-list>{render_repo_list(repos)}</div>'
         + "</section>"
     )
     corkboard = (

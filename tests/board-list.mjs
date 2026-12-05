@@ -4,6 +4,7 @@ import vm from 'node:vm';
 
 const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
 const board = 'https://example.test/board';
+const projectsFeed = 'https://example.test/projects-feed/repos.json';
 const fallbackText = 'The list comes from the board, which is open to visitors in the United States only.';
 
 class Element {
@@ -28,7 +29,13 @@ class Element {
     this.children = [];
   }
   appendChild(child) { this.children.push(child); return child; }
+  append(...children) {
+    for (const child of children) {
+      this.appendChild(typeof child === 'string' ? Object.assign(new Element('#text'), { textContent: child }) : child);
+    }
+  }
   replaceChildren(...children) { this.children = children; }
+  contains(element) { return this === element || this.children.some(child => child.contains(element)); }
   // The visible words: its own text followed by that of anything not hidden from sight.
   get words() { return this.textContent + this.children.filter(child => !['out-mark', 'sr-only'].includes(child.className)).map(child => child.words).join(''); }
   querySelectorAll(selector) {
@@ -38,14 +45,17 @@ class Element {
     return [];
   }
   querySelector(selector) {
-    if (selector === '[data-board-list]') return this.children.find(child => child.hasAttribute('data-board-list')) || null;
+    if (selector === '[data-board-list]' || selector === '[data-projects-list]') {
+      return this.children.find(child => child.hasAttribute(selector.slice(1, -1))) || null;
+    }
     return null;
   }
 }
 
 const noon = '2026-01-04T12:00:00';
 
-async function run({ pins = [], status = 200, payload, networkError, badJSON, kind = 'home', data, now = noon } = {}) {
+async function run({ pins = [], status = 200, payload, networkError, badJSON, kind = 'home', data, now = noon,
+  projects, projectsStatus = 200, focusedProject = false } = {}) {
   const frozenTime = new Date(now).getTime();
   class FixedDate extends Date { static now() { return frozenTime; } }
   const section = new Element('section', { 'data-board': board });
@@ -58,6 +68,14 @@ async function run({ pins = [], status = 200, payload, networkError, badJSON, ki
   const main = new Element('main', { 'data-page-kind': kind });
   const strip = {};
   const ids = { main, 'hero-last-entry': hero };
+  const projectsContent = new Element('div', { 'data-projects-list': '' });
+  const storedProject = new Element('ol');
+  const storedLink = storedProject.appendChild(new Element('a'));
+  projectsContent.appendChild(storedProject);
+  if (projects !== undefined) {
+    ids.projects = new Element('section', { 'data-projects-feed': projectsFeed });
+    ids.projects.appendChild(projectsContent);
+  }
   if (data) {
     for (const key of ['reading', 'gaming', 'building']) {
       strip[key] = new Element('span');
@@ -67,6 +85,7 @@ async function run({ pins = [], status = 200, payload, networkError, badJSON, ki
   }
   const document = new Element('document');
   document.documentElement = new Element('html');
+  document.activeElement = focusedProject ? storedLink : new Element('body');
   document.createElement = tag => new Element(tag);
   document.getElementById = id => ids[id] || null;
   document.querySelector = selector => {
@@ -92,6 +111,7 @@ async function run({ pins = [], status = 200, payload, networkError, badJSON, ki
         assert.ok(data, 'Only the home board should fetch in this fixture');
         return { ok: true, json: async () => data[url.slice(1, url.indexOf('.json'))] || {} };
       }
+      if (url === projectsFeed) return { ok: projectsStatus === 200, json: async () => projects };
       if (networkError) throw new Error('offline');
       return { status, json: async () => {
         if (badJSON) return JSON.parse('{');
@@ -101,7 +121,7 @@ async function run({ pins = [], status = 200, payload, networkError, badJSON, ki
   });
   listeners.DOMContentLoaded();
   await new Promise(resolve => setImmediate(resolve));
-  return { content, fallback, hero, calls, strip };
+  return { content, fallback, hero, calls, strip, projectsContent, storedProject };
 }
 
 const pin = (name, published = null, access = 'public') => ({
@@ -311,4 +331,36 @@ const lost = await run({ kind: 'error' });
 assert.equal(lost.calls.length, 0);
 assert.deepEqual(lost.content.children, [lost.fallback]);
 console.log('PASS: no board fetch on the not-found page');
+
+const publicProject = { name: 'project-one', visibility: 'public', url: 'https://github.com/example/project-one',
+  description: '<b>literal text</b>', pushed: '2026-10-01', language: 'Python', fork: true };
+const privateProject = { name: 'reviewed-project', visibility: 'private', url: 'https://github.com/example/reviewed-project',
+  description: 'Approved description' };
+
+await rule('Projects renders the new feed without a browser credential or a link for private names', async () => {
+  const { projectsContent, calls } = await run({ projects: { repos: [publicProject, privateProject] } });
+  const [list] = projectsContent.children;
+  const [[publicRow], [privateRow]] = list.children.map(item => item.children);
+  const [url, options] = calls.at(-1);
+  assert.equal(url, projectsFeed);
+  assert.deepEqual({ ...options }, { cache: 'no-cache', credentials: 'omit' });
+  assert.equal(publicRow.href, publicProject.url);
+  assert.equal(publicRow.querySelectorAll('*').find(el => el.className === 'repo-desc').textContent, publicProject.description);
+  assertOutbound(publicRow, 'public project');
+  assert.equal(privateRow.tagName, 'div');
+  assert.equal(privateRow.href, null);
+  assert.match(privateRow.words, /Approved description.*private/);
+});
+
+await rule('an unusable feed or a focused saved row preserves the built list', async () => {
+  for (const options of [
+    { projectsStatus: 404 }, { projects: { repos: [] } }, { projects: { repos: [null] } },
+    { projects: { repos: [{ ...publicProject, url: 'https://github.com.example/other/project-one' }] } },
+    { focusedProject: true },
+  ]) {
+    const result = await run({ projects: { repos: [publicProject] }, ...options });
+    assert.deepEqual(result.projectsContent.children, [result.storedProject]);
+  }
+});
+
 if (failed) process.exitCode = 1;

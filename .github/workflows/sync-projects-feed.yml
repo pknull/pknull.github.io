@@ -1,0 +1,62 @@
+name: Sync Projects feed
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+
+concurrency:
+  group: projects-feed
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      FEED_DIR: ${{ runner.temp }}/projects-feed
+    steps:
+      - name: Checkout site and reviewed repository list
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+
+      - name: Prepare the feed worktree
+        run: |
+          published=$(git ls-remote --refs origin refs/heads/projects-feed)
+          if [[ -n "$published" ]]; then
+            git fetch --no-tags origin refs/heads/projects-feed
+            git worktree add --detach "$FEED_DIR" FETCH_HEAD
+          else
+            git worktree add --detach "$FEED_DIR"
+            git -C "$FEED_DIR" switch --orphan projects-feed
+          fi
+
+      - name: Refresh the public feed
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_REPOS_READ_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo 'Set PROJECT_REPOS_READ_TOKEN to a metadata-only owner token.' >&2
+            exit 1
+          fi
+          python3 bin/sync-repos.py --feed-output "$FEED_DIR/repos.json"
+
+      - name: Publish the feed if it changed
+        run: |
+          git -C "$FEED_DIR" add -- repos.json
+          if git -C "$FEED_DIR" diff --cached --quiet -- repos.json; then
+            echo 'Projects feed already up to date'
+            exit 0
+          fi
+          git -C "$FEED_DIR" \
+            -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'ci: refresh Projects feed'
+          feed_commit=$(git -C "$FEED_DIR" rev-parse HEAD)
+          git push --no-follow-tags --recurse-submodules=no origin "$feed_commit:refs/heads/projects-feed"
