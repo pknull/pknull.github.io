@@ -1,4 +1,20 @@
 {
+  "/images/about-headshot.webp": {
+    "intrinsic_height": 1011,
+    "intrinsic_width": 809,
+    "variants": [
+      {
+        "height": 600,
+        "url": "/images/about-headshot-480.webp",
+        "width": 480
+      },
+      {
+        "height": 1011,
+        "url": "/images/about-headshot-1440.webp",
+        "width": 809
+      }
+    ]
+  },
   "/images/meta_headshot.webp": {
     "intrinsic_height": 1079,
     "intrinsic_width": 809,

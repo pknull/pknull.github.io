@@ -1,5 +1,5 @@
 # PKNULL.AI — Full Content Mirror
-> Single-file inlined-content mirror for agent crawlers. Generated 2026-12-03. Canonical HTML at https://pknull.ai/.
+> Single-file inlined-content mirror for agent crawlers. Generated 2026-12-05. Canonical HTML at https://pknull.ai/.
 > The site is one page. Projects live on GitHub and pins on the board; see https://pknull.ai/llms.txt for the structured index.
 
 ## Site Overview
