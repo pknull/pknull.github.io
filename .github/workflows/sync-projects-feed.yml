@@ -15,8 +15,6 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-    env:
-      FEED_DIR: ${{ runner.temp }}/projects-feed
     steps:
       - name: Checkout site and reviewed repository list
         uses: actions/checkout@v6
@@ -28,6 +26,8 @@ jobs:
 
       - name: Prepare the feed worktree
         run: |
+          FEED_DIR="$RUNNER_TEMP/projects-feed"
+          printf 'FEED_DIR=%s\n' "$FEED_DIR" >> "$GITHUB_ENV"
           published=$(git ls-remote --refs origin refs/heads/projects-feed)
           if [[ -n "$published" ]]; then
             git fetch --no-tags origin refs/heads/projects-feed

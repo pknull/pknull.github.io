@@ -1034,6 +1034,8 @@ class GeneratorEdgeCaseTests(unittest.TestCase):
             with self.subTest(workflow=workflow.name):
                 text = workflow.read_text()
                 if workflow.name == "sync-projects-feed.yml":
+                    self.assertIn('FEED_DIR="$RUNNER_TEMP/projects-feed"', text)
+                    self.assertIn(">> \"$GITHUB_ENV\"", text)
                     self.assertIn('bin/sync-repos.py --feed-output "$FEED_DIR/repos.json"', text)
                     self.assertIn('"$feed_commit:refs/heads/projects-feed"', text)
                     self.assertIn('git -C "$FEED_DIR" add -- repos.json', text)
