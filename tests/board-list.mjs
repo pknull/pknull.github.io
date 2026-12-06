@@ -128,25 +128,19 @@ const pin = (name, published = null, access = 'public') => ({
   name, url: board + '/' + name + '/', title: name, description: 'Description for ' + name, published, access
 });
 
-// What the home list shows: each heading with the rows of the list under it.
-function groups(content) {
-  const found = [];
-  for (let index = 0; index < content.children.length; index += 2) {
-    const [heading, list] = content.children.slice(index, index + 2);
-    assert.equal(heading.tagName, 'h3');
-    assert.equal(list.tagName, 'ol');
-    assert.ok(list.className.split(' ').includes('post-list'), list.className);
-    found.push([heading.textContent, list.children.map(row => {
-      assert.equal(row.tagName, 'li');
-      const [link] = row.children;
-      assert.equal(link.tagName, 'a');
-      const cell = name => link.children.find(child => child.className === name);
-      return { link, date: cell('pl-date'), title: cell('pl-title').words, tag: cell('pl-tag').words };
-    })]);
-  }
-  return found;
+function boardRows(content) {
+  assert.equal(content.children.length, 1, 'One list without group headings');
+  const [list] = content.children;
+  assert.equal(list.tagName, 'ol');
+  assert.ok(list.className.split(' ').includes('post-list'), list.className);
+  return list.children.map(row => {
+    assert.equal(row.tagName, 'li');
+    const [link] = row.children;
+    assert.equal(link.tagName, 'a');
+    const cell = name => link.children.find(child => child.className === name);
+    return { link, date: cell('pl-date'), title: cell('pl-title').words, tag: cell('pl-tag').words };
+  });
 }
-const titles = ([, rows]) => rows.map(row => row.title);
 
 let failed = 0;
 async function rule(label, check) {
@@ -159,56 +153,55 @@ async function rule(label, check) {
   }
 }
 
-await rule('a pin with a published date is a post, one without is a page; Pages come first', async () => {
+await rule('posts and pages share one chronological list; undated pins follow in title order', async () => {
   const { content } = await run({ pins: [
-    pin('a post', '2026-01-03'), pin('a page'), { ...pin('no published key'), published: undefined },
-    { ...pin('not a date'), published: 'soon' }
+    pin('a page'), pin('maze'), pin('newest', '2026-12-02'), pin('resume'),
+    pin('same day, listed first', '2026-11-01'), pin('hush-map'), pin('services'),
+    pin('same day, listed second', '2026-11-01'), pin('rpg'), pin('oneshots'),
+    pin('hush-flowchart'), pin('hush-timeline'), pin('older', '2026-04-29'),
+    { ...pin('no published key'), published: undefined }, { ...pin('not a date'), published: 'soon' }
   ] });
-  assert.deepEqual(groups(content).map(group => [group[0], titles(group)]), [
-    ['Pages', ['a page', 'no published key', 'not a date']],
-    ['Posts', ['a post']]
+  assert.deepEqual(boardRows(content).map(row => [row.title, row.date?.getAttribute('datetime')]), [
+    ['newest', '2026-12-02'], ['same day, listed first', '2026-11-01'],
+    ['same day, listed second', '2026-11-01'], ['rpg', '2026-10-19'], ['oneshots', '2026-10-19'],
+    ['hush-map', '2026-09-24'], ['hush-flowchart', '2026-09-08'], ['hush-timeline', '2026-09-08'],
+    ['maze', '2026-07-13'], ['resume', '2026-04-30'], ['older', '2026-04-29'],
+    ['a page', undefined], ['no published key', undefined], ['not a date', undefined], ['services', undefined]
   ]);
 });
 
-await rule('pages are in title order and posts newest first, whatever order the listing has', async () => {
-  const { content } = await run({ pins: [
-    pin('older', '2025-11-28'), pin('RPG Library'), pin('newest', '2026-01-02'), pin('The Map'),
-    pin('same day, listed first', '2025-12-01'), pin('Résumé'), pin('same day, listed second', '2025-12-01'),
-    pin('holiday games')
-  ] });
-  const [pages, posts] = groups(content);
-  assert.deepEqual(titles(pages), ['holiday games', 'Résumé', 'RPG Library', 'The Map']);
-  assert.deepEqual(titles(posts), ['newest', 'same day, listed first', 'same day, listed second', 'older']);
-});
-
-await rule('a restricted page sits among the others and is marked with what opens it', async () => {
+await rule('each restricted pin keeps its access label', async () => {
   const { content } = await run({ pins: [
     pin('Delta'), pin('Charlie', null, 'people'), pin('Bravo', null, 'code'), pin('Alpha'),
-    pin('Echo', null, 'something new'), pin('locked post', '2026-01-02', 'code'), pin('open post', '2026-01-01')
+    pin('Echo', null, 'something new'), pin('oneshots', null, 'code'),
+    pin('locked post', '2026-01-02', 'code'), pin('open post', '2026-01-01')
   ] });
-  const [pages, posts] = groups(content);
-  assert.deepEqual(pages[1].map(row => [row.title, row.tag]), [
+  assert.deepEqual(boardRows(content).map(row => [row.title, row.tag]), [
+    ['oneshots', 'code needed'], ['locked post', 'code needed'], ['open post', ''],
     ['Alpha', ''], ['Bravo', 'code needed'], ['Charlie', 'sign-in needed'], ['Delta', ''], ['Echo', 'private']
   ]);
-  assert.deepEqual(posts[1].map(row => [row.title, row.tag]), [['locked post', 'code needed'], ['open post', '']]);
 });
 
-await rule('a page shows no date and a post shows its date', async () => {
-  const { content } = await run({ pins: [pin('a page'), pin('a post', '2026-01-03')] });
-  const [pages, posts] = groups(content);
-  assert.deepEqual(pages[1][0].link.children.map(child => child.className), ['pl-title', 'pl-tag', 'sr-only']);
-  assert.equal(pages[1][0].date, undefined);
-  assert.deepEqual(posts[1][0].link.children.map(child => child.className), ['pl-date', 'pl-title', 'pl-tag', 'sr-only']);
-  assert.equal(posts[1][0].date.textContent, '2026.01.03');
+await rule('a publication date takes precedence and a page date identifies its earliest verified version', async () => {
+  const { content } = await run({ pins: [pin('services'), pin('resume'), pin('maze', '2026-12-05')] });
+  const [published, original, undated] = boardRows(content);
+  assert.equal(published.title, 'maze');
+  assert.equal(published.date.words, '2026.12.05');
+  assert.equal(published.date.title, null);
+  assert.equal(original.title, 'resume');
+  assert.equal(original.date.words, '2026.04.30');
+  assert.equal(original.date.title, 'Earliest verified version');
+  assert.equal(undated.date, undefined);
 });
 
 await rule('LAST ENTRY is the newest post not dated after today; pages do not count', async () => {
-  const listed = [pin('a page'), pin('tomorrow', '2026-01-05'), pin('two days ago', '2026-01-02'), pin('older', '2026-01-01')];
-  assert.equal((await run({ pins: listed })).hero.textContent, ' · LAST ENTRY 2D AGO');
-  assert.equal((await run({ pins: [...listed, pin('today', '2026-01-04')] })).hero.textContent, ' · LAST ENTRY TODAY');
-  assert.equal((await run({ pins: [pin('a page'), pin('tomorrow', '2026-01-05')] })).hero.textContent, '');
-  const [, posts] = groups((await run({ pins: listed })).content);
-  assert.deepEqual(titles(posts), ['tomorrow', 'two days ago', 'older'], 'A future post is still listed');
+  const now = '2026-12-05T12:00:00';
+  const listed = [pin('maze'), pin('tomorrow', '2026-12-06'), pin('two days ago', '2026-12-03'), pin('older', '2026-07-01')];
+  const { content, hero } = await run({ pins: listed, now });
+  assert.equal(hero.textContent, ' · LAST ENTRY 2D AGO');
+  assert.equal((await run({ pins: [...listed, pin('today', '2026-12-05')], now })).hero.textContent, ' · LAST ENTRY TODAY');
+  assert.equal((await run({ pins: [pin('maze'), pin('tomorrow', '2026-12-06')], now })).hero.textContent, '');
+  assert.deepEqual(boardRows(content).map(row => row.title), ['tomorrow', 'two days ago', 'maze', 'older']);
 });
 
 await rule("today is the date where the visitor is, not the date in UTC", async () => {
@@ -227,11 +220,9 @@ await rule("today is the date where the visitor is, not the date in UTC", async 
   }
 });
 
-await rule('a group with nothing in it shows no heading', async () => {
-  assert.deepEqual(groups((await run({ pins: [pin('a post', '2026-01-03')] })).content).map(group => group[0]), ['Posts']);
-  const pagesOnly = await run({ pins: [pin('a page')] });
-  assert.deepEqual(groups(pagesOnly.content).map(group => group[0]), ['Pages']);
-  assert.equal(pagesOnly.hero.textContent, '');
+await rule('the list can contain either kind of pin and disappears when empty', async () => {
+  assert.equal(boardRows((await run({ pins: [pin('a post', '2026-01-03')] })).content).length, 1);
+  assert.equal(boardRows((await run({ pins: [pin('a page')] })).content).length, 1);
   for (const pins of [[], [{ ...pin('foreign', '2026-01-03'), url: 'https://elsewhere.test/' }]]) {
     const empty = await run({ pins });
     assert.deepEqual(empty.content.children, []);
@@ -253,7 +244,7 @@ await rule('only addresses on the board are listed, as literal text, from one pl
   ];
   const rendered = await run({ pins });
   assert.deepEqual(rendered.calls, [[board + '/_host/pins.json']], 'Plain fetch: no options, headers, credentials or version query');
-  const rows = groups(rendered.content).flatMap(group => group[1]);
+  const rows = boardRows(rendered.content);
   const expected = pins.filter(value => value && typeof value.url === 'string' && value.url.startsWith(board + '/'));
   assert.equal(rows.length, 11, 'Every valid pin renders, without the old eight-row cap');
   assert.deepEqual(rows.map(row => row.link.href).sort(), expected.map(value => value.url).sort());
@@ -261,7 +252,7 @@ await rule('only addresses on the board are listed, as literal text, from one pl
     const source = expected.find(value => value.url === row.link.href);
     assert.equal(row.link.title, source.description);
     assert.equal(row.title, source.title);
-    assert.ok(row.link.querySelectorAll('*').every(child => child.tagName === 'span'), 'Markup remains literal text');
+    assert.ok(row.link.querySelectorAll('*').every(child => child.tagName === 'span' || child === row.date), 'Markup remains literal text');
   }
 });
 
@@ -279,8 +270,8 @@ function assertOutbound(link, label) {
 }
 
 await rule('every row of the board opens in a new tab, marked, and keeps its referrer', async () => {
-  const { content } = await run({ pins: [pin('a page'), pin('locked', null, 'code'), pin('a post', '2026-01-03')] });
-  const rows = groups(content).flatMap(group => group[1]);
+  const { content } = await run({ pins: [pin('a page'), pin('oneshots', null, 'code'), pin('a post', '2026-01-03')] });
+  const rows = boardRows(content);
   assert.equal(rows.length, 3);
   for (const row of rows) assertOutbound(row.link, row.title);
 });
