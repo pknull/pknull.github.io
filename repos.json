@@ -1,11 +1,70 @@
 {
-  "syncedAt": "2026-12-09T05:16:02Z",
+  "syncedAt": "2026-12-09T19:07:31Z",
   "repos": [
+    {
+      "name": "familiar",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-12-09",
+      "description": "Personal companion — conversational interface to the Thallus network",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/familiar"
+    },
+    {
+      "name": "egregore",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-12-09",
+      "description": "Signed append-only feeds with gossip replication and relay store-and-forward",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/egregore"
+    },
+    {
+      "name": "scry",
+      "visibility": "public",
+      "language": "TypeScript",
+      "pushed": "2026-12-09",
+      "description": "Desktop admin dashboard for Egregore (Tauri 2.x + React)",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/scry"
+    },
+    {
+      "name": "thallus-core",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-12-09",
+      "description": "Shared library — identity, MCP client, LLM providers for Thallus ecosystem",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/thallus-core"
+    },
+    {
+      "name": "servitor",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-12-09",
+      "description": "Network task executor with MCP tools and LLM reasoning for Thallus",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/servitor"
+    },
+    {
+      "name": "Thallus",
+      "visibility": "private",
+      "language": "Shell",
+      "pushed": "2026-12-09",
+      "description": "",
+      "fork": false,
+      "archived": false
+    },
     {
       "name": "pknull.github.io",
       "visibility": "public",
       "language": "Python",
-      "pushed": "2026-12-08",
+      "pushed": "2026-12-09",
       "description": "PK's personal site",
       "fork": false,
       "archived": false,
@@ -25,15 +84,6 @@
       "name": "thorne",
       "visibility": "private",
       "language": "Python",
-      "pushed": "2026-12-04",
-      "description": "",
-      "fork": false,
-      "archived": false
-    },
-    {
-      "name": "Thallus",
-      "visibility": "private",
-      "language": "Shell",
       "pushed": "2026-12-04",
       "description": "",
       "fork": false,
@@ -191,56 +241,6 @@
       "description": "suckless st with my patches (ligatures, alpha, gruvbox); upstream is git.suckless.org/st",
       "fork": false,
       "archived": false
-    },
-    {
-      "name": "egregore",
-      "visibility": "public",
-      "language": "Rust",
-      "pushed": "2026-10-28",
-      "description": "Signed append-only feeds with gossip replication and relay store-and-forward",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/egregore"
-    },
-    {
-      "name": "familiar",
-      "visibility": "public",
-      "language": "Rust",
-      "pushed": "2026-10-28",
-      "description": "Personal companion — conversational interface to the Thallus network",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/familiar"
-    },
-    {
-      "name": "scry",
-      "visibility": "public",
-      "language": "TypeScript",
-      "pushed": "2026-10-28",
-      "description": "Desktop admin dashboard for Egregore (Tauri 2.x + React)",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/scry"
-    },
-    {
-      "name": "servitor",
-      "visibility": "public",
-      "language": "Rust",
-      "pushed": "2026-10-28",
-      "description": "Network task executor with MCP tools and LLM reasoning for Thallus",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/servitor"
-    },
-    {
-      "name": "thallus-core",
-      "visibility": "public",
-      "language": "Rust",
-      "pushed": "2026-10-28",
-      "description": "Shared library — identity, MCP client, LLM providers for Thallus ecosystem",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/thallus-core"
     },
     {
       "name": "PKPack",
