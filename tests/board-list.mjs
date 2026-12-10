@@ -155,10 +155,10 @@ async function rule(label, check) {
 
 await rule('posts and pages share one chronological list; undated pins follow in title order', async () => {
   const { content } = await run({ pins: [
-    pin('a page'), pin('maze'), pin('newest', '2026-12-02'), pin('resume'),
-    pin('same day, listed first', '2026-11-01'), pin('hush-map'), pin('services'),
-    pin('same day, listed second', '2026-11-01'), pin('rpg'), pin('oneshots'),
-    pin('hush-flowchart'), pin('hush-timeline'), pin('older', '2026-04-29'),
+    pin('a page'), pin('maze', '2026-07-13'), pin('newest', '2026-12-02'), pin('resume', '2026-04-30'),
+    pin('same day, listed first', '2026-11-01'), pin('hush-map', '2026-09-24'), pin('services'),
+    pin('same day, listed second', '2026-11-01'), pin('rpg', '2026-10-19'), pin('oneshots', '2026-10-19'),
+    pin('hush-flowchart', '2026-09-08'), pin('hush-timeline', '2026-09-08'), pin('older', '2026-04-29'),
     { ...pin('no published key'), published: undefined }, { ...pin('not a date'), published: 'soon' }
   ] });
   assert.deepEqual(boardRows(content).map(row => [row.title, row.date?.getAttribute('datetime')]), [
@@ -173,7 +173,7 @@ await rule('posts and pages share one chronological list; undated pins follow in
 await rule('each restricted pin keeps its access label', async () => {
   const { content } = await run({ pins: [
     pin('Delta'), pin('Charlie', null, 'people'), pin('Bravo', null, 'code'), pin('Alpha'),
-    pin('Echo', null, 'something new'), pin('oneshots', null, 'code'),
+    pin('Echo', null, 'something new'), pin('oneshots', '2026-10-19', 'code'),
     pin('locked post', '2026-01-02', 'code'), pin('open post', '2026-01-01')
   ] });
   assert.deepEqual(boardRows(content).map(row => [row.title, row.tag]), [
@@ -182,16 +182,15 @@ await rule('each restricted pin keeps its access label', async () => {
   ]);
 });
 
-await rule('a publication date takes precedence and a page date identifies its earliest verified version', async () => {
+await rule('a pin is dated only by the board; the site supplies no dates of its own', async () => {
   const { content } = await run({ pins: [pin('services'), pin('resume'), pin('maze', '2026-12-05')] });
-  const [published, original, undated] = boardRows(content);
+  const [published, undated, other] = boardRows(content);
   assert.equal(published.title, 'maze');
   assert.equal(published.date.words, '2026.12.05');
   assert.equal(published.date.title, null);
-  assert.equal(original.title, 'resume');
-  assert.equal(original.date.words, '2026.04.30');
-  assert.equal(original.date.title, 'Earliest verified version');
+  assert.equal(undated.title, 'resume');
   assert.equal(undated.date, undefined);
+  assert.equal(other.date, undefined);
 });
 
 await rule('LAST ENTRY is the newest post not dated after today; pages do not count', async () => {
@@ -201,7 +200,7 @@ await rule('LAST ENTRY is the newest post not dated after today; pages do not co
   assert.equal(hero.textContent, ' · LAST ENTRY 2D AGO');
   assert.equal((await run({ pins: [...listed, pin('today', '2026-12-05')], now })).hero.textContent, ' · LAST ENTRY TODAY');
   assert.equal((await run({ pins: [pin('maze'), pin('tomorrow', '2026-12-06')], now })).hero.textContent, '');
-  assert.deepEqual(boardRows(content).map(row => row.title), ['tomorrow', 'two days ago', 'maze', 'older']);
+  assert.deepEqual(boardRows(content).map(row => row.title), ['tomorrow', 'two days ago', 'older', 'maze']);
 });
 
 await rule("today is the date where the visitor is, not the date in UTC", async () => {

@@ -195,17 +195,6 @@
     return days + 'd ago';
   }
 
-  // Earliest verified versions of these pages, before they moved to the board.
-  var BOARD_ORIGINAL_DATES = new Map([
-    ['oneshots', '2026-10-19'],
-    ['rpg', '2026-10-19'],
-    ['hush-map', '2026-09-24'],
-    ['hush-flowchart', '2026-09-08'],
-    ['hush-timeline', '2026-09-08'],
-    ['maze', '2026-07-13'],
-    ['resume', '2026-04-30']
-  ]);
-
   function boardList(entries) {
     var list = document.createElement('ol');
     list.className = 'post-list tight board-list';
@@ -220,7 +209,6 @@
         date.className = 'pl-date';
         date.setAttribute('datetime', entry.date);
         date.textContent = entry.date.replace(/-/g, '.');
-        if (!entry.published) date.title = 'Earliest verified version';
         link.appendChild(date);
       }
       link.appendChild(textSpan('pl-title', entry.title));
@@ -257,8 +245,7 @@
           var published = typeof pin.published === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pin.published)
             ? pin.published : '';
           var title = typeof pin.title === 'string' ? pin.title : '';
-          var date = published || BOARD_ORIGINAL_DATES.get(pin.name) || '';
-          entries.push({ pin: pin, published: published, date: date, title: title });
+          entries.push({ pin: pin, published: published, date: published, title: title });
         });
         // Keep the feed's order for equal dates, and alphabetize the undated tail.
         entries.sort(function(a, b) {
