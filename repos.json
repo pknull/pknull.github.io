@@ -1,15 +1,24 @@
 {
-  "syncedAt": "2026-12-09T19:07:31Z",
+  "syncedAt": "2026-12-10T08:19:51Z",
   "repos": [
     {
-      "name": "familiar",
+      "name": "AAS",
+      "visibility": "private",
+      "language": "HTML",
+      "pushed": "2026-12-10",
+      "description": "Worldbuilding",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "pknull.github.io",
       "visibility": "public",
-      "language": "Rust",
-      "pushed": "2026-12-09",
-      "description": "Personal companion — conversational interface to the Thallus network",
+      "language": "Python",
+      "pushed": "2026-12-10",
+      "description": "PK's personal site",
       "fork": false,
       "archived": false,
-      "url": "https://github.com/pknull/familiar"
+      "url": "https://github.com/pknull/pknull.github.io"
     },
     {
       "name": "egregore",
@@ -22,14 +31,24 @@
       "url": "https://github.com/pknull/egregore"
     },
     {
-      "name": "scry",
+      "name": "servitor",
       "visibility": "public",
-      "language": "TypeScript",
+      "language": "Rust",
       "pushed": "2026-12-09",
-      "description": "Desktop admin dashboard for Egregore (Tauri 2.x + React)",
+      "description": "Network task executor with MCP tools and LLM reasoning for Thallus",
       "fork": false,
       "archived": false,
-      "url": "https://github.com/pknull/scry"
+      "url": "https://github.com/pknull/servitor"
+    },
+    {
+      "name": "familiar",
+      "visibility": "public",
+      "language": "Rust",
+      "pushed": "2026-12-09",
+      "description": "Personal companion — conversational interface to the Thallus network",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/familiar"
     },
     {
       "name": "thallus-core",
@@ -42,14 +61,14 @@
       "url": "https://github.com/pknull/thallus-core"
     },
     {
-      "name": "servitor",
+      "name": "scry",
       "visibility": "public",
-      "language": "Rust",
+      "language": "TypeScript",
       "pushed": "2026-12-09",
-      "description": "Network task executor with MCP tools and LLM reasoning for Thallus",
+      "description": "Desktop admin dashboard for Egregore (Tauri 2.x + React)",
       "fork": false,
       "archived": false,
-      "url": "https://github.com/pknull/servitor"
+      "url": "https://github.com/pknull/scry"
     },
     {
       "name": "Thallus",
@@ -59,16 +78,6 @@
       "description": "",
       "fork": false,
       "archived": false
-    },
-    {
-      "name": "pknull.github.io",
-      "visibility": "public",
-      "language": "Python",
-      "pushed": "2026-12-09",
-      "description": "PK's personal site",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/pknull.github.io"
     },
     {
       "name": "asha",
@@ -86,15 +95,6 @@
       "language": "Python",
       "pushed": "2026-12-04",
       "description": "",
-      "fork": false,
-      "archived": false
-    },
-    {
-      "name": "AAS",
-      "visibility": "private",
-      "language": "HTML",
-      "pushed": "2026-12-04",
-      "description": "Worldbuilding",
       "fork": false,
       "archived": false
     },
