@@ -1,14 +1,25 @@
 {
-  "syncedAt": "2026-12-10T08:19:51Z",
+  "syncedAt": "2026-12-11T01:46:49Z",
   "repos": [
     {
-      "name": "AAS",
-      "visibility": "private",
-      "language": "HTML",
-      "pushed": "2026-12-10",
-      "description": "Worldbuilding",
+      "name": "scry",
+      "visibility": "public",
+      "language": "TypeScript",
+      "pushed": "2026-12-11",
+      "description": "Desktop admin dashboard for Egregore (Tauri 2.x + React)",
       "fork": false,
-      "archived": false
+      "archived": false,
+      "url": "https://github.com/pknull/scry"
+    },
+    {
+      "name": "asha",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-10",
+      "description": "",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/asha"
     },
     {
       "name": "pknull.github.io",
@@ -19,6 +30,15 @@
       "fork": false,
       "archived": false,
       "url": "https://github.com/pknull/pknull.github.io"
+    },
+    {
+      "name": "AAS",
+      "visibility": "private",
+      "language": "HTML",
+      "pushed": "2026-12-10",
+      "description": "Worldbuilding",
+      "fork": false,
+      "archived": false
     },
     {
       "name": "egregore",
@@ -61,16 +81,6 @@
       "url": "https://github.com/pknull/thallus-core"
     },
     {
-      "name": "scry",
-      "visibility": "public",
-      "language": "TypeScript",
-      "pushed": "2026-12-09",
-      "description": "Desktop admin dashboard for Egregore (Tauri 2.x + React)",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/scry"
-    },
-    {
       "name": "Thallus",
       "visibility": "private",
       "language": "Shell",
@@ -78,16 +88,6 @@
       "description": "",
       "fork": false,
       "archived": false
-    },
-    {
-      "name": "asha",
-      "visibility": "public",
-      "language": "Python",
-      "pushed": "2026-12-08",
-      "description": "",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/asha"
     },
     {
       "name": "thorne",
