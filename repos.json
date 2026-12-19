@@ -1,6 +1,35 @@
 {
-  "syncedAt": "2026-12-17T06:31:54Z",
+  "syncedAt": "2026-12-19T07:00:51Z",
   "repos": [
+    {
+      "name": "AAS",
+      "visibility": "private",
+      "language": "HTML",
+      "pushed": "2026-12-19",
+      "description": "Worldbuilding",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "corkboard",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-19",
+      "description": "A small host for many single-folder web pages (pins): sign-up sheets, polls, pages behind a code.",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/corkboard"
+    },
+    {
+      "name": "pknull.github.io",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-19",
+      "description": "PK's personal site",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/pknull.github.io"
+    },
     {
       "name": "asha",
       "visibility": "public",
@@ -12,16 +41,6 @@
       "url": "https://github.com/pknull/asha"
     },
     {
-      "name": "pknull.github.io",
-      "visibility": "public",
-      "language": "Python",
-      "pushed": "2026-12-17",
-      "description": "PK's personal site",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/pknull.github.io"
-    },
-    {
       "name": "scry",
       "visibility": "public",
       "language": "TypeScript",
@@ -30,15 +49,6 @@
       "fork": false,
       "archived": false,
       "url": "https://github.com/pknull/scry"
-    },
-    {
-      "name": "AAS",
-      "visibility": "private",
-      "language": "HTML",
-      "pushed": "2026-12-10",
-      "description": "Worldbuilding",
-      "fork": false,
-      "archived": false
     },
     {
       "name": "egregore",
@@ -202,16 +212,6 @@
       "fork": false,
       "archived": false,
       "url": "https://github.com/pknull/rpg-card"
-    },
-    {
-      "name": "corkboard",
-      "visibility": "public",
-      "language": "Python",
-      "pushed": "2026-12-03",
-      "description": "A small host for many single-folder web pages (pins): sign-up sheets, polls, pages behind a code.",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/corkboard"
     },
     {
       "name": "vim-hints",
