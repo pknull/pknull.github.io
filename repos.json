@@ -1,11 +1,31 @@
 {
-  "syncedAt": "2026-12-22T11:54:34Z",
+  "syncedAt": "2026-12-24T09:52:27Z",
   "repos": [
+    {
+      "name": "vim-bufferbar-click",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-24",
+      "description": "Single-click buffer selection for Lightline and lightline-bufferline in Vim",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/vim-bufferbar-click"
+    },
+    {
+      "name": "vim-mcp-bridge",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-24",
+      "description": "Standard MCP access to live Vim buffers with revision-checked unsaved edits",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/vim-mcp-bridge"
+    },
     {
       "name": "pknull.github.io",
       "visibility": "public",
       "language": "Python",
-      "pushed": "2026-12-22",
+      "pushed": "2026-12-24",
       "description": "PK's personal site",
       "fork": false,
       "archived": false,
