@@ -1,6 +1,16 @@
 {
-  "syncedAt": "2026-12-24T09:52:27Z",
+  "syncedAt": "2026-12-24T16:58:19Z",
   "repos": [
+    {
+      "name": "pknull.github.io",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-24",
+      "description": "PK's personal site",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/pknull.github.io"
+    },
     {
       "name": "vim-bufferbar-click",
       "visibility": "public",
@@ -20,16 +30,6 @@
       "fork": false,
       "archived": false,
       "url": "https://github.com/pknull/vim-mcp-bridge"
-    },
-    {
-      "name": "pknull.github.io",
-      "visibility": "public",
-      "language": "Python",
-      "pushed": "2026-12-24",
-      "description": "PK's personal site",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/pknull.github.io"
     },
     {
       "name": "asha",
