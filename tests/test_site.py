@@ -636,6 +636,23 @@ class LandingPageTests(unittest.TestCase):
         )
         self.assertTrue((ROOT / "CNAME").is_file())
 
+    def test_pages_carry_no_inline_code(self) -> None:
+        """The site's Content-Security-Policy allows no inline script, style or
+        event handler, and scripts and stylesheets only from this site."""
+        for name in BUILT_PAGES:
+            parser = ReferenceParser()
+            parser.feed((ROOT / name).read_text())
+            for tag, attrs in parser.tags:
+                with self.subTest(page=name, tag=tag, attrs=attrs):
+                    self.assertEqual([], [attr for attr in attrs if attr.startswith("on")])
+                    self.assertNotIn("style", attrs)
+                    self.assertNotEqual("style", tag)
+                    if tag == "script" and attrs.get("type") != "application/ld+json":
+                        self.assertTrue(attrs.get("src"))
+                        self.assertEqual("", urlsplit(attrs["src"]).netloc)
+                    if tag == "link" and "stylesheet" in (attrs.get("rel") or "").split():
+                        self.assertEqual("", urlsplit(attrs.get("href") or "").netloc)
+
     def test_what_served_only_removed_pages_is_gone(self) -> None:
         for name in ("projects", "maze", "test.md", "css/hljs-light.css", "css/hljs-dark.css",
                      "fonts/JetBrainsMonoMaze-Regular.woff2", ".github/workflows/maze-smoke.yml",

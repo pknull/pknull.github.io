@@ -8,47 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="build-id" content="{{ build_id }}">
 
-  <script>
-    (function(){
-      try {
-        var stored = localStorage.getItem('pk-mode');
-        var mode = stored === 'dark' || stored === 'light' || stored === 'auto' ? stored : 'auto';
-        var resolved = mode === 'auto'
-          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-          : mode;
-        if (resolved === 'dark') document.documentElement.setAttribute('data-mode', 'dark');
-      } catch (e) {}
-    })();
-  </script>
-
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    var gaLoaded = false;
-
-    function loadGoogleAnalytics() {
-      if (gaLoaded) return;
-      gaLoaded = true;
-
-      var script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://www.googletagmanager.com/gtag/js?id=G-YBVLPYGBNY';
-      document.head.appendChild(script);
-
-      gtag('consent', 'default', {
-        'ad_storage': 'denied',
-        'ad_user_data': 'denied',
-        'ad_personalization': 'denied',
-        'analytics_storage': 'granted'
-      });
-      gtag('js', new Date());
-      gtag('config', 'G-YBVLPYGBNY');
-    }
-
-    if (localStorage.getItem('analytics_consent') === 'granted') {
-      loadGoogleAnalytics();
-    }
-  </script>
+  <script src="/js/head.js?v={{ build_id }}"></script>
 
   <meta property="og:title" content="{{ full_title }}">
   <meta property="og:description" content="{{ description }}">
@@ -66,16 +26,14 @@
 
   <link rel="canonical" href="{{ canonical }}">
 
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-
   <link rel="preload" as="font" type="font/woff2" href="/fonts/google/source-serif-4-400-normal-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/google/ibm-plex-sans-400-normal-latin.woff2" crossorigin>
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/normalize.css@8.0.1/normalize.min.css" integrity="sha384-fRuya36Gb/YRGgzq/ichTstZs3FgqUTsL6+s+RTc8uT0oRO5zHMymXMJ+cS2dh3s" crossorigin="anonymous" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/normalize.css?v={{ build_id }}">
   <link rel="stylesheet" href="/css/_fonts.css?v={{ build_id }}">
   <link rel="stylesheet" href="/css/shell.css?v={{ build_id }}">
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
-  <noscript><style>.now-strip,.consent-banner{display:none!important}</style></noscript>
+  <noscript><link rel="stylesheet" href="/css/noscript.css?v={{ build_id }}"></noscript>
   {{ json_ld | safe }}
 </head>
 <body>

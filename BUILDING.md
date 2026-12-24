@@ -38,3 +38,7 @@ Add or revise private listings by reviewing `repos.json` on `main` as above.
 
 `python3 -m unittest discover -s tests` runs the Python tests, which also run
 `tests/board-list.mjs` under node. A second build should change nothing.
+
+The site's Content-Security-Policy refuses inline script, inline style and
+event-handler attributes, and loads scripts and stylesheets from this site
+only. Put code in `js/` or `css/` and link it; a test checks the built pages.

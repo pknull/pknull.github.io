@@ -189,8 +189,11 @@ def iter_build_id_sources():
     fixed = [
         ROOT / "bin" / "build-index.py",
         ROOT / "js" / "app.js",
+        ROOT / "js" / "head.js",
         ROOT / "css" / "shell.css",
         ROOT / "css" / "_fonts.css",
+        ROOT / "css" / "normalize.css",
+        ROOT / "css" / "noscript.css",
         ROOT / "meta.json",
         REPOS_JSON,
         ROOT / "reading.json",
