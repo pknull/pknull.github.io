@@ -1025,9 +1025,13 @@ class GeneratorEdgeCaseTests(unittest.TestCase):
     def test_home_edge_label_contains_rotating_phrases(self) -> None:
         rendered = (ROOT / "index.html").read_text()
         self.assertIn('data-edge-label="PK / 00101 / EUG / HOLDING IT LIKE WATER"', rendered)
-        self.assertIn("data-edge-labels=", rendered)
-        for phrase in BUILD.EDGE_ROTATION_PHRASES:
-            self.assertIn(phrase.upper(), rendered)
+        attribute = re.search(r'data-edge-labels="([^"]*)"', rendered)
+        self.assertIsNotNone(attribute)
+        # Compare what the browser reads: the attribute unescaped, then parsed as JSON.
+        self.assertEqual(
+            ["PK / 00101 / EUG / " + phrase.upper() for phrase in BUILD.EDGE_ROTATION_PHRASES],
+            json.loads(html.unescape(attribute.group(1))),
+        )
 
     def test_home_headers_without_actions_use_two_column_grid(self) -> None:
         rendered = BUILD.render_home_page([], {"bio": ["Bio"], "links": {"Web": []}})

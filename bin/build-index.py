@@ -71,6 +71,10 @@ EDGE_ROTATION_PHRASES = (
     "not yet flag free",
     "ravens I betrayed",
     "an aged meat in the club",
+    "Expectations hide the real person",
+    "Bees don't tell flies about honey",
+    "Someone built a you in their head.",
+    "Don't stay up for what you won't wake for",
 )
 
 # The only address a listed repository may open.
