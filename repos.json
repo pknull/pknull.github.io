@@ -1,6 +1,34 @@
 {
-  "syncedAt": "2026-12-26T01:51:53Z",
+  "syncedAt": "2026-12-26T14:51:14Z",
   "repos": [
+    {
+      "name": "pk.botcore",
+      "visibility": "public",
+      "language": "Python",
+      "pushed": "2026-12-26",
+      "description": "Python bot framework with Claude SDK integration, Discord.py sessions, and command registry",
+      "fork": false,
+      "archived": false,
+      "url": "https://github.com/pknull/pk.botcore"
+    },
+    {
+      "name": "pk.zalgo",
+      "visibility": "private",
+      "language": "Python",
+      "pushed": "2026-12-26",
+      "description": "Kik, python, and shadowrun. Living the outdated meme.",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "pk.asha",
+      "visibility": "private",
+      "language": "Python",
+      "pushed": "2026-12-26",
+      "description": "",
+      "fork": false,
+      "archived": false
+    },
     {
       "name": "pknull.github.io",
       "visibility": "public",
@@ -138,24 +166,6 @@
       "archived": false
     },
     {
-      "name": "pk.zalgo",
-      "visibility": "private",
-      "language": "Python",
-      "pushed": "2026-12-04",
-      "description": "Kik, python, and shadowrun. Living the outdated meme.",
-      "fork": false,
-      "archived": false
-    },
-    {
-      "name": "pk.asha",
-      "visibility": "private",
-      "language": "Python",
-      "pushed": "2026-12-04",
-      "description": "",
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "wordle",
       "visibility": "private",
       "language": "Python",
@@ -172,16 +182,6 @@
       "description": "Standalone CLI for the OBSBOT Tiny 2",
       "fork": false,
       "archived": false
-    },
-    {
-      "name": "pk.botcore",
-      "visibility": "public",
-      "language": "Python",
-      "pushed": "2026-12-04",
-      "description": "Python bot framework with Claude SDK integration, Discord.py sessions, and command registry",
-      "fork": false,
-      "archived": false,
-      "url": "https://github.com/pknull/pk.botcore"
     },
     {
       "name": "termart",
